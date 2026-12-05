@@ -118,7 +118,7 @@ test('v0.1 keeps its default routes and v0.2 follows its nav', async () => {
   expect(versions.routes['v0.2']).not.toContain('architecture/assets');
   expect(versions.index).toEqual({ 'v0.2': 'quickstart', 'v0.1': 'quickstart' });
   const labels = (items: any[]): string[] => items.flatMap((i) => (i.items ? [i.label, ...labels(i.items)] : [i.label]));
-  expect(labels(versions.sidebar['v0.2'])).toEqual(['Quickstart', 'Getting started', 'Runbooks', 'Runbooks', 'Add an app', 'Procedures', 'Procedures', 'Architecture', 'Layout', 'More', 'Why this exists']);
+  expect(labels(versions.sidebar['v0.2'])).toEqual(['Quickstart', 'Runbooks', 'Runbooks', 'Add an app', 'Procedures', 'Procedures', 'Architecture', 'Layout', 'More', 'Why this exists']);
   expect(versions.sidebar['v0.2'][3].items[0]).toEqual({ label: 'Layout', link: '/docs/v0.2/architecture/layout/' });
   expect(r.warnings).toEqual([]);
 });
@@ -128,6 +128,7 @@ test('web-only pages render and a was: route redirects', async () => {
   expect(await text(`${out}/v0.2/architecture/more/why.md`)).toContain('(/docs/v0.2/architecture/layout/)');
   const redirects = JSON.parse(await text(`${generated}/redirects.json`));
   expect(redirects['/docs/v0.2/runbooks/old-name/']).toBe('/docs/v0.2/runbooks/new-app/');
+  expect(redirects['/docs/runbooks/old-name/']).toBe('/docs/v0.2/runbooks/new-app/');
 });
 
 test('a nav error warns on an older minor', async () => {
@@ -136,6 +137,15 @@ test('a nav error warns on an older minor', async () => {
   Bun.spawnSync(['sh', '-c', `git checkout -q v0.1.1 && printf 'sections: nope\\n' > web-docs-tmp && mkdir web-docs && mv web-docs-tmp web-docs/nav.yaml && git add -A && git -c user.name=t -c user.email=t@t commit -qm x && git tag -f v0.1.1 && git checkout -q main`], { cwd: bad });
   const r = await buildContent({ repo: bad, out, generated, site });
   expect(r.warnings.some((w) => w.startsWith('v0.1 nav: '))).toBe(true);
+});
+
+test('an older minor whose nav lists no pages warns and uses the default layout', async () => {
+  const bare = join(root, 'empty-old-nav');
+  makeRepo(bare);
+  Bun.spawnSync(['sh', '-c', `git checkout -q v0.1.1 && mkdir web-docs && printf 'index: docs/getting-started.md\\nsections: []\\n' > web-docs/nav.yaml && git add -A && git -c user.name=t -c user.email=t@t commit -qm x && git tag -f v0.1.1 && git checkout -q main`], { cwd: bare });
+  const r = await buildContent({ repo: bare, out, generated, site });
+  expect(r.warnings).toContain('v0.1 nav: lists no pages, using the default layout');
+  expect(JSON.parse(await text(`${generated}/versions.json`)).routes['v0.1']).toContain('runbooks/new-app');
 });
 
 test('the releases index sorts before its notes', async () => {

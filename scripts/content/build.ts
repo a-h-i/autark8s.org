@@ -101,14 +101,20 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
       const dir = join(temp, minor);
       await exportTree(repo, version.tag, dir);
       const files = await listFiles(dir);
-      const nav = resolveNav(await readNav(dir, files, minor, problems), files, (path) => titleOf(readFileSync(join(dir, path), 'utf8')), minor);
+      const resolve = (nav: Nav) => resolveNav(nav, files, (path) => titleOf(readFileSync(join(dir, path), 'utf8')), minor);
+      let nav = resolve(await readNav(dir, files, minor, problems));
       problems.push(...nav.errors.map((message) => `${minor} nav: ${message}`));
+      if (!nav.pages.length && !version.latest) {
+        warnings.push(`${minor} nav: lists no pages, using the default layout`);
+        nav = resolve(defaultNav(files));
+      }
       if (!nav.pages.length) throw new Error(`${minor}: nav lists no pages`);
       const pages = planPages(version, files, minors, nav);
       sets.push({ version, dir, pages, routes: routeMap(files, pages), nav });
     }
     if (errors.length) throw new Error(`nav errors in the latest minor:\n${errors.join('\n')}`);
     const routesByMinor = new Map(sets.map((set) => [set.version.minor, new Set([...set.pages.map((p) => p.route), 'releases'])]));
+    const latestSet = sets.find((set) => set.version.latest)!;
     const latestRoutes = routesByMinor.get(latest.minor)!;
     const indexes = Object.fromEntries(sets.map((set) => [set.version.minor, set.nav.index.route]));
 
@@ -161,7 +167,10 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
     mkdirSync(generated, { recursive: true });
     const routes = Object.fromEntries([...routesByMinor].map(([minor, set]) => [minor, [...set].sort()]));
     const sidebar: Record<string, SidebarItem[]> = Object.fromEntries(sets.map((set) => [set.version.minor, set.nav.sidebar]));
-    const renames = Object.assign({}, ...sets.map((set) => set.nav.redirects));
+    const unversioned = Object.fromEntries(
+      latestSet.nav.pages.flatMap((page) => page.was.map((was) => [`/docs/${was}/`, `/docs/${latest.minor}/${page.route}/`])),
+    );
+    const renames = Object.assign({}, ...sets.map((set) => set.nav.redirects), unversioned);
     writeFileSync(join(generated, 'versions.json'), `${JSON.stringify({ versions, routes, sidebar, index: indexes }, null, 2)}\n`);
     writeFileSync(join(generated, 'redirects.json'), `${JSON.stringify(redirectsFor(versions, routes, indexes, renames), null, 2)}\n`);
     if (options.annotated) await writeTopology(sets.find((set) => set.version.latest)!, generated, options.annotated);

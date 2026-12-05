@@ -5,7 +5,7 @@ import topology from '../generated/topology.json';
 import { versions, index } from '../generated/versions.json';
 
 const latest = versions.find((version) => version.latest)!.minor;
-const start = `/docs/${(index as Record<string, string>)[latest]}/`;
+const start = `/docs/${latest}/${(index as Record<string, string>)[latest]}/`;
 ---
 
 <MarketingLayout title="Several production clusters on as many servers as you want">

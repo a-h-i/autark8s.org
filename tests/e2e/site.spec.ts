@@ -18,7 +18,7 @@ test('toggle carries across pages', async ({ page }) => {
 test('quickstart button reaches the latest quickstart', async ({ page }) => {
   await page.goto('/');
   const button = page.locator('.hero-actions').getByRole('link', { name: 'Quickstart' });
-  await expect(button).toHaveAttribute('href', '/docs/quickstart/');
+  await expect(button).toHaveAttribute('href', '/docs/v0.2/quickstart/');
   await button.click();
   await expect(page).toHaveURL(/\/docs\/v0\.2\/quickstart\/$/);
 });

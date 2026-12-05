@@ -80,7 +80,7 @@ function parseSection(value: unknown, where: string): NavSection {
 export function parseNav(source: string): Nav {
   const root: unknown = parse(source);
   if (!isObject(root)) return fail('', 'expected a mapping');
-  checkKeys(root, ['index', 'sections', 'exclude'], '');
+  checkKeys(root, ['$schema', 'index', 'sections', 'exclude'], '');
   if (!Array.isArray(root.sections)) fail('sections', 'expected a list');
   return {
     index: text(root.index, 'index'),
@@ -89,7 +89,7 @@ export function parseNav(source: string): Nav {
   };
 }
 
-export function humanise(name: string): string {
+function humanise(name: string): string {
   const words = name.replace(/[-_]+/g, ' ').trim();
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
@@ -121,10 +121,6 @@ export function defaultNav(files: string[]): Nav {
   return { index: 'docs/getting-started.md', sections, exclude: [] };
 }
 
-function explicitPaths(entries: NavEntry[]): string[] {
-  return entries.flatMap((entry) => ('page' in entry ? [entry.page] : 'group' in entry ? [...(entry.index ? [entry.index] : []), ...explicitPaths(entry.pages)] : []));
-}
-
 const joinRoute = (...parts: (string | undefined)[]) => parts.filter(Boolean).join('/');
 
 // Applies the nav to the files at a tag: routes, labels, sidebar, redirects from `was:` and the errors found.
@@ -133,7 +129,8 @@ export function resolveNav(nav: Nav, files: string[], titleOf: (path: string) =>
   const pages: NavPage[] = [];
   const taken = new Set<string>();
   const byRoute = new Map<string, string>();
-  const listed = new Set(nav.sections.flatMap((s) => [...(s.index ? [s.index] : []), ...explicitPaths(s.pages)]));
+  const excluded = nav.exclude.map((pattern) => new Bun.Glob(pattern));
+  const reserved = (route: string) => route === 'releases' || route.startsWith('releases/');
   const link = (page: NavPage): SidebarItem => ({ label: page.label, link: `/docs/${minor}/${page.route}/` });
 
   const addPage = (path: string, container: string, set: Partial<PageEntry> = {}): SidebarItem[] => {
@@ -147,7 +144,11 @@ export function resolveNav(nav: Nav, files: string[], titleOf: (path: string) =>
       return [];
     }
     const name = posix.basename(path, '.md').toLowerCase();
-    const route = set.route ?? (name === 'readme' ? container : joinRoute(container, name));
+    const route = set.route ? joinRoute(container, set.route) : name === 'readme' ? container : joinRoute(container, name);
+    if (reserved(route)) {
+      errors.push(`route ${route} of ${path} is reserved for the releases`);
+      return [];
+    }
     const other = byRoute.get(route);
     if (other !== undefined) {
       errors.push(`route ${route} is used by both ${other} and ${path}`);
@@ -165,26 +166,34 @@ export function resolveNav(nav: Nav, files: string[], titleOf: (path: string) =>
       if ('glob' in entry) {
         const glob = new Bun.Glob(entry.glob);
         return files
-          .filter((file) => glob.match(file) && !listed.has(file) && !taken.has(file))
+          .filter((file) => glob.match(file) && !taken.has(file) && !excluded.some((pattern) => pattern.match(file)))
           .sort()
           .flatMap((file) => addPage(file, container));
       }
       const route = joinRoute(container, entry.route);
-      const items = [...(entry.index ? addPage(entry.index, route, { route }) : []), ...addEntries(entry.pages, route)];
+      const items = [...(entry.index ? addPage(entry.index, container, { route: entry.route }) : []), ...addEntries(entry.pages, route)];
       return items.length ? [{ label: entry.group, items }] : [];
     });
 
   const sidebar = nav.sections.flatMap((section): SidebarItem[] => {
     const route = section.route ?? '';
-    const items = [...(section.index ? addPage(section.index, route, { route: section.route }) : []), ...addEntries(section.pages, route)];
-    return items.length ? [{ label: section.label, items }] : [];
+    if (section.index && !section.route) errors.push(`section ${section.label} has an index but no route`);
+    const items = [...(section.index ? addPage(section.index, '', { route: section.route }) : []), ...addEntries(section.pages, route)];
+    if (!items.length) return [];
+    return items.length === 1 && !section.route && 'link' in items[0] ? [{ label: section.label, link: items[0].link }] : [{ label: section.label, items }];
   });
 
   const redirects: Record<string, string> = {};
+  const wasOf = new Map<string, string>();
   for (const page of pages) {
     for (const was of page.was) {
       if (byRoute.has(was)) errors.push(`was ${was} on ${page.path} is a live route`);
-      else redirects[`/docs/${minor}/${was}/`] = `/docs/${minor}/${page.route}/`;
+      else if (reserved(was)) errors.push(`was ${was} on ${page.path} is reserved for the releases`);
+      else if (wasOf.has(was)) errors.push(`was ${was} is on both ${wasOf.get(was)} and ${page.path}`);
+      else {
+        wasOf.set(was, page.path);
+        redirects[`/docs/${minor}/${was}/`] = `/docs/${minor}/${page.route}/`;
+      }
     }
   }
 

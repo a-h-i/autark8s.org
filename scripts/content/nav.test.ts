@@ -78,9 +78,50 @@ sections:
 
   test('sidebar nests groups and links into the minor', () => {
     const { sidebar } = run(nav, files);
-    expect(sidebar[0]).toEqual({ label: 'Start', items: [{ label: 'T:docs/a.md', link: '/docs/v1/start/' }] });
+    expect(sidebar[0]).toEqual({ label: 'Start', link: '/docs/v1/start/' });
     const guides = sidebar[1] as { items: { label: string }[] };
     expect(guides.items.map((i) => i.label)).toEqual(['T:docs/g/README.md', 'Zed', 'T:docs/g/A.md', 'T:docs/g/b.md', 'Net']);
+  });
+
+  test('a route override is one segment under its container', () => {
+    const r = run('index: a.md\nsections:\n  - label: S\n    route: s\n    pages:\n      - { page: a.md, route: x }\n      - group: G\n        route: g\n        pages:\n          - { page: b.md, route: y }\n', ['a.md', 'b.md']);
+    expect(r.pages.map((p) => p.route)).toEqual(['s/x', 's/g/y']);
+  });
+
+  test('a section with several pages stays a group', () => {
+    const r = run('index: a.md\nsections:\n  - label: S\n    pages: [a.md, b.md]\n', ['a.md', 'b.md']);
+    expect(r.sidebar[0]).toHaveProperty('items');
+  });
+
+  test('a section with an index but no route', () => {
+    const r = run('index: a.md\nsections:\n  - label: S\n    index: a.md\n    pages: []\n', ['a.md']);
+    expect(r.errors).toEqual(['section S has an index but no route']);
+  });
+
+  test('the same was on two pages', () => {
+    const r = run('index: a.md\nsections:\n  - label: S\n    pages:\n      - { page: a.md, was: [o] }\n      - { page: b.md, was: [o] }\n', ['a.md', 'b.md']);
+    expect(r.errors).toEqual(['was o is on both a.md and b.md']);
+  });
+
+  test('releases routes are reserved', () => {
+    const r = run('index: a.md\nsections:\n  - label: S\n    pages:\n      - { page: a.md, route: releases }\n      - { page: b.md, was: [releases/x] }\n      - { page: c.md, route: releases/y }\n', ['a.md', 'b.md', 'c.md']);
+    expect(r.errors).toEqual(['route releases of a.md is reserved for the releases', 'route releases/y of c.md is reserved for the releases', 'was releases/x on b.md is reserved for the releases', 'index a.md is not a listed page']);
+  });
+
+  test('a glob never picks an excluded file', () => {
+    const r = run('index: a.md\nsections:\n  - label: S\n    pages: [{ glob: "*.md" }]\nexclude: [b.md]\n', ['a.md', 'b.md']);
+    expect(r.pages.map((p) => p.path)).toEqual(['a.md']);
+  });
+
+  test('entries resolve in file order: a later explicit page a glob already took is listed twice', () => {
+    const r = run('index: a.md\nsections:\n  - label: A\n    pages: [{ glob: "*.md" }]\n  - label: B\n    pages: [b.md]\n', ['a.md', 'b.md']);
+    expect(r.errors).toEqual(['page b.md is listed twice']);
+  });
+
+  test('a glob skips pages listed before it', () => {
+    const r = run('index: a.md\nsections:\n  - label: A\n    pages: [b.md, { glob: "*.md" }]\n', ['a.md', 'b.md']);
+    expect(r.errors).toEqual([]);
+    expect(r.pages.map((p) => p.path)).toEqual(['b.md', 'a.md']);
   });
 
   test('was: becomes a redirect', () => {
