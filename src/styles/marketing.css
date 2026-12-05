@@ -25,9 +25,8 @@
 .mk code { font-family: var(--font-mono); font-size: 0.9em; background: var(--bg-code); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0 var(--space-1); }
 
 .wrap { max-width: 72rem; margin-inline: auto; padding-inline: var(--space-6); }
-.wrap-wide { max-width: 90rem; }
-.band { padding-block: var(--space-24); border-top: 1px solid var(--border-subtle); }
-.band-head { max-width: 46rem; margin-bottom: var(--space-12); }
+.band { padding-block: var(--space-16) var(--space-24); border-top: 1px solid var(--border-subtle); }
+.band-head { max-width: 46rem; margin-bottom: var(--space-8); }
 .band-head h2 { font-size: var(--text-3xl); line-height: 1.15; letter-spacing: -0.02em; font-weight: 700; }
 .band-head p { color: var(--text-secondary); font-size: var(--text-lg); margin: var(--space-4) 0 0; }
 .eyebrow { font: 500 var(--text-xs) var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin: 0 0 var(--space-4); }
@@ -50,7 +49,7 @@
 .mk .btn-secondary:hover { background: var(--bg-elevated); color: var(--text-primary); }
 
 /* Hero */
-.hero { padding-block: var(--space-24) var(--space-16); }
+.hero { padding-block: var(--space-16) var(--space-12); }
 .hero h1 {
   font-size: clamp(var(--text-3xl), 6vw, var(--text-5xl));
   line-height: 1.04;
@@ -59,7 +58,7 @@
   max-width: 18ch;
 }
 .hero .lede { font-size: var(--text-xl); color: var(--text-secondary); max-width: 46rem; margin: var(--space-6) 0 var(--space-8); line-height: 1.5; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-8); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 
 @media (max-width: 30rem) {
   .mk-header { padding-inline: var(--space-4); }
