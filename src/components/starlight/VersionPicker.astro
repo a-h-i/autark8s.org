@@ -14,19 +14,24 @@ const options = versions.map(({ minor, latest }) => {
 ---
 
 {current && (
-  <select class="vp" aria-label="Version" data-version-picker>
-    {options.map((o) => <option value={o.href} selected={o.minor === current}>{o.label}</option>)}
-  </select>
+  <form class="vp" data-version-picker>
+    <select aria-label="Version" name="to">
+      {options.map((o) => <option value={o.href} selected={o.minor === current}>{o.label}</option>)}
+    </select>
+    <button type="submit">Go</button>
+  </form>
 )}
 
 <script>
-  document.querySelector<HTMLSelectElement>('[data-version-picker]')?.addEventListener('change', (event) => {
-    location.href = (event.currentTarget as HTMLSelectElement).value;
+  document.querySelector<HTMLFormElement>('[data-version-picker]')?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    location.href = new FormData(event.currentTarget as HTMLFormElement).get('to') as string;
   });
 </script>
 
 <style>
-  .vp {
+  .vp { display: inline-flex; gap: var(--space-1); }
+  .vp select, .vp button {
     font: inherit;
     font-size: var(--text-sm);
     color: var(--text-secondary);
@@ -36,6 +41,6 @@ const options = versions.map(({ minor, latest }) => {
     padding: var(--space-2) var(--space-3);
     cursor: pointer;
   }
-  .vp:hover { color: var(--text-primary); }
-  .vp:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+  .vp select:hover, .vp button:hover { color: var(--text-primary); }
+  .vp select:focus-visible, .vp button:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
 </style>

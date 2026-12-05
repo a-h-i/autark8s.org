@@ -9,12 +9,14 @@ test('old page banner leads to latest index', async ({ page }) => {
 test('picker keeps the page', async ({ page }) => {
   await page.goto('/docs/v0.2/runbooks/new-app/');
   await page.getByLabel('Version').selectOption({ label: 'v0.1' });
+  await page.getByRole('button', { name: 'Go' }).click();
   await expect(page).toHaveURL(/\/docs\/v0\.1\/runbooks\/new-app\/$/);
 });
 
 test('picker falls back to the quickstart', async ({ page }) => {
   await page.goto('/docs/v0.1/runbooks/old/');
   await page.getByLabel('Version').selectOption({ value: '/docs/v0.2/quickstart/' });
+  await page.getByRole('button', { name: 'Go' }).click();
   await expect(page).toHaveURL(/\/docs\/v0\.2\/quickstart\/$/);
 });
 
@@ -39,7 +41,21 @@ test('search stays in version', async ({ page }) => {
   await page.locator('.pagefind-ui__search-input').fill('new app');
   const links = page.locator('.pagefind-ui__result-link');
   await expect(links.first()).toBeVisible();
+  await expect(page.locator('.pagefind-ui__loading')).toHaveCount(0);
+  await page.waitForTimeout(1000);
   const hrefs = await links.evaluateAll((els) => els.map((el) => new URL((el as HTMLAnchorElement).href).pathname));
   expect(hrefs.length).toBeGreaterThan(0);
   for (const href of hrefs) expect(href.startsWith('/docs/v0.1/')).toBe(true);
+});
+
+test('pagination stops at the first page of a minor', async ({ page }) => {
+  await page.goto('/docs/v0.1/quickstart/');
+  await expect(page.locator('.pagination-links a[rel="prev"]')).toHaveCount(0);
+});
+
+test('pagination stops at the last page of a minor', async ({ page }) => {
+  await page.goto('/docs/v0.2/quickstart/');
+  const hrefs = await page.locator('#starlight__sidebar a').evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
+  await page.goto(hrefs[hrefs.length - 1]);
+  await expect(page.locator('.pagination-links a[rel="next"]')).toHaveCount(0);
 });

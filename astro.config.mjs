@@ -37,6 +37,7 @@ export default defineConfig({
       favicon: '/favicon.svg',
       customCss: ['./src/styles/site.css', './src/styles/starlight.css'],
       sidebar: versions.map(sidebarFor),
+      routeMiddleware: './src/route-middleware.ts',
       components: {
         Sidebar: './src/components/starlight/Sidebar.astro',
         Search: './src/components/starlight/Search.astro',

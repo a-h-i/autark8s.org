@@ -143,10 +143,10 @@ if (project.trailingSlash === 'never') dataAttributes['data-strip-trailing-slash
 							sub_result.url = formatURL(sub_result.url);
 							return sub_result;
 						});
-				const minor = /^\/docs\/([^/]+)\//.exec(location.pathname)?.[1];
-				if (minor) ui.triggerFilters({ version: [minor] });
 					},
 				});
+				const minor = /^\/docs\/([^/]+)\//.exec(location.pathname)?.[1];
+				if (minor) ui.triggerFilters({ version: [minor] });
 			});
 		}
 	}
