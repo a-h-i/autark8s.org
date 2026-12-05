@@ -24,13 +24,14 @@ jobs:
       - run: bunx playwright install --with-deps chromium
       - run: bun run e2e
       - name: Choose refs to build
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          refs=main
-          tags=$(git ls-remote --tags https://github.com/a-h-i/autark8s.git)
-          if grep -Eq 'refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$' <<<"$tags"; then
-            refs=""
-          fi
-          echo "AUTARK8S_REFS=$refs" >> "$GITHUB_ENV"
+          set -euo pipefail
+          tags=$(gh api --paginate repos/a-h-i/autark8s/releases \
+            --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name')
+          released=$(grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' <<<"$tags" | paste -sd, || true)
+          echo "AUTARK8S_REFS=${released:-main}" >> "$GITHUB_ENV"
       - run: bun run content
       - run: bun run build
       - run: bun run check:dist

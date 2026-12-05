@@ -31,4 +31,4 @@ bun run dev
 
 ## Deployment
 
-A GitHub Actions workflow builds the site on every pull request, on every push to `main`, on a manual run, and when autark8s publishes a release. Runs build the newest patch tag of each minor, or the `main` documentation when the autark8s repository has no release tag. Pull requests never deploy. The site is deployed to GitHub Pages from `main` once the autark8s repository has a release tag.
+A GitHub Actions workflow builds the site on every pull request, on every push to `main`, on a manual run, and when autark8s publishes a release. Runs build the newest patch tag `vX.Y.Z` of each minor among the tags with a published GitHub release (not a draft, not a prerelease), or the `main` documentation when there is none. A tag without a published release is never built. Pull requests never deploy. The site is deployed to GitHub Pages from `main` once autark8s has a published release.
