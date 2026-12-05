@@ -23,7 +23,7 @@ const { title, description = 'Several production clusters on as many servers as 
     <link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16" />
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
-    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image" content={new URL('/og-image.png', Astro.site)} />
     <script is:inline set:html={themeScript} />
   </head>
   <body class="mk">

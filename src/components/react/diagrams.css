@@ -28,8 +28,6 @@
 
 @media (max-width: 56rem) {
   .hosts, .host-detail { grid-template-columns: 1fr; }
-  .stack-layer { grid-template-columns: auto 1fr; }
-  .stack-parts { grid-column: 1 / -1; justify-content: flex-start; max-width: none; }
 }
 
 .repo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
