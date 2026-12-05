@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const OWN_ORIGIN = 'https://autark8s.org';
-const REQUEST_RELS = new Set(['stylesheet', 'preload', 'modulepreload', 'icon']);
+const NAVIGATION_RELS = new Set(['canonical', 'alternate', 'sitemap', 'author', 'license', 'me', 'next', 'prev']);
 
 const isExternal = (url: string): boolean => {
   if (!/^(https?:)?\/\//i.test(url)) return false;
@@ -32,7 +32,7 @@ const htmlRequests = (html: string): string[] => {
     const kind = name.toLowerCase();
     if (kind === 'link') {
       const rels = (attrs.get('rel') ?? '').toLowerCase().split(/\s+/);
-      if (rels.some((rel) => REQUEST_RELS.has(rel)) && attrs.has('href')) urls.push(attrs.get('href')!);
+      if (!rels.every((rel) => NAVIGATION_RELS.has(rel)) && attrs.has('href')) urls.push(attrs.get('href')!);
     } else if (['script', 'img', 'iframe', 'video', 'audio', 'source'].includes(kind) && attrs.has('src')) {
       urls.push(attrs.get('src')!);
     }

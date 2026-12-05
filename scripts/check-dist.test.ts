@@ -69,3 +69,11 @@ test('scans inline style and style blocks in the HTML', () => {
     'https://a.example/i.png',
   ]);
 });
+
+test('flags preconnect and manifest links, not canonical', () => {
+  expect(externalRequests('<link rel="preconnect" href="https://a.example">', [])).toEqual(['https://a.example']);
+  expect(externalRequests('<link rel="manifest" href="https://a.example/m.json">', [])).toEqual([
+    'https://a.example/m.json',
+  ]);
+  expect(externalRequests('<link rel="canonical" href="https://a.example/p/">', [])).toEqual([]);
+});

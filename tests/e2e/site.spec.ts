@@ -17,6 +17,26 @@ test('toggle carries across pages', async ({ page }) => {
 
 test('quickstart button reaches the latest quickstart', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Quickstart' }).first().click();
+  const button = page.locator('.hero-actions').getByRole('link', { name: 'Quickstart' });
+  await expect(button).toHaveAttribute('href', '/docs/quickstart/');
+  await button.click();
   await expect(page).toHaveURL(/\/docs\/v0\.2\/quickstart\/$/);
+});
+
+test('no third-party requests at runtime', async ({ page, baseURL }) => {
+  const origin = new URL(baseURL!).origin;
+  const urls: string[] = [];
+  page.on('request', (request) => urls.push(request.url()));
+
+  await page.goto('/');
+  await page.getByRole('group', { name: 'Clusters' }).getByRole('button', { name: 'ci' }).click();
+  await page.goto('/docs/v0.1/quickstart/');
+  await page.locator('button[data-open-modal]').click();
+  await page.locator('.pagefind-ui__search-input').fill('new app');
+  await expect(page.locator('.pagefind-ui__result-link').first()).toBeVisible();
+  await page.waitForLoadState('networkidle');
+
+  expect(urls.length).toBeGreaterThan(0);
+  const foreign = urls.filter((url) => !url.startsWith('data:') && !url.startsWith('blob:') && new URL(url).origin !== origin);
+  expect(foreign).toEqual([]);
 });
