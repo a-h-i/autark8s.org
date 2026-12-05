@@ -1,0 +1,63 @@
+name: Site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [autark8s-release]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      has_release: ${{ steps.release.outputs.has_release }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run test
+      - run: bunx playwright install --with-deps chromium
+      - run: bun run e2e
+      - name: Choose refs to build
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          refs=main
+          tags=$(git ls-remote --tags https://github.com/a-h-i/autark8s.git)
+          if [ "$EVENT" != pull_request ] && grep -Eq 'refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$' <<<"$tags"; then
+            refs=""
+          fi
+          echo "AUTARK8S_REFS=$refs" >> "$GITHUB_ENV"
+      - run: bun run content
+      - run: bun run build
+      - run: bun run check:dist
+      - id: release
+        run: |
+          has_release=$(bun -e 'const v = await Bun.file("src/generated/versions.json").json(); console.log(v.versions.some((x) => x.tag !== "main"))')
+          echo "has_release=$has_release" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.release.outputs.has_release == 'true'
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.build.outputs.has_release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

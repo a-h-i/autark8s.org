@@ -1,5 +1,34 @@
 # autark8s.org
 
-The site at <https://autark8s.org>, served by GitHub Pages from this repository's `main` branch.
+The website of [autark8s](https://github.com/a-h-i/autark8s), served at <https://autark8s.org>.
 
-It sends every visitor to the project, [a-h-i/autark8s](https://github.com/a-h-i/autark8s). `404.html` is a copy of `index.html`, so any path under the domain does the same.
+The site is built with Astro and Starlight. It holds a landing page and the documentation. The documentation is not stored here. The build reads it from the tags of the autark8s repository and renders one version per minor release.
+
+## Run it locally
+
+You need [Bun](https://bun.sh).
+
+```sh
+bun install
+AUTARK8S_REPO=<path or url> AUTARK8S_REFS=main bun run content
+bun run dev
+```
+
+`bun run content` fetches the documentation into `src/content/docs/docs` and writes `src/generated`. `bun run build` writes the site to `dist/`, and `bun run preview` serves it.
+
+## Environment variables
+
+| Variable | Meaning |
+|---|---|
+| `AUTARK8S_REPO` | Repository to read the documentation from. A path or a URL. Defaults to the autark8s repository on GitHub. A mirror is cached in `.content-cache/`. |
+| `AUTARK8S_REFS` | Comma-separated refs to build. `main` builds a `dev` version from the main branch. When unset, the build uses every release tag `vX.Y.Z` and fails if there is none. |
+
+## Tests
+
+- `bun run test` runs the unit tests.
+- `bun run e2e` runs the browser tests with Playwright. They build a fixture repository into the same output folders, so run the real `content` and `build` afterwards.
+- `bun run check:dist` checks the built site in `dist/`.
+
+## Deployment
+
+A GitHub Actions workflow builds the site on every pull request, on every push to `main`, and when autark8s publishes a release. Pull requests and runs without a release tag build the `main` documentation only. The site is deployed to GitHub Pages from `main` once the autark8s repository has a release tag.
