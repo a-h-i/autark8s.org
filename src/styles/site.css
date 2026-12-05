@@ -1,6 +1,11 @@
-/* One token source: brand/ at the repository root. */
-@import '../../brand/fonts.css';
+/* One token source: brand/ at the repository root; the font faces come from the fonts config. */
 @import '../../brand/tokens.css';
+
+:root {
+  --font-display: var(--font-display-face);
+  --font-body: var(--font-body-face);
+  --font-mono: var(--font-mono-face);
+}
 
 /* Shared chrome: wordmark, nav, footer. Scoped class names so Starlight's own element styles are untouched. */
 

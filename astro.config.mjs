@@ -1,4 +1,4 @@
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import react from '@astrojs/react';
 import { existsSync, readFileSync } from 'node:fs';
@@ -13,8 +13,21 @@ const sidebarFor = ({ minor }) => ({
   items: [...(sidebar[minor] ?? []), { label: 'Releases', items: [{ autogenerate: { directory: `docs/${minor}/releases` } }] }],
 });
 
+const brandFont = (name, cssVariable, file, weight, fallback) => ({
+  provider: fontProviders.local(),
+  name,
+  cssVariable,
+  fallbacks: [fallback],
+  options: { variants: [{ src: [`./brand/fonts/${file}`], weight, style: 'normal' }] },
+});
+
 export default defineConfig({
   site: 'https://autark8s.org',
+  fonts: [
+    brandFont('Space Grotesk', '--font-display-face', 'space-grotesk.woff2', '300 700', 'sans-serif'),
+    brandFont('Inter', '--font-body-face', 'inter.woff2', '100 900', 'sans-serif'),
+    brandFont('JetBrains Mono', '--font-mono-face', 'jetbrains-mono.woff2', '400 800', 'monospace'),
+  ],
   redirects,
   integrations: [
     react(),
@@ -29,6 +42,7 @@ export default defineConfig({
         Sidebar: './src/components/starlight/Sidebar.astro',
         Search: './src/components/starlight/Search.astro',
         PageTitle: './src/components/starlight/PageTitle.astro',
+        Head: './src/components/starlight/Head.astro',
         Header: './src/components/starlight/Header.astro',
         Footer: './src/components/starlight/Footer.astro',
         ThemeProvider: './src/components/starlight/ThemeProvider.astro',
