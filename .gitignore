@@ -4,3 +4,5 @@ dist/
 src/content/docs/docs/
 src/generated/
 .content-cache/
+test-results/
+playwright-report/
