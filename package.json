@@ -7,7 +7,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "content": "bun scripts/content/build.ts",
-    "test": "bun test"
+    "test": "bun test scripts tests/smoke.test.ts",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",

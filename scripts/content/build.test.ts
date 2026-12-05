@@ -82,7 +82,9 @@ test('a minor renders only its own release notes, with a generated index', async
   expect(versions.versions).toEqual(r.versions);
   expect(versions.routes['v0.2']).toContain('releases/v0.2.0');
   expect(versions.routes['v0.1']).not.toContain('releases/v0.2.0');
-  expect(JSON.parse(await text(`${generated}/redirects.json`))).toEqual({});
+  const redirects = JSON.parse(await text(`${generated}/redirects.json`));
+  expect(redirects['/docs/']).toBe('/docs/v0.2/quickstart/');
+  expect(redirects['/docs/runbooks/new-app/']).toBe('/docs/v0.2/runbooks/new-app/');
 });
 
 test('an unresolved link warns on an older minor', async () => {

@@ -1,0 +1,45 @@
+import { expect, test } from '@playwright/test';
+
+test('old page banner leads to latest index', async ({ page }) => {
+  await page.goto('/docs/v0.1/runbooks/old/');
+  await page.locator('.sl-banner a').click();
+  await expect(page).toHaveURL(/\/docs\/v0\.2\/quickstart\/$/);
+});
+
+test('picker keeps the page', async ({ page }) => {
+  await page.goto('/docs/v0.2/runbooks/new-app/');
+  await page.getByLabel('Version').selectOption({ label: 'v0.1' });
+  await expect(page).toHaveURL(/\/docs\/v0\.1\/runbooks\/new-app\/$/);
+});
+
+test('picker falls back to the quickstart', async ({ page }) => {
+  await page.goto('/docs/v0.1/runbooks/old/');
+  await page.getByLabel('Version').selectOption({ value: '/docs/v0.2/quickstart/' });
+  await expect(page).toHaveURL(/\/docs\/v0\.2\/quickstart\/$/);
+});
+
+test('unversioned path reaches latest', async ({ page }) => {
+  await page.goto('/docs/runbooks/new-app/');
+  await expect(page).toHaveURL(/\/docs\/v0\.2\/runbooks\/new-app\/$/);
+});
+
+test('sidebar shows one version', async ({ page }) => {
+  await page.goto('/docs/v0.1/runbooks/new-app/');
+  const hrefs = await page.locator('nav[aria-label="Main"] a, #starlight__sidebar a').evaluateAll((links) =>
+    links.map((link) => link.getAttribute('href')),
+  );
+  expect(hrefs.length).toBeGreaterThan(0);
+  expect(hrefs.filter((href) => href?.startsWith('/docs/v0.2/'))).toEqual([]);
+  expect(hrefs.some((href) => href?.startsWith('/docs/v0.1/'))).toBe(true);
+});
+
+test('search stays in version', async ({ page }) => {
+  await page.goto('/docs/v0.1/quickstart/');
+  await page.locator('button[data-open-modal]').click();
+  await page.locator('.pagefind-ui__search-input').fill('new app');
+  const links = page.locator('.pagefind-ui__result-link');
+  await expect(links.first()).toBeVisible();
+  const hrefs = await links.evaluateAll((els) => els.map((el) => new URL((el as HTMLAnchorElement).href).pathname));
+  expect(hrefs.length).toBeGreaterThan(0);
+  for (const href of hrefs) expect(href.startsWith('/docs/v0.1/')).toBe(true);
+});

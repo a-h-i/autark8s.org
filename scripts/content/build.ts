@@ -1,14 +1,16 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
+import { parse } from 'yaml';
 import { exportTree, listTags, run } from './git';
 import { rewriteLinks, type LinkContext } from './links';
 import { titleOf, toPage } from './page';
+import { redirectsFor, type Renames } from './redirects';
 import { releaseFilesFor } from './releases';
 import { routeFor } from './routes';
 import { selectVersions, type Version } from './versions';
 
-export type BuildOptions = { repo: string; refs?: string[]; out: string; generated: string; site: string };
+export type BuildOptions = { repo: string; refs?: string[]; out: string; generated: string; site: string; renames?: Renames };
 export type BuildResult = { versions: Version[]; warnings: string[] };
 
 type Page = { path: string; route: string; order?: number };
@@ -154,7 +156,7 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
     mkdirSync(generated, { recursive: true });
     const routes = Object.fromEntries([...routesByMinor].map(([minor, set]) => [minor, [...set].sort()]));
     writeFileSync(join(generated, 'versions.json'), `${JSON.stringify({ versions, routes }, null, 2)}\n`);
-    writeFileSync(join(generated, 'redirects.json'), '{}\n');
+    writeFileSync(join(generated, 'redirects.json'), `${JSON.stringify(redirectsFor(versions, routes, options.renames ?? {}), null, 2)}\n`);
     return { versions, warnings };
   } finally {
     rmSync(temp, { recursive: true, force: true });
@@ -185,6 +187,7 @@ if (import.meta.main) {
     out: 'src/content/docs/docs',
     generated: 'src/generated',
     site: 'https://autark8s.org',
+    renames: parse(readFileSync('src/data/renames.yaml', 'utf8')) ?? {},
   });
   for (const warning of warnings) console.warn(`warning: ${warning}`);
   console.log(`built ${versions.map((v) => `${v.minor} (${v.tag})`).join(', ')}; ${warnings.length} warnings`);

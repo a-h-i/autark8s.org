@@ -1,0 +1,8 @@
+---
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+
+const minor = /^\/docs\/([^/]+)\//.exec(Astro.url.pathname)?.[1];
+---
+
+{minor && <meta data-pagefind-filter="version[content]" content={minor} />}
+<Default />
