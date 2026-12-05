@@ -10,7 +10,7 @@ const SECTIONS: [string, string][] = [
 // Returns the route inside a version, or null when the path is not rendered.
 export function routeFor(repoPath: string): string | null {
   if (repoPath === 'docs/getting-started.md') return 'quickstart';
-  if (!repoPath.endsWith('.md')) return null;
+  if (!repoPath.endsWith('.md') || repoPath.startsWith('design/assets/')) return null;
   const section = SECTIONS.find(([prefix]) => repoPath.startsWith(prefix));
   if (!section) return null;
   const [prefix, route] = section;
