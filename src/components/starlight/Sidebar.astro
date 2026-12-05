@@ -1,10 +1,11 @@
 ---
 import Default from '@astrojs/starlight/components/Sidebar.astro';
+import { labelFolderGroups } from '../../../scripts/content/sidebar-labels';
 
 const minor = /^\/docs\/([^/]+)\//.exec(Astro.url.pathname)?.[1];
 const route = Astro.locals.starlightRoute;
 const group = route.sidebar.find((entry) => entry.type === 'group' && entry.label === minor);
-route.sidebar = group?.type === 'group' ? group.entries : [];
+route.sidebar = group?.type === 'group' ? labelFolderGroups(group.entries) : [];
 ---
 
 <Default />
