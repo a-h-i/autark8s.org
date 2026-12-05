@@ -46,6 +46,11 @@ test('writes one set per minor with banner and canonical', async () => {
   expect(same.banner.content).toContain('<a href="/docs/v0.2/runbooks/new-app/">v0.2</a>');
   expect(same.head[0].attrs.href).toBe(`${site}/docs/v0.2/runbooks/new-app/`);
 
+  const oldIndex = frontMatter(await text(`${out}/v0.1/releases/index.md`));
+  expect(oldIndex.banner.content).toContain('<a href="/docs/v0.2/releases/">v0.2</a>');
+  expect(oldIndex.head[0].attrs.href).toBe(`${site}/docs/v0.2/releases/`);
+  expect(frontMatter(await text(`${out}/v0.2/releases/index.md`)).banner).toBeUndefined();
+
   const latest = frontMatter(await text(`${out}/v0.2/runbooks/new-app.md`));
   expect(latest.banner).toBeUndefined();
   expect(latest.head[0].attrs.href).toBe(`${site}/docs/v0.2/runbooks/new-app/`);
@@ -109,4 +114,8 @@ test('main beside tags is a dev set that is not latest', async () => {
     { minor: 'dev', tag: 'main', latest: false },
   ]);
   expect(frontMatter(await text(`${out}/dev/quickstart.md`)).banner.content).toContain("You're reading dev; the latest is");
+});
+
+test('a ref that is neither a release tag nor main throws', async () => {
+  await expect(buildContent({ repo, refs: ['v0.2.0', 'feature-x'], out, generated, site })).rejects.toThrow('feature-x');
 });

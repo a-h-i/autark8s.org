@@ -15,11 +15,15 @@ type Page = { path: string; route: string; order?: number };
 type VersionSet = { version: Version; dir: string; pages: Page[]; routes: Map<string, string> };
 
 const DEV_REF = 'main';
+const RELEASE_TAG = /^v\d+\.\d+\.\d+$/;
 const RELEASE_FILE = /^docs\/releases\/(v\d+\.\d+)\.\d+\.md$/;
 const UPGRADE_FILE = /^docs\/releases\/upgrading-from-(v\d+\.\d+)\.md$/;
 
 async function chooseVersions(repo: string, refs?: string[]): Promise<Version[]> {
   if (!refs) return selectVersions(await listTags(repo));
+  for (const ref of refs) {
+    if (ref !== DEV_REF && !RELEASE_TAG.test(ref)) throw new Error(`AUTARK8S_REFS entry is neither a vX.Y.Z tag nor main: ${ref}`);
+  }
   const released = selectVersions(refs);
   if (!refs.includes(DEV_REF)) return released;
   return [...released, { minor: 'dev', tag: DEV_REF, latest: released.length === 0 }];
@@ -74,7 +78,7 @@ function releasesIndex(minor: string, links: { text: string; route: string }[]):
   const body = links.length
     ? links.map((link) => `- [${link.text}](/docs/${minor}/${link.route}/)`).join('\n')
     : `No releases are published for ${minor} yet.`;
-  return `---\ntitle: Releases\n---\n\n${body}\n`;
+  return `# Releases\n\n${body}\n`;
 }
 
 function bannerFor(minor: string, latest: string, target: string): string {
@@ -136,7 +140,14 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
         }
       }
       releaseLinks.sort((a, b) => a.order - b.order);
-      write(join(out, minor, 'releases/index.md'), releasesIndex(minor, releaseLinks));
+      const inLatest = latestRoutes.has('releases');
+      write(
+        join(out, minor, 'releases/index.md'),
+        toPage(releasesIndex(minor, releaseLinks), {
+          banner: set.version.latest ? undefined : bannerFor(minor, latest.minor, 'releases'),
+          canonical: `${site}/docs/${inLatest ? latest.minor : minor}/releases/`,
+        }),
+      );
     }
     if (errors.length) throw new Error(`unresolved links in the latest minor:\n${errors.join('\n')}`);
 
@@ -152,14 +163,21 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
 
 async function cachedClone(url: string): Promise<string> {
   const dir = '.content-cache/autark8s.git';
-  if (existsSync(dir)) await run(['git', '-C', dir, 'fetch', '--prune', '--force', 'origin', '+refs/*:refs/*']);
-  else await run(['git', 'clone', '--bare', url, dir]);
+  if (existsSync(dir)) {
+    await run(['git', '-C', dir, 'remote', 'set-url', 'origin', url]);
+  } else {
+    await run(['git', 'clone', '--mirror', url, dir]);
+    await run(['git', '-C', dir, 'config', '--replace-all', 'remote.origin.fetch', '+refs/heads/*:refs/heads/*']);
+    await run(['git', '-C', dir, 'config', '--add', 'remote.origin.fetch', '+refs/tags/*:refs/tags/*']);
+  }
+  await run(['git', '-C', dir, 'remote', 'update', '--prune']);
   return dir;
 }
 
 if (import.meta.main) {
   const source = process.env.AUTARK8S_REPO ?? 'https://github.com/a-h-i/autark8s.git';
-  const refs = process.env.AUTARK8S_REFS?.split(',').map((ref) => ref.trim()).filter(Boolean);
+  const listed = (process.env.AUTARK8S_REFS ?? '').split(',').map((ref) => ref.trim()).filter(Boolean);
+  const refs = listed.length ? listed : undefined;
   const repo = existsSync(source) ? source : await cachedClone(source);
   const { versions, warnings } = await buildContent({
     repo,
