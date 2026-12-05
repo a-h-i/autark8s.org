@@ -1,13 +1,13 @@
 import { parse } from 'yaml';
 
 export type TopologyFile = { path: string; text: string };
-export type Vm = { cluster: string; count: number; vcpu: number; memoryGiB: number };
+export type Vm = { cluster: string; count: number; controlPlane: number; vcpu: number; memoryGiB: number };
 export type TopologyHost = { name: string; threads: number; memoryGiB: number; exclusiveThreads: number; storage: string; vms: Vm[] };
 export type DeclaredFile = { path: string; kind: 'host' | 'cluster' | 'vswitch'; name: string; clusters: string[]; yaml: string };
 export type Topology = { clusters: string[]; hosts: TopologyHost[]; files: DeclaredFile[] };
 
 type Node = { host: string; vcpu: number; memory_mib: number };
-type ClusterDoc = { name: string; id: number; node_pools?: Record<string, { nodes?: Record<string, Node> }> };
+type ClusterDoc = { name: string; id: number; node_pools?: Record<string, { role?: string; nodes?: Record<string, Node> }> };
 type HostDoc = {
   name: string;
   cpus?: { exclusive?: number[]; shared?: number[] };
@@ -46,10 +46,12 @@ function storageLine(host: HostDoc): string {
 function vmsOn(host: string, clusters: ClusterDoc[]): Vm[] {
   const vms: Vm[] = [];
   for (const cluster of clusters) {
-    const nodes = Object.values(cluster.node_pools ?? {}).flatMap((pool) => Object.values(pool.nodes ?? {})).filter((node) => node.host === host);
-    if (!nodes.length) continue;
+    const placed = Object.values(cluster.node_pools ?? {}).flatMap((pool) => Object.values(pool.nodes ?? {}).filter((node) => node.host === host).map((node) => ({ node, role: pool.role })));
+    if (!placed.length) continue;
+    const nodes = placed.map((p) => p.node);
     const mib = nodes.reduce((sum, node) => sum + node.memory_mib, 0);
-    vms.push({ cluster: cluster.name, count: nodes.length, vcpu: nodes.reduce((sum, node) => sum + node.vcpu, 0), memoryGiB: Math.round(mib / 1024) });
+    const controlPlane = placed.filter((p) => p.role === 'controlplane').length;
+    vms.push({ cluster: cluster.name, count: nodes.length, controlPlane, vcpu: nodes.reduce((sum, node) => sum + node.vcpu, 0), memoryGiB: Math.round(mib / 1024) });
   }
   return vms;
 }

@@ -69,5 +69,3 @@ h1#_top { letter-spacing: var(--tracking-display); font-weight: 700; }
 /* Page header band sits flush with the nav */
 .page .header { background: var(--bg-canvas); }
 
-/* Custom pages that host React islands inside Starlight's content column */
-.page-wide .sl-markdown-content { max-width: none; }

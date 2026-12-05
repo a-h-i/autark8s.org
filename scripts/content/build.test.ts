@@ -103,6 +103,18 @@ test('a page without a heading fails naming the minor and path', async () => {
   await expect(buildContent({ repo: repoNoTitle, out, generated, site })).rejects.toThrow('v0.2 docs/procedures/README.md');
 });
 
+test('a latest minor without a quickstart page fails naming the minor', async () => {
+  const repoNoQuickstart = join(root, 'no-quickstart');
+  makeRepo(repoNoQuickstart);
+  Bun.spawnSync(['sh', '-c', `git rm -q docs/getting-started.md && git -c user.name=t -c user.email=t@t commit -qm x && git tag -f v0.2.0`], { cwd: repoNoQuickstart });
+  await expect(buildContent({ repo: repoNoQuickstart, out, generated, site })).rejects.toThrow('v0.2: the latest minor has no quickstart page');
+});
+
+test('the releases index sorts before its notes', async () => {
+  await buildContent({ repo, out, generated, site });
+  expect(frontMatter(await text(`${out}/v0.2/releases/index.md`)).sidebar.order).toBe(0);
+});
+
 test('AUTARK8S_REFS=main builds a dev set', async () => {
   const r = await buildContent({ repo, refs: ['main'], out, generated, site });
   expect(r.versions).toEqual([{ minor: 'dev', tag: 'main', latest: true }]);

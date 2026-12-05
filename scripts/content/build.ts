@@ -107,6 +107,7 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
     }
     const routesByMinor = new Map(sets.map((set) => [set.version.minor, new Set([...set.pages.map((p) => p.route), 'releases'])]));
     const latestRoutes = routesByMinor.get(latest.minor)!;
+    if (!latestRoutes.has('quickstart')) throw new Error(`${latest.minor}: the latest minor has no quickstart page`);
 
     rmSync(out, { recursive: true, force: true });
     const warnings: string[] = [];
@@ -150,6 +151,7 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
         toPage(releasesIndex(minor, releaseLinks), {
           banner: set.version.latest ? undefined : bannerFor(minor, latest.minor, 'releases'),
           canonical: `${site}/docs/${inLatest ? latest.minor : minor}/releases/`,
+          order: 0,
         }),
       );
     }

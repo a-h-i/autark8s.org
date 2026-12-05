@@ -1,5 +1,5 @@
 import type { DeclaredFile } from '../../../scripts/content/topology';
-import { annotations,  layerLabel } from '../../data/repo-tree';
+import { annotations, layerLabel } from '../../data/repo-tree';
 import { clusterClass } from './clusters';
 import './diagrams.css';
 
@@ -66,7 +66,7 @@ export default function RepoTree({ files, clusters, selected, onSelect }: Props)
         })}
       </div>
 
-      <p className="repo-caption">The autark8s source repository with its example topology. A project made by <code>autark8s init</code> is much smaller.</p>
+      <p className="repo-caption">The autark8s source repository with its example topology. A project made with the <code>autark8s</code> CLI is smaller.</p>
     </div>
   );
 }

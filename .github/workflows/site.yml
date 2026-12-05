@@ -24,12 +24,10 @@ jobs:
       - run: bunx playwright install --with-deps chromium
       - run: bun run e2e
       - name: Choose refs to build
-        env:
-          EVENT: ${{ github.event_name }}
         run: |
           refs=main
           tags=$(git ls-remote --tags https://github.com/a-h-i/autark8s.git)
-          if [ "$EVENT" != pull_request ] && grep -Eq 'refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$' <<<"$tags"; then
+          if grep -Eq 'refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$' <<<"$tags"; then
             refs=""
           fi
           echo "AUTARK8S_REFS=$refs" >> "$GITHUB_ENV"

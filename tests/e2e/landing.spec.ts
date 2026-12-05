@@ -8,6 +8,12 @@ test('selecting a host file shows its YAML and the clusters it derives', async (
   await expect(page.locator('.tree-derived', { hasText: 'ci/patches/' })).toBeVisible();
 });
 
+test('the search link on the landing page opens the search dialog', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('a.sn-search').click();
+  await expect(page.locator('dialog[open]')).toBeVisible();
+});
+
 test('the legend selects a cluster by keyboard', async ({ page }) => {
   await page.goto('/');
   const ci = page.getByRole('group', { name: 'Clusters' }).getByRole('button', { name: 'ci' });

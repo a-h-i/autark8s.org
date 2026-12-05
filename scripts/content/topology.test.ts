@@ -12,8 +12,8 @@ const vswitches = load('vswitches');
 test('host-1 carries all of ci and one observability VM', () => {
   const t = summariseTopology(hosts, clusters, vswitches);
   expect(t.hosts.find((h) => h.name === 'host-1')!.vms).toEqual([
-    { cluster: 'observability', count: 1, vcpu: 4, memoryGiB: 24 },
-    { cluster: 'ci', count: 3, vcpu: 26, memoryGiB: 70 },
+    { cluster: 'observability', count: 1, controlPlane: 0, vcpu: 4, memoryGiB: 24 },
+    { cluster: 'ci', count: 3, controlPlane: 1, vcpu: 26, memoryGiB: 70 },
   ]);
 });
 

@@ -21,7 +21,7 @@ bun run dev
 | Variable | Meaning |
 |---|---|
 | `AUTARK8S_REPO` | Repository to read the documentation from. A path or a URL. Defaults to the autark8s repository on GitHub. A mirror is cached in `.content-cache/`. |
-| `AUTARK8S_REFS` | Comma-separated refs to build. `main` builds a `dev` version from the main branch. When unset, the build uses every release tag `vX.Y.Z` and fails if there is none. |
+| `AUTARK8S_REFS` | Comma-separated refs to build. `main` builds a `dev` version from the main branch. When unset, the build uses the newest patch tag `vX.Y.Z` of each minor and fails if there is none. |
 
 ## Tests
 
@@ -31,4 +31,4 @@ bun run dev
 
 ## Deployment
 
-A GitHub Actions workflow builds the site on every pull request, on every push to `main`, and when autark8s publishes a release. Pull requests and runs without a release tag build the `main` documentation only. The site is deployed to GitHub Pages from `main` once the autark8s repository has a release tag.
+A GitHub Actions workflow builds the site on every pull request, on every push to `main`, on a manual run, and when autark8s publishes a release. Runs build the newest patch tag of each minor, or the `main` documentation when the autark8s repository has no release tag. Pull requests never deploy. The site is deployed to GitHub Pages from `main` once the autark8s repository has a release tag.
