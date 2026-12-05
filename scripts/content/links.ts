@@ -1,6 +1,5 @@
 import { posix } from 'node:path';
 import type { Version } from './versions';
-import { routeFor } from './routes';
 
 export type LinkContext = {
   version: Version;
@@ -48,7 +47,7 @@ export function rewriteLink(href: string, ctx: LinkContext): Rewritten {
       ? { href: `${GITHUB}/tree/${ctx.version.tag}/${path}${anchor}` }
       : { unresolved: href };
   }
-  if (route === '' || routeFor(path) === null) {
+  if (route === '') {
     return { href: `${GITHUB}/blob/${ctx.version.tag}/${path}${anchor}` };
   }
   const minor = ctx.releaseMinor(path) ?? ctx.version.minor;

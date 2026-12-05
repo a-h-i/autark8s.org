@@ -2,6 +2,10 @@
 import MarketingLayout from '../layouts/MarketingLayout.astro';
 import TopologyDiagram from '../components/react/TopologyDiagram';
 import topology from '../generated/topology.json';
+import { versions, index } from '../generated/versions.json';
+
+const latest = versions.find((version) => version.latest)!.minor;
+const start = `/docs/${(index as Record<string, string>)[latest]}/`;
 ---
 
 <MarketingLayout title="Several production clusters on as many servers as you want">
@@ -13,7 +17,7 @@ import topology from '../generated/topology.json';
         Plain Linux hosts underneath. Independent Talos clusters spanning across them. Every layer from LUKS to Grafana in one Git repo you own, with no management cluster in the middle.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="/docs/quickstart/">Quickstart</a>
+        <a class="btn btn-primary" href={start}>Quickstart</a>
         <a class="btn btn-secondary" href="https://github.com/a-h-i/autark8s">GitHub</a>
       </div>
     </div>

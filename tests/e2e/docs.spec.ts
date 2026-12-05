@@ -59,3 +59,25 @@ test('pagination stops at the last page of a minor', async ({ page }) => {
   await page.goto(hrefs[hrefs.length - 1]);
   await expect(page.locator('.pagination-links a[rel="next"]')).toHaveCount(0);
 });
+
+test('v0.2 sidebar uses the nav labels', async ({ page }) => {
+  await page.goto('/docs/v0.2/runbooks/new-app/');
+  await expect(page.locator('#starlight__sidebar').getByRole('link', { name: 'Add an app' })).toBeVisible();
+  await expect(page.locator('#starlight__sidebar').getByRole('link', { name: 'Why this exists' })).toBeVisible();
+});
+
+test('a was: route redirects to the page', async ({ page }) => {
+  await page.goto('/docs/v0.2/runbooks/old-name/');
+  await expect(page).toHaveURL(/\/docs\/v0\.2\/runbooks\/new-app\/$/);
+});
+
+test('a web-only page renders', async ({ page }) => {
+  await page.goto('/docs/v0.2/architecture/more/why/');
+  await expect(page.getByRole('heading', { name: 'Why this exists', level: 1 })).toBeVisible();
+});
+
+test('v0.1 keeps its default routes', async ({ page }) => {
+  const response = await page.goto('/docs/v0.1/runbooks/');
+  expect(response?.status()).toBe(200);
+  await expect(page.locator('#starlight__sidebar').getByRole('link', { name: 'Old runbook' })).toBeVisible();
+});

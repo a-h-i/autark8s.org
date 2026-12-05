@@ -14,6 +14,33 @@ function put(dir: string, path: string, text: string): void {
   writeFileSync(join(dir, path), text);
 }
 
+const NAV = `index: docs/getting-started.md
+sections:
+  - label: Quickstart
+    pages:
+      - page: docs/getting-started.md
+        route: quickstart
+  - label: Runbooks
+    route: runbooks
+    index: docs/runbooks/README.md
+    pages:
+      - page: docs/runbooks/new-app.md
+        label: Add an app
+        was: [runbooks/old-name]
+  - label: Procedures
+    route: procedures
+    index: docs/procedures/README.md
+    pages: []
+  - label: Architecture
+    route: architecture
+    pages:
+      - design/layout.md
+      - group: More
+        route: more
+        pages:
+          - web-docs/why.md
+`;
+
 function newApp(link: string): string {
   return `# New app\n\nSee [the procedures](${link}) and [layout](../../design/layout.md#names).\n`;
 }
@@ -24,7 +51,7 @@ function commit(dir: string, tag: string): void {
   git(dir, 'tag', tag);
 }
 
-// Builds a repo with the example topology, every annotated path and tags v0.1.0, v0.1.1, v0.2.0 and v0.3.0-rc.1.
+// Builds a repo (v0.1.x with the default layout, v0.2.0 with web-docs/nav.yaml) with the example topology, every annotated path and tags v0.1.0, v0.1.1, v0.2.0 and v0.3.0-rc.1.
 export function makeRepo(dir: string, options: RepoOptions = {}): void {
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
@@ -50,6 +77,8 @@ export function makeRepo(dir: string, options: RepoOptions = {}): void {
 
   rmSync(join(dir, 'docs/runbooks/old.md'));
   put(dir, 'docs/runbooks/new-app.md', newApp(link('v0.2.0')));
+  put(dir, 'web-docs/nav.yaml', NAV);
+  put(dir, 'web-docs/why.md', '# Why this exists\n\nBack to [layout](../design/layout.md).\n');
   put(dir, 'docs/releases/v0.2.0.md', '# v0.2.0\n\nUpgrade with [the guide](upgrading-from-v0.1.md).\n');
   put(dir, 'docs/releases/v0.2.1.md', '# v0.2.1\n\nFixes.\n');
   put(dir, 'docs/releases/upgrading-from-v0.1.md', '# Upgrading from v0.1\n\nSee [v0.2.0](v0.2.0.md).\n');

@@ -1,5 +1,5 @@
 ---
-import { versions, routes } from '../../generated/versions.json';
+import { versions, routes, index } from '../../generated/versions.json';
 
 const match = /^\/docs\/([^/]+)\/(.*?)\/?$/.exec(Astro.url.pathname);
 const [current, route] = match ? [match[1], match[2]] : [undefined, ''];
@@ -7,7 +7,7 @@ const options = versions.map(({ minor, latest }) => {
   const sameRoute = (routes as Record<string, string[]>)[minor]?.includes(route);
   return {
     minor,
-    href: `/docs/${minor}/${sameRoute ? route : 'quickstart'}/`,
+    href: `/docs/${minor}/${sameRoute ? route : (index as Record<string, string>)[minor]}/`,
     label: latest ? `${minor} (latest)` : minor,
   };
 });

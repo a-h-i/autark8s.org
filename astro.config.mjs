@@ -5,25 +5,12 @@ import { existsSync, readFileSync } from 'node:fs';
 
 const generated = (name, fallback) =>
   existsSync(`src/generated/${name}`) ? JSON.parse(readFileSync(`src/generated/${name}`, 'utf8')) : fallback;
-const { versions, routes } = generated('versions.json', { versions: [], routes: {} });
+const { versions, sidebar } = generated('versions.json', { versions: [], sidebar: {} });
 const redirects = generated('redirects.json', {});
-
-const SECTIONS = [
-  ['Runbooks', 'runbooks'],
-  ['Procedures', 'procedures'],
-  ['Troubleshooting', 'troubleshooting'],
-  ['Architecture', 'architecture'],
-  ['Releases', 'releases'],
-];
 
 const sidebarFor = ({ minor }) => ({
   label: minor,
-  items: [
-    { label: 'Quickstart', link: `/docs/${minor}/quickstart/` },
-    ...SECTIONS.filter(([, dir]) => routes[minor]?.some((route) => route === dir || route.startsWith(`${dir}/`))).map(
-      ([label, dir]) => ({ label, items: [{ autogenerate: { directory: `docs/${minor}/${dir}` } }] }),
-    ),
-  ],
+  items: [...(sidebar[minor] ?? []), { label: 'Releases', items: [{ autogenerate: { directory: `docs/${minor}/releases` } }] }],
 });
 
 export default defineConfig({

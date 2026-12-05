@@ -1,22 +1,21 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
-import { parse } from 'yaml';
 import { annotatedPaths } from '../../src/data/repo-tree';
 import { exportTree, listTags, run } from './git';
 import { rewriteLinks, type LinkContext } from './links';
 import { titleOf, toPage } from './page';
-import { redirectsFor, type Renames } from './redirects';
-import { releaseFilesFor } from './releases';
-import { routeFor } from './routes';
+import { defaultNav, parseNav, resolveNav, type Nav, type ResolvedNav, type SidebarItem } from './nav';
+import { redirectsFor } from './redirects';
+import { releaseFilesFor, releaseRoute } from './releases';
 import { missingPaths, summariseTopology, type TopologyFile } from './topology';
 import { selectVersions, type Version } from './versions';
 
-export type BuildOptions = { repo: string; refs?: string[]; out: string; generated: string; site: string; renames?: Renames; annotated?: (clusters: string[]) => string[] };
+export type BuildOptions = { repo: string; refs?: string[]; out: string; generated: string; site: string; annotated?: (clusters: string[]) => string[] };
 export type BuildResult = { versions: Version[]; warnings: string[] };
 
 type Page = { path: string; route: string; order?: number };
-type VersionSet = { version: Version; dir: string; pages: Page[]; routes: Map<string, string> };
+type VersionSet = { version: Version; dir: string; pages: Page[]; routes: Map<string, string>; nav: ResolvedNav };
 
 const DEV_REF = 'main';
 const RELEASE_TAG = /^v\d+\.\d+\.\d+$/;
@@ -39,16 +38,9 @@ async function listFiles(dir: string): Promise<string[]> {
   return files.sort();
 }
 
-function planPages(version: Version, files: string[], minors: string[]): Page[] {
-  const releases = new Set(releaseFilesFor(version.minor, files, minors).map((file) => file.path));
-  const orders = new Map(releaseFilesFor(version.minor, files, minors).map((file) => [file.path, file.order]));
-  const pages: Page[] = [];
-  for (const path of files) {
-    const route = routeFor(path);
-    if (route === null || (path.startsWith('docs/releases/') && !releases.has(path))) continue;
-    pages.push({ path, route, order: orders.get(path) });
-  }
-  return pages;
+function planPages(version: Version, files: string[], minors: string[], nav: ResolvedNav): Page[] {
+  const releases = releaseFilesFor(version.minor, files, minors).map((file) => ({ path: file.path, route: releaseRoute(file.path), order: file.order }));
+  return [...nav.pages.map(({ path, route }) => ({ path, route })), ...releases];
 }
 
 function releaseMinorOf(path: string, minors: string[]): string | null {
@@ -59,19 +51,22 @@ function releaseMinorOf(path: string, minors: string[]): string | null {
 }
 
 function routeMap(files: string[], pages: Page[]): Map<string, string> {
-  const rendered = new Set(pages.map((page) => page.path));
-  const routes = new Map<string, string>();
-  for (const path of files) {
-    const route = routeFor(path);
-    const known = route !== null && (rendered.has(path) || path.startsWith('docs/releases/'));
-    routes.set(path, known ? route : '');
-  }
-  return routes;
+  const routes = new Map(pages.map((page) => [page.path, page.route]));
+  const rendered = (path: string) => (path.startsWith('docs/releases/') && path.endsWith('.md') ? releaseRoute(path) : '');
+  return new Map(files.map((path) => [path, routes.get(path) ?? rendered(path)]));
 }
 
-function filePath(page: Page): string {
-  return /^readme$/i.test(basename(page.path, '.md')) ? `${page.route}/index.md` : `${page.route}.md`;
+async function readNav(dir: string, files: string[], minor: string, problems: string[]): Promise<Nav> {
+  if (!files.includes('web-docs/nav.yaml')) return defaultNav(files);
+  try {
+    return parseNav(readFileSync(join(dir, 'web-docs/nav.yaml'), 'utf8'));
+  } catch (error) {
+    problems.push(`${minor} nav: ${(error as Error).message}`);
+    return defaultNav(files);
+  }
 }
+
+const filePath = (page: Page): string => `${page.route}.md`;
 
 function write(path: string, text: string): void {
   mkdirSync(dirname(path), { recursive: true });
@@ -98,20 +93,26 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
   const temp = mkdtempSync(join(tmpdir(), 'autark8s-content-'));
   try {
     const sets: VersionSet[] = [];
-    for (const version of versions) {
-      const dir = join(temp, version.minor);
-      await exportTree(repo, version.tag, dir);
-      const files = await listFiles(dir);
-      const pages = planPages(version, files, minors);
-      sets.push({ version, dir, pages, routes: routeMap(files, pages) });
-    }
-    const routesByMinor = new Map(sets.map((set) => [set.version.minor, new Set([...set.pages.map((p) => p.route), 'releases'])]));
-    const latestRoutes = routesByMinor.get(latest.minor)!;
-    if (!latestRoutes.has('quickstart')) throw new Error(`${latest.minor}: the latest minor has no quickstart page`);
-
-    rmSync(out, { recursive: true, force: true });
     const warnings: string[] = [];
     const errors: string[] = [];
+    for (const version of versions) {
+      const { minor } = version;
+      const problems = version.latest ? errors : warnings;
+      const dir = join(temp, minor);
+      await exportTree(repo, version.tag, dir);
+      const files = await listFiles(dir);
+      const nav = resolveNav(await readNav(dir, files, minor, problems), files, (path) => titleOf(readFileSync(join(dir, path), 'utf8')), minor);
+      problems.push(...nav.errors.map((message) => `${minor} nav: ${message}`));
+      if (!nav.pages.length) throw new Error(`${minor}: nav lists no pages`);
+      const pages = planPages(version, files, minors, nav);
+      sets.push({ version, dir, pages, routes: routeMap(files, pages), nav });
+    }
+    if (errors.length) throw new Error(`nav errors in the latest minor:\n${errors.join('\n')}`);
+    const routesByMinor = new Map(sets.map((set) => [set.version.minor, new Set([...set.pages.map((p) => p.route), 'releases'])]));
+    const latestRoutes = routesByMinor.get(latest.minor)!;
+    const indexes = Object.fromEntries(sets.map((set) => [set.version.minor, set.nav.index.route]));
+
+    rmSync(out, { recursive: true, force: true });
     for (const set of sets) {
       const { minor } = set.version;
       const releaseLinks: { text: string; route: string; order: number }[] = [];
@@ -134,7 +135,7 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
         write(
           join(out, minor, filePath(page)),
           toPage(rewritten.markdown, {
-            banner: set.version.latest ? undefined : bannerFor(minor, latest.minor, inLatest ? page.route : 'quickstart'),
+            banner: set.version.latest ? undefined : bannerFor(minor, latest.minor, inLatest ? page.route : indexes[latest.minor]),
             canonical: inLatest ? `${site}/docs/${latest.minor}/${page.route}/` : own,
             order: page.order,
           }),
@@ -159,8 +160,10 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
 
     mkdirSync(generated, { recursive: true });
     const routes = Object.fromEntries([...routesByMinor].map(([minor, set]) => [minor, [...set].sort()]));
-    writeFileSync(join(generated, 'versions.json'), `${JSON.stringify({ versions, routes }, null, 2)}\n`);
-    writeFileSync(join(generated, 'redirects.json'), `${JSON.stringify(redirectsFor(versions, routes, options.renames ?? {}), null, 2)}\n`);
+    const sidebar: Record<string, SidebarItem[]> = Object.fromEntries(sets.map((set) => [set.version.minor, set.nav.sidebar]));
+    const renames = Object.assign({}, ...sets.map((set) => set.nav.redirects));
+    writeFileSync(join(generated, 'versions.json'), `${JSON.stringify({ versions, routes, sidebar, index: indexes }, null, 2)}\n`);
+    writeFileSync(join(generated, 'redirects.json'), `${JSON.stringify(redirectsFor(versions, routes, indexes, renames), null, 2)}\n`);
     if (options.annotated) await writeTopology(sets.find((set) => set.version.latest)!, generated, options.annotated);
     return { versions, warnings };
   } finally {
@@ -206,7 +209,6 @@ if (import.meta.main) {
     out: 'src/content/docs/docs',
     generated: 'src/generated',
     site: 'https://autark8s.org',
-    renames: parse(readFileSync('src/data/renames.yaml', 'utf8')) ?? {},
     annotated: annotatedPaths,
   });
   for (const warning of warnings) console.warn(`warning: ${warning}`);

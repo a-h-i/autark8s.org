@@ -61,7 +61,7 @@ test('renders sections, README as index, and rewrites links', async () => {
   const page = await text(`${out}/v0.2/runbooks/new-app.md`);
   expect(page).toContain('(/docs/v0.2/procedures/)');
   expect(page).toContain('(/docs/v0.2/architecture/layout/#names)');
-  expect(await text(`${out}/v0.2/runbooks/index.md`)).toContain('(/docs/v0.2/runbooks/new-app/)');
+  expect(await text(`${out}/v0.2/runbooks.md`)).toContain('(/docs/v0.2/runbooks/new-app/)');
   expect(await text(`${out}/v0.2/quickstart.md`)).toContain('(/docs/v0.2/runbooks/)');
   expect(await text(`${out}/v0.2/architecture/layout.md`)).toContain('https://github.com/a-h-i/autark8s/blob/v0.2.0/topology/README.md');
   expect(await Bun.file(`${out}/v0.2/architecture/assets/index.md`).exists()).toBe(false);
@@ -103,11 +103,39 @@ test('a page without a heading fails naming the minor and path', async () => {
   await expect(buildContent({ repo: repoNoTitle, out, generated, site })).rejects.toThrow('v0.2 docs/procedures/README.md');
 });
 
-test('a latest minor without a quickstart page fails naming the minor', async () => {
+test('a latest minor whose nav index is not a listed page fails naming the minor', async () => {
   const repoNoQuickstart = join(root, 'no-quickstart');
   makeRepo(repoNoQuickstart);
   Bun.spawnSync(['sh', '-c', `git rm -q docs/getting-started.md && git -c user.name=t -c user.email=t@t commit -qm x && git tag -f v0.2.0`], { cwd: repoNoQuickstart });
-  await expect(buildContent({ repo: repoNoQuickstart, out, generated, site })).rejects.toThrow('v0.2: the latest minor has no quickstart page');
+  await expect(buildContent({ repo: repoNoQuickstart, out, generated, site })).rejects.toThrow('v0.2 nav: index docs/getting-started.md is not a listed page');
+});
+
+test('v0.1 keeps its default routes and v0.2 follows its nav', async () => {
+  const r = await buildContent({ repo, out, generated, site });
+  const versions = JSON.parse(await text(`${generated}/versions.json`));
+  expect(versions.routes['v0.1']).toEqual(['quickstart', 'runbooks', 'runbooks/new-app', 'runbooks/old', 'procedures', 'architecture/layout', 'releases'].sort());
+  expect(versions.routes['v0.2']).toContain('architecture/more/why');
+  expect(versions.routes['v0.2']).not.toContain('architecture/assets');
+  expect(versions.index).toEqual({ 'v0.2': 'quickstart', 'v0.1': 'quickstart' });
+  const labels = (items: any[]): string[] => items.flatMap((i) => (i.items ? [i.label, ...labels(i.items)] : [i.label]));
+  expect(labels(versions.sidebar['v0.2'])).toEqual(['Quickstart', 'Getting started', 'Runbooks', 'Runbooks', 'Add an app', 'Procedures', 'Procedures', 'Architecture', 'Layout', 'More', 'Why this exists']);
+  expect(versions.sidebar['v0.2'][3].items[0]).toEqual({ label: 'Layout', link: '/docs/v0.2/architecture/layout/' });
+  expect(r.warnings).toEqual([]);
+});
+
+test('web-only pages render and a was: route redirects', async () => {
+  await buildContent({ repo, out, generated, site });
+  expect(await text(`${out}/v0.2/architecture/more/why.md`)).toContain('(/docs/v0.2/architecture/layout/)');
+  const redirects = JSON.parse(await text(`${generated}/redirects.json`));
+  expect(redirects['/docs/v0.2/runbooks/old-name/']).toBe('/docs/v0.2/runbooks/new-app/');
+});
+
+test('a nav error warns on an older minor', async () => {
+  const bad = join(root, 'bad-old-nav');
+  makeRepo(bad);
+  Bun.spawnSync(['sh', '-c', `git checkout -q v0.1.1 && printf 'sections: nope\\n' > web-docs-tmp && mkdir web-docs && mv web-docs-tmp web-docs/nav.yaml && git add -A && git -c user.name=t -c user.email=t@t commit -qm x && git tag -f v0.1.1 && git checkout -q main`], { cwd: bad });
+  const r = await buildContent({ repo: bad, out, generated, site });
+  expect(r.warnings.some((w) => w.startsWith('v0.1 nav: '))).toBe(true);
 });
 
 test('the releases index sorts before its notes', async () => {

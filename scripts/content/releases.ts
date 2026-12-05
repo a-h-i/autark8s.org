@@ -1,3 +1,5 @@
+import { basename } from 'node:path';
+
 export type ReleaseFile = { path: string; order: number };
 
 const RELEASE = /^docs\/releases\/(v\d+\.\d+)\.(\d+)\.md$/;
@@ -17,4 +19,9 @@ export function releaseFilesFor(minor: string, files: string[], minors: string[]
   const paths = releases.map((release) => release.path);
   if (guide) paths.push(guide);
   return paths.map((path, index) => ({ path, order: index + 1 }));
+}
+
+// The route of a release note or upgrade guide inside its minor.
+export function releaseRoute(path: string): string {
+  return `releases/${basename(path, '.md')}`.toLowerCase();
 }

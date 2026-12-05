@@ -1,9 +1,10 @@
 ---
 import Wordmark from './Wordmark.astro';
 import ThemeToggle from './ThemeToggle.astro';
-import { versions } from '../generated/versions.json';
+import { versions, index } from '../generated/versions.json';
 
-const searchHref = `/docs/${versions.find((version) => version.latest)!.minor}/quickstart/?search`;
+const latest = versions.find((version) => version.latest)!.minor;
+const searchHref = `/docs/${latest}/${(index as Record<string, string>)[latest]}/?search`;
 
 const links = [
   { href: '/docs/', label: 'Docs' },
