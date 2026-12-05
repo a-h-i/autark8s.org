@@ -6,7 +6,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "content": "bun scripts/content/index.ts",
+    "content": "bun scripts/content/build.ts",
     "test": "bun test"
   },
   "dependencies": {

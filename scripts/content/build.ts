@@ -1,0 +1,173 @@
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { basename, dirname, join } from 'node:path';
+import { exportTree, listTags, run } from './git';
+import { rewriteLinks, type LinkContext } from './links';
+import { titleOf, toPage } from './page';
+import { releaseFilesFor } from './releases';
+import { routeFor } from './routes';
+import { selectVersions, type Version } from './versions';
+
+export type BuildOptions = { repo: string; refs?: string[]; out: string; generated: string; site: string };
+export type BuildResult = { versions: Version[]; warnings: string[] };
+
+type Page = { path: string; route: string; order?: number };
+type VersionSet = { version: Version; dir: string; pages: Page[]; routes: Map<string, string> };
+
+const DEV_REF = 'main';
+const RELEASE_FILE = /^docs\/releases\/(v\d+\.\d+)\.\d+\.md$/;
+const UPGRADE_FILE = /^docs\/releases\/upgrading-from-(v\d+\.\d+)\.md$/;
+
+async function chooseVersions(repo: string, refs?: string[]): Promise<Version[]> {
+  if (!refs) return selectVersions(await listTags(repo));
+  const released = selectVersions(refs);
+  if (!refs.includes(DEV_REF)) return released;
+  return [...released, { minor: 'dev', tag: DEV_REF, latest: released.length === 0 }];
+}
+
+async function listFiles(dir: string): Promise<string[]> {
+  const files: string[] = [];
+  for await (const file of new Bun.Glob('**/*').scan({ cwd: dir, dot: true, onlyFiles: true })) files.push(file);
+  return files.sort();
+}
+
+function planPages(version: Version, files: string[], minors: string[]): Page[] {
+  const releases = new Set(releaseFilesFor(version.minor, files, minors).map((file) => file.path));
+  const orders = new Map(releaseFilesFor(version.minor, files, minors).map((file) => [file.path, file.order]));
+  const pages: Page[] = [];
+  for (const path of files) {
+    const route = routeFor(path);
+    if (route === null || (path.startsWith('docs/releases/') && !releases.has(path))) continue;
+    pages.push({ path, route, order: orders.get(path) });
+  }
+  return pages;
+}
+
+function releaseMinorOf(path: string, minors: string[]): string | null {
+  const release = RELEASE_FILE.exec(path);
+  if (release) return release[1];
+  const upgrade = UPGRADE_FILE.exec(path);
+  return upgrade ? (minors[minors.indexOf(upgrade[1]) - 1] ?? null) : null;
+}
+
+function routeMap(files: string[], pages: Page[]): Map<string, string> {
+  const rendered = new Set(pages.map((page) => page.path));
+  const routes = new Map<string, string>();
+  for (const path of files) {
+    const route = routeFor(path);
+    const known = route !== null && (rendered.has(path) || path.startsWith('docs/releases/'));
+    routes.set(path, known ? route : '');
+  }
+  return routes;
+}
+
+function filePath(page: Page): string {
+  return /^readme$/i.test(basename(page.path, '.md')) ? `${page.route}/index.md` : `${page.route}.md`;
+}
+
+function write(path: string, text: string): void {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, text);
+}
+
+function releasesIndex(minor: string, links: { text: string; route: string }[]): string {
+  const body = links.length
+    ? links.map((link) => `- [${link.text}](/docs/${minor}/${link.route}/)`).join('\n')
+    : `No releases are published for ${minor} yet.`;
+  return `---\ntitle: Releases\n---\n\n${body}\n`;
+}
+
+function bannerFor(minor: string, latest: string, target: string): string {
+  return `You're reading ${minor}; the latest is <a href="/docs/${latest}/${target}/">${latest}</a>.`;
+}
+
+export async function buildContent(options: BuildOptions): Promise<BuildResult> {
+  const { repo, out, generated, site } = options;
+  const versions = await chooseVersions(repo, options.refs);
+  const minors = versions.filter((v) => v.minor !== 'dev').map((v) => v.minor);
+  const latest = versions.find((v) => v.latest);
+  if (!latest) throw new Error('no versions to build');
+  const temp = mkdtempSync(join(tmpdir(), 'autark8s-content-'));
+  try {
+    const sets: VersionSet[] = [];
+    for (const version of versions) {
+      const dir = join(temp, version.minor);
+      await exportTree(repo, version.tag, dir);
+      const files = await listFiles(dir);
+      const pages = planPages(version, files, minors);
+      sets.push({ version, dir, pages, routes: routeMap(files, pages) });
+    }
+    const routesByMinor = new Map(sets.map((set) => [set.version.minor, new Set([...set.pages.map((p) => p.route), 'releases'])]));
+    const latestRoutes = routesByMinor.get(latest.minor)!;
+
+    rmSync(out, { recursive: true, force: true });
+    const warnings: string[] = [];
+    const errors: string[] = [];
+    for (const set of sets) {
+      const { minor } = set.version;
+      const releaseLinks: { text: string; route: string; order: number }[] = [];
+      for (const page of set.pages) {
+        const source = readFileSync(join(set.dir, page.path), 'utf8');
+        const title = titleOf(source);
+        if (!title) throw new Error(`${minor} ${page.path}: page has no # heading`);
+        const ctx: LinkContext = {
+          version: set.version,
+          fromRepoPath: page.path,
+          routes: set.routes,
+          releaseMinor: (path) => releaseMinorOf(path, minors),
+          routesByMinor,
+        };
+        const rewritten = rewriteLinks(source, ctx);
+        for (const href of rewritten.unresolved) (set.version.latest ? errors : warnings).push(`${minor} ${page.route}: ${href}`);
+
+        const inLatest = latestRoutes.has(page.route);
+        const own = `${site}/docs/${minor}/${page.route}/`;
+        write(
+          join(out, minor, filePath(page)),
+          toPage(rewritten.markdown, {
+            banner: set.version.latest ? undefined : bannerFor(minor, latest.minor, inLatest ? page.route : 'quickstart'),
+            canonical: inLatest ? `${site}/docs/${latest.minor}/${page.route}/` : own,
+            order: page.order,
+          }),
+        );
+        if (page.order !== undefined) {
+          const upgrade = UPGRADE_FILE.test(page.path);
+          releaseLinks.push({ text: upgrade ? title : basename(page.path, '.md'), route: page.route, order: page.order });
+        }
+      }
+      releaseLinks.sort((a, b) => a.order - b.order);
+      write(join(out, minor, 'releases/index.md'), releasesIndex(minor, releaseLinks));
+    }
+    if (errors.length) throw new Error(`unresolved links in the latest minor:\n${errors.join('\n')}`);
+
+    mkdirSync(generated, { recursive: true });
+    const routes = Object.fromEntries([...routesByMinor].map(([minor, set]) => [minor, [...set].sort()]));
+    writeFileSync(join(generated, 'versions.json'), `${JSON.stringify({ versions, routes }, null, 2)}\n`);
+    writeFileSync(join(generated, 'redirects.json'), '{}\n');
+    return { versions, warnings };
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+}
+
+async function cachedClone(url: string): Promise<string> {
+  const dir = '.content-cache/autark8s.git';
+  if (existsSync(dir)) await run(['git', '-C', dir, 'fetch', '--prune', '--force', 'origin', '+refs/*:refs/*']);
+  else await run(['git', 'clone', '--bare', url, dir]);
+  return dir;
+}
+
+if (import.meta.main) {
+  const source = process.env.AUTARK8S_REPO ?? 'https://github.com/a-h-i/autark8s.git';
+  const refs = process.env.AUTARK8S_REFS?.split(',').map((ref) => ref.trim()).filter(Boolean);
+  const repo = existsSync(source) ? source : await cachedClone(source);
+  const { versions, warnings } = await buildContent({
+    repo,
+    refs,
+    out: 'src/content/docs/docs',
+    generated: 'src/generated',
+    site: 'https://autark8s.org',
+  });
+  for (const warning of warnings) console.warn(`warning: ${warning}`);
+  console.log(`built ${versions.map((v) => `${v.minor} (${v.tag})`).join(', ')}; ${warnings.length} warnings`);
+}

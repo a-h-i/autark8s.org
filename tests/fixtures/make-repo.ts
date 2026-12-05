@@ -1,0 +1,56 @@
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+
+export type RepoOptions = { brokenLinkIn?: 'v0.1.1' | 'v0.2.0' };
+
+function git(dir: string, ...args: string[]): void {
+  const r = Bun.spawnSync(['git', '-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', ...args]);
+  if (r.exitCode !== 0) throw new Error(`git ${args.join(' ')}: ${r.stderr.toString()}`);
+}
+
+function put(dir: string, path: string, text: string): void {
+  mkdirSync(dirname(join(dir, path)), { recursive: true });
+  writeFileSync(join(dir, path), text);
+}
+
+function newApp(link: string): string {
+  return `# New app\n\nSee [the procedures](${link}) and [layout](../../design/layout.md#names).\n`;
+}
+
+function commit(dir: string, tag: string): void {
+  git(dir, 'add', '-A');
+  git(dir, 'commit', '-m', tag);
+  git(dir, 'tag', tag);
+}
+
+// Builds a repo with tags v0.1.0, v0.1.1, v0.2.0 and v0.3.0-rc.1.
+export function makeRepo(dir: string, options: RepoOptions = {}): void {
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+  git(dir, 'init', '-b', 'main');
+  const link = (tag: string) => (options.brokenLinkIn === tag ? '../procedures/gone.md' : '../procedures/README.md');
+
+  put(dir, 'docs/getting-started.md', '# Getting started\n\nRead the [runbooks](runbooks/README.md).\n');
+  put(dir, 'docs/runbooks/README.md', '# Runbooks\n\n- [New app](new-app.md)\n');
+  put(dir, 'docs/runbooks/new-app.md', newApp(link('v0.1.0')));
+  put(dir, 'docs/procedures/README.md', '# Procedures\n\nNothing yet.\n');
+  put(dir, 'design/layout.md', '# Layout\n\n## Names\n\nThe topology lives in [topology](../topology).\n');
+  put(dir, 'design/assets/README.md', '# Assets\n');
+  put(dir, 'topology/README.md', '# Topology\n');
+  put(dir, 'topology/hosts/example.yaml', 'name: example\n');
+  commit(dir, 'v0.1.0');
+
+  put(dir, 'docs/runbooks/old.md', '# Old runbook\n\nBack to [new app](new-app.md).\n');
+  put(dir, 'docs/runbooks/new-app.md', newApp(link('v0.1.1')));
+  commit(dir, 'v0.1.1');
+
+  rmSync(join(dir, 'docs/runbooks/old.md'));
+  put(dir, 'docs/runbooks/new-app.md', newApp(link('v0.2.0')));
+  put(dir, 'docs/releases/v0.2.0.md', '# v0.2.0\n\nUpgrade with [the guide](upgrading-from-v0.1.md).\n');
+  put(dir, 'docs/releases/v0.2.1.md', '# v0.2.1\n\nFixes.\n');
+  put(dir, 'docs/releases/upgrading-from-v0.1.md', '# Upgrading from v0.1\n\nSee [v0.2.0](v0.2.0.md).\n');
+  commit(dir, 'v0.2.0');
+
+  put(dir, 'docs/getting-started.md', '# Getting started\n\nRelease candidate.\n');
+  commit(dir, 'v0.3.0-rc.1');
+}
