@@ -1,5 +1,8 @@
 ---
 import Wordmark from './Wordmark.astro';
+import { versions } from '../generated/versions.json';
+
+const latestTag = versions.find((version) => version.latest)!.tag;
 ---
 
 <footer class="sf">
@@ -12,7 +15,7 @@ import Wordmark from './Wordmark.astro';
       <h2>Project</h2>
       <a href="https://github.com/a-h-i/autark8s">GitHub</a>
       <a href="https://github.com/a-h-i/autark8s/blob/main/LICENSE">MPL-2.0 licence</a>
-      <a href="https://github.com/a-h-i/autark8s/blob/main/design/assets/README.md">Logo attribution</a>
+      <a href={`https://github.com/a-h-i/autark8s/blob/${latestTag}/design/assets/README.md`}>Logo attribution</a>
     </nav>
   </div>
   <div class="sf-legal">

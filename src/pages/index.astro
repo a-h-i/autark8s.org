@@ -1,6 +1,7 @@
 ---
 import MarketingLayout from '../layouts/MarketingLayout.astro';
 import TopologyDiagram from '../components/react/TopologyDiagram';
+import topology from '../generated/topology.json';
 ---
 
 <MarketingLayout title="Several production clusters on as many servers as you want">
@@ -25,7 +26,7 @@ import TopologyDiagram from '../components/react/TopologyDiagram';
         <h2>One cluster can fail without taking another with it.</h2>
         <p>Each cluster is a set of VMs on the hosts it lists. Losing a host affects only the clusters with VMs on it; losing a cluster leaves the rest running.</p>
       </div>
-      <TopologyDiagram client:load />
+      <TopologyDiagram client:load topology={topology} />
     </div>
   </section>
 </MarketingLayout>

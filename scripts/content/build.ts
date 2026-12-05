@@ -2,15 +2,17 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { parse } from 'yaml';
+import { annotatedPaths } from '../../src/data/repo-tree';
 import { exportTree, listTags, run } from './git';
 import { rewriteLinks, type LinkContext } from './links';
 import { titleOf, toPage } from './page';
 import { redirectsFor, type Renames } from './redirects';
 import { releaseFilesFor } from './releases';
 import { routeFor } from './routes';
+import { missingPaths, summariseTopology, type TopologyFile } from './topology';
 import { selectVersions, type Version } from './versions';
 
-export type BuildOptions = { repo: string; refs?: string[]; out: string; generated: string; site: string; renames?: Renames };
+export type BuildOptions = { repo: string; refs?: string[]; out: string; generated: string; site: string; renames?: Renames; annotated?: (clusters: string[]) => string[] };
 export type BuildResult = { versions: Version[]; warnings: string[] };
 
 type Page = { path: string; route: string; order?: number };
@@ -157,10 +159,25 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
     const routes = Object.fromEntries([...routesByMinor].map(([minor, set]) => [minor, [...set].sort()]));
     writeFileSync(join(generated, 'versions.json'), `${JSON.stringify({ versions, routes }, null, 2)}\n`);
     writeFileSync(join(generated, 'redirects.json'), `${JSON.stringify(redirectsFor(versions, routes, options.renames ?? {}), null, 2)}\n`);
+    if (options.annotated) await writeTopology(sets.find((set) => set.version.latest)!, generated, options.annotated);
     return { versions, warnings };
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }
+}
+
+async function readTopologyDir(root: string, dir: string): Promise<TopologyFile[]> {
+  const names = existsSync(join(root, 'topology', dir)) ? (await listFiles(join(root, 'topology', dir))).filter((name) => name.endsWith('.yaml')) : [];
+  return names.map((name) => ({ path: `topology/${dir}/${name}`, text: readFileSync(join(root, 'topology', dir, name), 'utf8') }));
+}
+
+async function writeTopology(set: VersionSet, generated: string, annotated: (clusters: string[]) => string[]): Promise<void> {
+  const topology = summariseTopology(await readTopologyDir(set.dir, 'hosts'), await readTopologyDir(set.dir, 'clusters'), await readTopologyDir(set.dir, 'vswitches'));
+  const files = await listFiles(set.dir);
+  const exists = (path: string) => files.some((file) => file === path || file.startsWith(path.endsWith('/') ? path : `${path}/`));
+  const missing = missingPaths(annotated(topology.clusters), exists);
+  if (missing.length) throw new Error(`${set.version.tag}: annotated paths missing from the tree:\n${missing.join('\n')}`);
+  writeFileSync(join(generated, 'topology.json'), `${JSON.stringify(topology, null, 2)}\n`);
 }
 
 async function cachedClone(url: string): Promise<string> {
@@ -188,6 +205,7 @@ if (import.meta.main) {
     generated: 'src/generated',
     site: 'https://autark8s.org',
     renames: parse(readFileSync('src/data/renames.yaml', 'utf8')) ?? {},
+    annotated: annotatedPaths,
   });
   for (const warning of warnings) console.warn(`warning: ${warning}`);
   console.log(`built ${versions.map((v) => `${v.minor} (${v.tag})`).join(', ')}; ${warnings.length} warnings`);

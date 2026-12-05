@@ -121,3 +121,13 @@ test('main beside tags is a dev set that is not latest', async () => {
 test('a ref that is neither a release tag nor main throws', async () => {
   await expect(buildContent({ repo, refs: ['v0.2.0', 'feature-x'], out, generated, site })).rejects.toThrow('feature-x');
 });
+
+test('writes the latest tag topology and checks the annotated paths', async () => {
+  await buildContent({ repo, out, generated, site, annotated: () => ['topology/', 'docs/'] });
+  const topology = JSON.parse(await text(`${generated}/topology.json`));
+  expect(topology.hosts.map((h: { name: string }) => h.name)).toEqual(['host-1', 'host-2', 'host-3']);
+});
+
+test('fails when an annotated path is missing from the latest tag', async () => {
+  await expect(buildContent({ repo, out, generated, site, annotated: () => ['topology/', 'gone/'] })).rejects.toThrow('gone/');
+});

@@ -1,5 +1,6 @@
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { annotatedPaths } from '../../src/data/repo-tree';
 
 export type RepoOptions = { brokenLinkIn?: 'v0.1.1' | 'v0.2.0' };
 
@@ -23,7 +24,7 @@ function commit(dir: string, tag: string): void {
   git(dir, 'tag', tag);
 }
 
-// Builds a repo with tags v0.1.0, v0.1.1, v0.2.0 and v0.3.0-rc.1.
+// Builds a repo with the example topology, every annotated path and tags v0.1.0, v0.1.1, v0.2.0 and v0.3.0-rc.1.
 export function makeRepo(dir: string, options: RepoOptions = {}): void {
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
@@ -37,7 +38,10 @@ export function makeRepo(dir: string, options: RepoOptions = {}): void {
   put(dir, 'design/layout.md', '# Layout\n\n## Names\n\nThe topology lives in [topology](../topology).\n');
   put(dir, 'design/assets/README.md', '# Assets\n');
   put(dir, 'topology/README.md', '# Topology\n');
-  put(dir, 'topology/hosts/example.yaml', 'name: example\n');
+  cpSync(join(import.meta.dir, 'topology'), join(dir, 'topology'), { recursive: true });
+  for (const path of annotatedPaths(['observability', 'ci', 'example-forgejo'])) {
+    if (!existsSync(join(dir, path))) put(dir, path.endsWith('/') ? `${path}.gitkeep` : path, '');
+  }
   commit(dir, 'v0.1.0');
 
   put(dir, 'docs/runbooks/old.md', '# Old runbook\n\nBack to [new app](new-app.md).\n');

@@ -1,16 +1,17 @@
-import { clusterClass, declared, dirs, layerLabel, type Declared } from './repoTree';
+import type { DeclaredFile } from '../../../scripts/content/topology';
+import { annotations,  layerLabel } from '../../data/repo-tree';
+import { clusterClass } from './clusters';
 import './diagrams.css';
 
-const groups: { label: string; kind: Declared['kind'] }[] = [
+const groups: { label: string; kind: DeclaredFile['kind'] }[] = [
   { label: 'hosts/', kind: 'host' },
   { label: 'clusters/', kind: 'cluster' },
   { label: 'vswitches/', kind: 'vswitch' },
 ];
 
-type Props = { selected: Declared | null; onSelect: (d: Declared) => void };
+type Props = { files: DeclaredFile[]; clusters: string[]; selected: DeclaredFile | null; onSelect: (d: DeclaredFile) => void };
 
-export default function RepoTree({ selected, onSelect }: Props) {
-
+export default function RepoTree({ files, clusters, selected, onSelect }: Props) {
   return (
     <div className="repo">
       <div className="repo-tree" role="tree" aria-label="autark8s repository">
@@ -22,14 +23,14 @@ export default function RepoTree({ selected, onSelect }: Props) {
         {groups.map((g) => (
           <div key={g.kind} className="tree-group">
             <div className="tree-sub">{g.label}</div>
-            {declared
+            {files
               .filter((d) => d.kind === g.kind)
               .map((d) => (
                 <button
                   key={d.path}
                   type="button"
                   role="treeitem"
-                  className={`tree-file ${d.kind === 'cluster' ? clusterClass[d.clusters[0]] : ''}`}
+                  className={`tree-file ${d.kind === 'cluster' ? clusterClass(clusters, d.name) : ''}`}
                   aria-selected={selected?.path === d.path}
                   onClick={() => onSelect(d)}
                 >
@@ -40,16 +41,15 @@ export default function RepoTree({ selected, onSelect }: Props) {
           </div>
         ))}
 
-        {dirs.map((dir) => {
+        {annotations.map((dir) => {
+          const forCluster = (c: string) => ({ text: dir.perCluster!.path.replace('<cluster>', c) + (dir.perCluster!.note ? `  ${dir.perCluster!.note}` : ''), cls: clusterClass(clusters, c) });
+          const forHosts = dir.forHosts ? [{ text: dir.forHosts.path + (dir.forHosts.note ? `  ${dir.forHosts.note}` : ''), cls: '' }] : [];
           const derived = !selected
             ? []
             : selected.kind === 'host'
-              ? [
-                  ...(dir.forHosts ? [{ text: dir.forHosts, cls: '' }] : []),
-                  ...(dir.perCluster && dir.layer === 'node' ? selected.clusters.map((c) => ({ text: dir.perCluster!(c), cls: clusterClass[c] })) : []),
-                ]
+              ? [...forHosts, ...(dir.perCluster && dir.layer === 'node' ? selected.clusters.map(forCluster) : [])]
               : dir.perCluster
-                ? selected.clusters.map((c) => ({ text: dir.perCluster!(c), cls: clusterClass[c] }))
+                ? selected.clusters.map(forCluster)
                 : [];
           return (
             <div key={dir.path} className="tree-dir" data-hit={derived.length > 0 || undefined}>
@@ -71,14 +71,20 @@ export default function RepoTree({ selected, onSelect }: Props) {
   );
 }
 
-export function RepoFile({ selected }: { selected: Declared | null }) {
+export const derivesFor: Record<DeclaredFile['kind'], string> = {
+  host: 'Ansible configures the host from it; every cluster with a VM here places that VM on its cores and volume groups.',
+  cluster: 'Its VMs, Talos configs, network and storage classes are derived from this file; Flux runs what kubernetes/ lists for it.',
+  vswitch: 'Each listed cluster gets the VLAN and the public addresses it may hand out.',
+};
+
+export function RepoFile({ selected }: { selected: DeclaredFile | null }) {
   return (
     <div className="repo-file" aria-live="polite">
       <div className="repo-file-head">{selected?.path ?? 'topology/'}</div>
       {selected ? (
         <>
           <pre className="repo-yaml">{selected.yaml}</pre>
-          <p className="repo-derives">{selected.derives}</p>
+          <p className="repo-derives">{derivesFor[selected.kind]}</p>
         </>
       ) : (
         <p className="repo-derives">Select a file to see what it declares and what is derived from it.</p>
