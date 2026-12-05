@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>autark8s · brand specimen (draft)</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 var(--space-6); }
+
+  header.masthead {
+    padding: var(--space-16) 0 var(--space-12);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-primary);
+    margin: 0 0 var(--space-4);
+  }
+  .masthead .wordmark { display: block; width: min(480px, 100%); height: auto; }
+  .lede {
+    color: var(--text-secondary);
+    max-width: 62ch;
+    margin: var(--space-4) 0 0;
+  }
+  .pron {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.15rem 0.45rem;
+    margin: var(--space-4) 0 0;
+  }
+
+  section { padding: var(--space-12) 0; border-bottom: 1px solid var(--border-subtle); }
+  section:last-of-type { border-bottom: 0; }
+
+  h2 {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0 0 var(--space-2);
+  }
+  .note { color: var(--text-secondary); font-size: var(--text-sm); margin: 0 0 var(--space-6); max-width: 68ch; }
+  .note code, .mono { font-family: var(--font-mono); font-size: 0.9em; }
+
+  /* ---------- identity ---------- */
+  .surface {
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-8);
+    margin-bottom: var(--space-4);
+  }
+  [data-theme="light"] { color: var(--text-primary); }
+  .surface[data-theme="light"] { background: var(--bg-canvas); }
+  .surface-label { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin: 0 0 var(--space-5); }
+
+  .sizes { display: flex; align-items: flex-end; gap: var(--space-8); flex-wrap: wrap; }
+  .size { text-align: center; }
+  .size img { display: block; margin: 0 auto var(--space-2); }
+  .size span { font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted); }
+
+  .icons { display: flex; align-items: flex-end; gap: var(--space-6); flex-wrap: wrap; }
+  .icons .size img { border-radius: 20%; }
+
+  .mono-word {
+    width: 240px; height: 44px;
+    background: currentColor;
+    -webkit-mask: url("wordmark-mono.svg") no-repeat left center / contain;
+    mask: url("wordmark-mono.svg") no-repeat left center / contain;
+  }
+
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
+
+  .tab {
+    display: flex; align-items: center; gap: 10px;
+    background: #1c1f26; border: 1px solid #2a303c;
+    border-radius: 8px 8px 0 0; padding: 8px 20px 8px 10px; width: 320px;
+  }
+  .tab img { width: 16px; height: 16px; display: block; }
+  .tab .t { font-family: var(--font-body); font-size: 12px; color: #d4d4d8; }
+
+  .dock { display: flex; gap: 14px; align-items: center; background: #14161b; border: 1px solid #22262e; border-radius: 16px; padding: 12px 16px; }
+  .dock img { width: 56px; height: 56px; display: block; }
+
+  .caption { font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted); margin: var(--space-3) 0 0; }
+
+  .badge-inline {
+    font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-secondary);
+    background: var(--bg-surface); border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm); padding: 0.2rem 0.45rem; white-space: nowrap;
+  }
+
+  /* ---------- palette ---------- */
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-3); }
+  .swatch { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; }
+  .chip { height: 58px; }
+  .swatch dl { margin: 0; padding: var(--space-3); background: var(--bg-surface); }
+  .swatch dt { font-size: 0.78rem; font-weight: 600; }
+  .swatch dd { margin: 0.15rem 0 0; font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); }
+
+  .status-row { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-4); }
+  .status {
+    display: inline-flex; align-items: center; gap: var(--space-2);
+    font-family: var(--font-mono); font-size: var(--text-sm);
+    border: 1px solid var(--border-subtle); border-radius: var(--radius-full);
+    padding: 0.25rem 0.7rem; background: var(--bg-surface);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+  /* ---------- type ---------- */
+  .type-row { display: grid; gap: var(--space-6); }
+  .display-sample {
+    font-family: var(--font-display); font-weight: 700; letter-spacing: -0.03em;
+    font-size: clamp(1.75rem, 4vw, 2.75rem); line-height: 1.1; margin: 0;
+  }
+  .body-sample { max-width: 68ch; margin: 0; color: var(--text-secondary); }
+  .mono-sample {
+    font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+    background: var(--bg-code); border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md); padding: var(--space-4); margin: 0;
+    font-size: var(--text-sm); overflow-x: auto;
+  }
+  .mono-sample .ok { color: var(--status-ok); }
+  .mono-sample .dim { color: var(--text-muted); }
+  table.scale { border-collapse: collapse; width: 100%; font-size: var(--text-sm); }
+  table.scale td { padding: 0.4rem 0; border-bottom: 1px solid var(--border-subtle); vertical-align: baseline; }
+  table.scale td:first-child { font-family: var(--font-mono); color: var(--text-muted); font-size: 0.72rem; width: 9rem; }
+  table.scale td:last-child { text-align: right; font-family: var(--font-mono); color: var(--text-muted); font-size: 0.72rem; }
+
+  /* ---------- components ---------- */
+  .btn {
+    display: inline-block; font-family: var(--font-body); font-weight: 600; font-size: var(--text-sm);
+    border-radius: var(--radius-md); padding: 0.55rem 1rem; border: 1px solid transparent;
+    cursor: pointer; text-decoration: none;
+  }
+  .btn-primary { background: var(--accent-primary); color: var(--on-accent); }
+  .btn-primary:hover { background: var(--accent-primary-hover); }
+  .btn-secondary { background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-strong); }
+  .btn:focus-visible, a:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+  footer { padding: var(--space-12) 0 var(--space-16); color: var(--text-muted); font-size: var(--text-sm); }
+  footer p { max-width: 70ch; margin: 0 0 var(--space-2); }
+  footer a { color: var(--text-secondary); }
+
+  @media (max-width: 700px) {
+    .surface { padding: var(--space-4); }
+    .sizes, .icons { gap: var(--space-4); }
+    .sizes.hero { display: none; }
+  }
+
+  .draft {
+    display: inline-block; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--status-warn); border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-full); padding: 0.2rem 0.6rem; margin-bottom: var(--space-4);
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">Brand specimen · throwaway</p>
+    <img class="wordmark" src="wordmark-dark.svg" alt="autark8s">
+    <p class="pron">/aw-TAR-kess/</p>
+    <p class="lede">A wordmark-first identity: <span class="mono">autark8s</span> with the 8 in forged copper, the single 8 alone where the wordmark cannot survive, and Obsidian + Forged Copper underneath. This page exists to judge it at real sizes and to settle the tokens before any of it is built into a site.</p>
+  </div>
+</header>
+
+<main>
+
+<section>
+  <div class="wrap">
+    <h2>The wordmark</h2>
+    <p class="note">Space Grotesk Bold (wght 700), tracking −0.03em, outlined to paths. The 8 is optically kerned into the word (−36 units after the k, −15 before the s) and set in copper. Nothing sits beside it — there is no separate symbol.</p>
+
+    <div class="surface">
+      <p class="surface-label">Dark · on canvas</p>
+      <div class="sizes hero"><div class="size"><img src="wordmark-dark.svg" height="120" alt=""><span>120</span></div></div>
+      <div class="sizes" style="gap: var(--space-6); margin-top: var(--space-8);">
+        <div class="size"><img src="wordmark-dark.svg" height="64" alt=""><span>64</span></div>
+        <div class="size"><img src="wordmark-dark.svg" height="48" alt=""><span>48</span></div>
+        <div class="size"><img src="wordmark-dark.svg" height="32" alt=""><span>32</span></div>
+      </div>
+      <p class="caption">397 × 73 units at 100. The wordmark holds to about 48 px tall; below that, use the 8.</p>
+    </div>
+
+    <div class="surface" data-theme="light">
+      <p class="surface-label">Light · on paper</p>
+      <div class="sizes hero"><div class="size"><img src="wordmark-light.svg" height="120" alt=""><span>120</span></div></div>
+      <div class="sizes" style="gap: var(--space-6); margin-top: var(--space-8);">
+        <div class="size"><img src="wordmark-light.svg" height="64" alt=""><span>64</span></div>
+        <div class="size"><img src="wordmark-light.svg" height="48" alt=""><span>48</span></div>
+        <div class="size"><img src="wordmark-light.svg" height="32" alt=""><span>32</span></div>
+      </div>
+    </div>
+
+    <div class="surface">
+      <p class="surface-label">Monochrome · currentColor, for print, CLI and badges</p>
+      <div class="icons" style="align-items:center">
+        <span class="mono-word" style="color: var(--text-primary);"></span>
+        <span class="mono-word" style="color: var(--text-secondary); width:120px; height:22px;"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>The 8</h2>
+    <p class="note">Not a second symbol: one letter of the wordmark, the one that already carries the colour and the k8s meaning. It is the favicon and the small-size cut, drawn at 64 units with a 12% inset so it survives being scaled to 16.</p>
+
+    <div class="surface">
+      <p class="surface-label">Favicon · dark</p>
+      <div class="icons">
+        <div class="size"><img src="favicon.svg" width="64" height="64" alt=""><span>64</span></div>
+        <div class="size"><img src="favicon.svg" width="32" height="32" alt=""><span>32</span></div>
+        <div class="size"><img src="favicon.svg" width="24" height="24" alt=""><span>24</span></div>
+        <div class="size"><img src="favicon.svg" width="16" height="16" alt=""><span>16</span></div>
+      </div>
+      <div class="icons" style="margin-top: var(--space-8); align-items:flex-start; gap: var(--space-8);">
+        <div>
+          <div class="tab"><img src="favicon.svg" alt=""><span class="t">autark8s — clusters you own</span></div>
+          <p class="caption">browser tab, 16 px</p>
+        </div>
+        <div>
+          <div class="dock">
+            <img src="favicon.svg" alt="">
+            <img src="favicon.svg" alt="">
+            <img src="favicon.svg" alt="">
+          </div>
+          <p class="caption">dock, 56 px — the wordmark does not survive here</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="surface" data-theme="light">
+        <p class="surface-label">Favicon · light</p>
+        <div class="icons">
+          <div class="size"><img src="favicon-light.svg" width="64" height="64" alt=""><span>64</span></div>
+          <div class="size"><img src="favicon-light.svg" width="32" height="32" alt=""><span>32</span></div>
+          <div class="size"><img src="favicon-light.svg" width="16" height="16" alt=""><span>16</span></div>
+        </div>
+      </div>
+      <div class="surface">
+        <p class="surface-label">Rule</p>
+        <p class="note" style="margin:0">Wordmark at 48 px and up. The 8 at 47 px and below, and for every icon slot: tab, dock, launcher, social avatar. Never both in one lockup.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>App tile</h2>
+    <p class="note">The full wordmark on the obsidian tile, for launchers and social cards at 128 and above. Below that the tile falls apart, so 64 and under uses the 8 on the same tile.</p>
+
+    <div class="surface">
+      <p class="surface-label">Dark</p>
+      <div class="icons">
+        <div class="size"><img src="app-tile.svg" width="256" height="256" alt=""><span>256</span></div>
+        <div class="size"><img src="app-tile.svg" width="128" height="128" alt=""><span>128</span></div>
+        <div class="size"><img src="app-tile.svg" width="64" height="64" alt=""><span>64</span></div>
+      </div>
+      <p class="caption">At 64 the wordmark is a smudge; that slot uses the 8 instead.</p>
+    </div>
+
+    <div class="surface" data-theme="light">
+      <p class="surface-label">Light</p>
+      <div class="icons">
+        <div class="size"><img src="app-tile-light.svg" width="256" height="256" alt=""><span>256</span></div>
+        <div class="size"><img src="app-tile-light.svg" width="128" height="128" alt=""><span>128</span></div>
+        <div class="size"><img src="app-tile-light.svg" width="64" height="64" alt=""><span>64</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Palette</h2>
+    <p class="note">Chrome stays monochrome so that data and health signals carry meaning. Contrast ratios are measured against <code>--bg-canvas</code> of their own theme.</p>
+
+    <div class="grid2">
+      <div>
+        <p class="surface-label">Dark · canvas #090b0e</p>
+        <div class="swatches">
+          <div class="swatch"><div class="chip" style="background:#090b0e"></div><dl><dt>canvas</dt><dd>#090B0E</dd></dl></div>
+          <div class="swatch"><div class="chip" style="background:#11141a"></div><dl><dt>surface</dt><dd>#11141A</dd></dl></div>
+          <div class="swatch"><div class="chip" style="background:#161b24"></div><dl><dt>elevated</dt><dd>#161B24</dd></dl></div>
+          <div class="swatch"><div class="chip" style="background:#22262e"></div><dl><dt>border subtle</dt><dd>#22262E</dd></dl></div>
+          <div class="swatch"><div class="chip" style="background:#f4f4f5"></div><dl><dt>text primary</dt><dd>#F4F4F5 · 17.9</dd></dl></div>
+          <div class="swatch"><div class="chip" style="background:#a1a1aa"></div><dl><dt>text secondary</dt><dd>#A1A1AA · 7.7</dd></dl></div>
+          <div class="swatch"><div class="chip" style="background:#82828c"></div><dl><dt>text muted</dt><dd>#82828C · 5.2</dd></dl></div>
+          <div class="swatch"><div class="chip" style="background:#e07a38"></div><dl><dt>accent</dt><dd>#E07A38 · 6.6</dd></dl></div>
+        </div>
+      </div>
+
+      <div>
+        <p class="surface-label">Light · canvas #faf9f6</p>
+        <div data-theme="light" class="swatches">
+          <div class="swatch"><div class="chip" style="background:#faf9f6"></div><dl><dt>canvas</dt><dd>#FAF9F6</dd></dl></div>
+          <div class="swatch"><div class="chip" style="background:#ffffff"></div><dl><dt>surface</dt><dd>#FFFFFF</dd></dl></div>
+          <div class="swatch"><div class="chip" style="background:#f4f2ec"></div><dl><dt>elevated</dt><dd>#F4F2EC</dd></dl></div>
+          <div class="swatch"><div class="chip" style="background:#e4e2da"></div><dl><dt>border subtle</dt><dd>#E4E2DA</dd></dl></div>
+          <div class="swatch"><div class="chip" style="background:#18181b"></div><dl><dt>text primary</dt><dd>#18181B · 16.8</dd></dl></div>
+          <div class="swatch"><div class="chip" style="background:#52525b"></div><dl><dt>text secondary</dt><dd>#52525B · 7.3</dd></dl></div>
+          <div class="swatch"><div class="chip" style="background:#6b6b74"></div><dl><dt>text muted</dt><dd>#6B6B74 · 5.0</dd></dl></div>
+          <div class="swatch"><div class="chip" style="background:#c2410c"></div><dl><dt>accent</dt><dd>#C2410C · 4.9</dd></dl></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-row">
+      <span class="status" style="color:var(--status-ok)"><span class="dot"></span>27/27 ok</span>
+      <span class="status" style="color:var(--status-warn)"><span class="dot"></span>unverified tier</span>
+      <span class="status" style="color:var(--status-error)"><span class="dot"></span>host unreachable</span>
+    </div>
+
+    <p class="surface-label" style="margin-top: var(--space-8);">Diagram clusters — isolated to diagrams, badges and telemetry</p>
+    <div class="swatches">
+      <div class="swatch"><div class="chip" style="background:#38bdf8"></div><dl><dt>observability</dt><dd>#38BDF8</dd></dl></div>
+      <div class="swatch"><div class="chip" style="background:#e07a38"></div><dl><dt>ci</dt><dd>#E07A38</dd></dl></div>
+      <div class="swatch"><div class="chip" style="background:#34d399"></div><dl><dt>apps</dt><dd>#34D399</dd></dl></div>
+      <div class="swatch"><div class="chip" style="background:#94a3b8"></div><dl><dt>host substrate</dt><dd>#94A3B8</dd></dl></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Type</h2>
+    <div class="type-row">
+      <div>
+        <p class="surface-label">Space Grotesk 700 · display</p>
+        <p class="display-sample">Several production clusters on as many servers as you want.</p>
+      </div>
+      <div>
+        <p class="surface-label">Inter 400 · body</p>
+        <p class="body-sample">Plain Linux hosts underneath, each one carrying VMs of several clusters. Every layer from LUKS to Grafana is described in one Git repository you own, and there is no management cluster in the middle to run or to lose.</p>
+      </div>
+      <div>
+        <p class="surface-label">JetBrains Mono · code and telemetry</p>
+        <pre class="mono-sample">$ autark8s check
+<span class="dim">host-1</span>  cpu  14/32  <span class="ok">ok</span>
+<span class="dim">host-2</span>  cpu  09/32  <span class="ok">ok</span>
+<span class="dim">host-3</span>  cpu  27/64  <span class="ok">ok</span></pre>
+      </div>
+      <div>
+        <p class="surface-label">Scale</p>
+        <table class="scale">
+          <tr><td>--text-xs</td><td style="font-size:0.75rem">0.75rem · 12px</td><td>labels, badges</td></tr>
+          <tr><td>--text-sm</td><td style="font-size:0.875rem">0.875rem · 14px</td><td>UI, captions</td></tr>
+          <tr><td>--text-base</td><td style="font-size:1rem">1rem · 16px</td><td>body</td></tr>
+          <tr><td>--text-lg</td><td style="font-size:1.125rem">1.125rem · 18px</td><td>lede</td></tr>
+          <tr><td>--text-xl</td><td style="font-size:1.375rem">1.375rem · 22px</td><td>h3</td></tr>
+          <tr><td>--text-2xl</td><td style="font-size:1.75rem">1.75rem · 28px</td><td>h2</td></tr>
+          <tr><td>--text-3xl</td><td style="font-size:2.25rem">2.25rem · 36px</td><td>h1</td></tr>
+          <tr><td>--text-4xl</td><td style="font-size:3rem">3rem · 48px</td><td>hero</td></tr>
+          <tr><td>--text-5xl</td><td style="font-size:4rem">4rem · 64px</td><td>hero, wide</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Components</h2>
+    <p class="note">Just enough to prove the tokens hold together. Tab to see the focus ring.</p>
+    <div class="surface" style="display:flex; gap: var(--space-3); align-items:center; flex-wrap:wrap;">
+      <a class="btn btn-primary" href="#">Try the sandbox</a>
+      <a class="btn btn-secondary" href="#">Read the design</a>
+      <span class="badge-inline">MPL-2.0</span>
+      <span class="status" style="color:var(--status-ok)"><span class="dot"></span>reconciled</span>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="draft">Draft · not a launch asset</span>
+    <p>Space Grotesk, Inter and JetBrains Mono are self-hosted latin WOFF2 files under the SIL Open Font License 1.1; the licence files sit beside the fonts in <span class="mono">brand/fonts/</span>.</p>
+    <p>Assets: <span class="mono">wordmark-dark.svg</span>, <span class="mono">wordmark-light.svg</span>, <span class="mono">wordmark-mono.svg</span>, <span class="mono">favicon.svg</span>, <span class="mono">favicon-light.svg</span>, <span class="mono">app-tile.svg</span>, <span class="mono">app-tile-light.svg</span>.</p>
+  </div>
+</footer>
+
+</body>
+</html>
