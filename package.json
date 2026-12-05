@@ -8,7 +8,8 @@
     "preview": "astro preview",
     "content": "bun scripts/content/build.ts",
     "test": "bun test scripts tests/smoke.test.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "check:dist": "bun scripts/check-dist.ts"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",
