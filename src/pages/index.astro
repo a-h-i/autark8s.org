@@ -2,6 +2,7 @@
 import MarketingLayout from '../layouts/MarketingLayout.astro';
 import TopologyDiagram from '../components/react/TopologyDiagram';
 import topology from '../generated/topology.json';
+import stack from '../generated/stack.json';
 import { versions, index } from '../generated/versions.json';
 
 const latest = versions.find((version) => version.latest)!.minor;
@@ -30,7 +31,7 @@ const start = `/docs/${latest}/${(index as Record<string, string>)[latest]}/`;
         <h2>One cluster can fail without taking another with it.</h2>
         <p>Each cluster is a set of VMs on the hosts it lists. Losing a host affects only the clusters with VMs on it; losing a cluster leaves the rest running.</p>
       </div>
-      <TopologyDiagram client:load topology={topology} />
+      <TopologyDiagram client:load topology={topology} stack={stack} />
     </div>
   </section>
 </MarketingLayout>

@@ -9,9 +9,10 @@ import { defaultNav, parseNav, resolveNav, type Nav, type ResolvedNav, type Side
 import { redirectsFor } from './redirects';
 import { releaseFilesFor, releaseRoute } from './releases';
 import { missingPaths, summariseTopology, type TopologyFile } from './topology';
+import { copyLogos, readStack } from './stack';
 import { selectVersions, type Version } from './versions';
 
-export type BuildOptions = { repo: string; refs?: string[]; out: string; generated: string; site: string; annotated?: (clusters: string[], hosts: string[]) => string[] };
+export type BuildOptions = { repo: string; refs?: string[]; out: string; generated: string; logos?: string; site: string; annotated?: (clusters: string[], hosts: string[]) => string[] };
 export type BuildResult = { versions: Version[]; warnings: string[] };
 
 type Page = { path: string; route: string; order?: number };
@@ -173,6 +174,9 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
     const renames = Object.assign({}, ...sets.map((set) => set.nav.redirects), unversioned);
     writeFileSync(join(generated, 'versions.json'), `${JSON.stringify({ versions, routes, sidebar, index: indexes }, null, 2)}\n`);
     writeFileSync(join(generated, 'redirects.json'), `${JSON.stringify(redirectsFor(versions, routes, indexes, renames), null, 2)}\n`);
+    const stack = readStack(latestSet.dir);
+    writeFileSync(join(generated, 'stack.json'), `${JSON.stringify(stack, null, 2)}\n`);
+    if (options.logos) copyLogos(latestSet.dir, stack, options.logos);
     if (options.annotated) await writeTopology(sets.find((set) => set.version.latest)!, generated, options.annotated);
     return { versions, warnings };
   } finally {
@@ -223,6 +227,7 @@ if (import.meta.main) {
     refs,
     out: 'src/content/docs/docs',
     generated: 'src/generated',
+    logos: 'public/stack-logos',
     site: 'https://autark8s.org',
     annotated: annotatedPaths,
   });

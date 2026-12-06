@@ -6,3 +6,4 @@ src/generated/
 .content-cache/
 test-results/
 playwright-report/
+public/stack-logos/

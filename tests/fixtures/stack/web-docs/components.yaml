@@ -1,0 +1,28 @@
+layers:
+  - { id: apps, title: Apps, tool: { name: Flux, logo: flux/icon-color.svg } }
+  - { id: services, title: Cluster services, tool: { name: Flux, logo: flux/icon-color.svg } }
+  - { id: node, title: Node, tool: { name: OpenTofu } }
+  - { id: host, title: Host, tool: { name: Ansible } }
+fixed:
+  host:
+    - { label: AlmaLinux }
+  node:
+    - { label: Talos Linux, logo: talos/logo.svg }
+logos:
+  topolvm/logo.svg: { backing: light, crop: { x: 28, y: 23.3, w: 104, h: 104, image_width: 419.72, image_height: 158.11 } }
+components:
+  lgtm: { label: LGTM stack, layer: apps, logo: grafana/icon.svg }
+  forgejo: { label: Forgejo, layer: apps }
+  arc-runners: { label: CI runners, layer: apps }
+  actions-runner-controller: { label: CI runners, layer: apps }
+  cilium: { label: Cilium, layer: services, logo: cilium/icon-color.svg }
+  envoy-gateway: { label: Envoy Gateway, layer: services, logo: envoy/icon-color.svg }
+  external-dns: { label: external-dns, layer: services }
+  topolvm: { label: TopoLVM, layer: services, logo: topolvm/logo.svg }
+  alloy: { label: Alloy, layer: services }
+  lb-ipam: { label: load-balancer IPs, layer: services, plumbing: true }
+  image-automation: { label: image automation, layer: services, plumbing: true }
+  platform-monitoring: { label: platform monitoring, layer: services, plumbing: true }
+  gateway: { hidden: true }
+  gateway-api-crds: { hidden: true }
+  unused-tool: { label: Unused, layer: services, logo: envoy/icon-color.svg }
