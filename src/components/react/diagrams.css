@@ -94,7 +94,7 @@
 .stack-chip { display: inline-flex; align-items: center; gap: var(--space-2); font: 500 var(--text-xs) var(--font-mono); color: var(--text-secondary); background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-full); padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); transition: opacity var(--dur-base) var(--ease-out); }
 .stack-chip[data-dim] { opacity: 0.35; }
 .stack-chip.is-slot { background: transparent; border-style: dashed; border-color: var(--border-control); padding-left: var(--space-3); }
-.stack-logo { flex: none; display: inline-flex; width: 20px; height: 20px; }
+.stack-logo { flex: none; display: inline-flex; width: 22px; height: 22px; }
 .stack-logo-img { width: 100%; height: 100%; background-repeat: no-repeat; background-size: contain; background-position: center; }
 .stack-logo[data-backing='light'] { box-sizing: content-box; padding: 2px; margin: -2px; background: #fff; border-radius: var(--radius-sm); }
 [data-theme='light'] .stack-logo[data-backing='light'] { padding: 0; margin: 0; background: none; }
