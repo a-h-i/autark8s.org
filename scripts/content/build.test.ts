@@ -173,7 +173,7 @@ test('a ref that is neither a release tag nor main throws', async () => {
 });
 
 test('writes the latest tag topology and checks the annotated paths', async () => {
-  await buildContent({ repo, out, generated, site, annotated: () => ['topology/', 'docs/'] });
+  await buildContent({ repo, out, generated, site, annotated: () => ['topology/', 'topology/hosts/'] });
   const topology = JSON.parse(await text(`${generated}/topology.json`));
   expect(topology.hosts.map((h: { name: string }) => h.name)).toEqual(['host-1', 'host-2', 'host-3']);
 });

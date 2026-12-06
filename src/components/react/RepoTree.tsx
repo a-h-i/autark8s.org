@@ -14,8 +14,8 @@ type Props = { files: DeclaredFile[]; clusters: string[]; selected: DeclaredFile
 export default function RepoTree({ files, clusters, selected, onSelect }: Props) {
   return (
     <div className="repo">
-      <div className="repo-tree" role="tree" aria-label="autark8s repository">
-        <div className="tree-root">autark8s/</div>
+      <div className="repo-tree" role="tree" aria-label="reference project">
+        <div className="tree-root">reference/</div>
         <div className="tree-dir tree-declare">
           <span className="tree-name">topology/</span>
           <span className="tree-layer l-declare">{layerLabel.declare}</span>
@@ -42,14 +42,15 @@ export default function RepoTree({ files, clusters, selected, onSelect }: Props)
         ))}
 
         {annotations.map((dir) => {
-          const forCluster = (c: string) => ({ text: dir.perCluster!.path.replace('<cluster>', c) + (dir.perCluster!.note ? `  ${dir.perCluster!.note}` : ''), cls: clusterClass(clusters, c) });
+          const forCluster = (c: string) =>
+            (dir.perCluster ?? []).map((d) => ({ text: d.path.replace('<cluster>', c) + (d.note ? `  ${d.note}` : ''), cls: clusterClass(clusters, c) }));
           const forHosts = dir.forHosts ? [{ text: dir.forHosts.path + (dir.forHosts.note ? `  ${dir.forHosts.note}` : ''), cls: '' }] : [];
           const derived = !selected
             ? []
             : selected.kind === 'host'
-              ? [...forHosts, ...(dir.perCluster && dir.layer === 'node' ? selected.clusters.map(forCluster) : [])]
+              ? [...forHosts, ...(dir.perCluster && dir.layer === 'node' ? selected.clusters.flatMap(forCluster) : [])]
               : dir.perCluster
-                ? selected.clusters.map(forCluster)
+                ? selected.clusters.flatMap(forCluster)
                 : [];
           return (
             <div key={dir.path} className="tree-dir" data-hit={derived.length > 0 || undefined}>
@@ -66,7 +67,7 @@ export default function RepoTree({ files, clusters, selected, onSelect }: Props)
         })}
       </div>
 
-      <p className="repo-caption">The autark8s source repository with its example topology. A project made with the <code>autark8s</code> CLI is smaller.</p>
+      <p className="repo-caption">autark8s&apos;s reference project: what an adopter&apos;s repository holds. The platform&apos;s parts come from autark8s releases.</p>
     </div>
   );
 }

@@ -2,6 +2,8 @@ import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { annotatedPaths } from '../../src/data/repo-tree';
 
+const PROJECT_ROOT = 'examples/reference';
+
 export type RepoOptions = { brokenLinkIn?: 'v0.1.1' | 'v0.2.0' };
 
 function git(dir: string, ...args: string[]): void {
@@ -51,7 +53,7 @@ function commit(dir: string, tag: string): void {
   git(dir, 'tag', tag);
 }
 
-// Builds a repo (v0.1.x with the default layout, v0.2.0 with web-docs/nav.yaml) with the example topology, every annotated path and tags v0.1.0, v0.1.1, v0.2.0 and v0.3.0-rc.1.
+// Builds a repo (v0.1.x with the default layout, v0.2.0 with web-docs/nav.yaml) with the reference project's topology, every annotated path and tags v0.1.0, v0.1.1, v0.2.0 and v0.3.0-rc.1.
 export function makeRepo(dir: string, options: RepoOptions = {}): void {
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
@@ -65,9 +67,10 @@ export function makeRepo(dir: string, options: RepoOptions = {}): void {
   put(dir, 'design/layout.md', '# Layout\n\n## Names\n\nThe topology lives in [topology](../topology).\n');
   put(dir, 'design/assets/README.md', '# Assets\n');
   put(dir, 'topology/README.md', '# Topology\n');
-  cpSync(join(import.meta.dir, 'topology'), join(dir, 'topology'), { recursive: true });
+  const project = join(dir, PROJECT_ROOT);
+  cpSync(join(import.meta.dir, 'topology'), join(project, 'topology'), { recursive: true });
   for (const path of annotatedPaths(['observability', 'ci', 'example-forgejo'])) {
-    if (!existsSync(join(dir, path))) put(dir, path.endsWith('/') ? `${path}.gitkeep` : path, '');
+    if (!existsSync(join(project, path))) put(project, path.endsWith('/') ? `${path}.gitkeep` : path, '');
   }
   commit(dir, 'v0.1.0');
 

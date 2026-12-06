@@ -180,15 +180,21 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
   }
 }
 
+const PROJECT_ROOT = 'examples/reference';
+
 async function readTopologyDir(root: string, dir: string): Promise<TopologyFile[]> {
-  const names = existsSync(join(root, 'topology', dir)) ? (await listFiles(join(root, 'topology', dir))).filter((name) => name.endsWith('.yaml')) : [];
-  return names.map((name) => ({ path: `topology/${dir}/${name}`, text: readFileSync(join(root, 'topology', dir, name), 'utf8') }));
+  const folder = join(root, PROJECT_ROOT, 'topology', dir);
+  const names = existsSync(folder) ? (await listFiles(folder)).filter((name) => name.endsWith('.yaml')) : [];
+  return names.map((name) => ({ path: `topology/${dir}/${name}`, text: readFileSync(join(folder, name), 'utf8') }));
 }
 
 async function writeTopology(set: VersionSet, generated: string, annotated: (clusters: string[]) => string[]): Promise<void> {
   const topology = summariseTopology(await readTopologyDir(set.dir, 'hosts'), await readTopologyDir(set.dir, 'clusters'), await readTopologyDir(set.dir, 'vswitches'));
   const files = await listFiles(set.dir);
-  const exists = (path: string) => files.some((file) => file === path || file.startsWith(path.endsWith('/') ? path : `${path}/`));
+  const exists = (path: string) => {
+    const full = `${PROJECT_ROOT}/${path}`;
+    return files.some((file) => file === full || file.startsWith(full.endsWith('/') ? full : `${full}/`));
+  };
   const missing = missingPaths(annotated(topology.clusters), exists);
   if (missing.length) throw new Error(`${set.version.tag}: annotated paths missing from the tree:\n${missing.join('\n')}`);
   writeFileSync(join(generated, 'topology.json'), `${JSON.stringify(topology, null, 2)}\n`);

@@ -1,4 +1,4 @@
-export type Layer = 'declare' | 'host' | 'node' | 'platform' | 'apps' | 'rules';
+export type Layer = 'declare' | 'host' | 'node' | 'platform' | 'apps';
 
 export const layerLabel: Record<Layer, string> = {
   declare: 'you declare',
@@ -6,7 +6,6 @@ export const layerLabel: Record<Layer, string> = {
   node: 'Node',
   platform: 'Platform',
   apps: 'Apps',
-  rules: 'Rules',
 };
 
 export type Derived = { path: string; note?: string };
@@ -15,24 +14,25 @@ export type Annotation = {
   path: string;
   note: string;
   layer: Layer;
-  perCluster?: Derived;
+  perCluster?: Derived[];
   forHosts?: Derived;
 };
 
-// A perCluster path holds <cluster>; the build checks each one against every cluster of the topology.
+// A perCluster path holds <cluster>; the build checks each one against every cluster of the topology, relative to the project root.
 export const annotations: Annotation[] = [
-  { path: 'ansible/', note: 'hosts: OS, LUKS, libvirt, nftables', layer: 'host', forHosts: { path: 'inventory/topology.sh', note: 'reads every host file' } },
-  { path: 'tofu/clusters/', note: 'VMs and DNS per cluster', layer: 'node', perCluster: { path: '<cluster>/' } },
-  { path: 'talos/', note: 'machine config patches per cluster', layer: 'node', perCluster: { path: '<cluster>/patches/' } },
-  { path: 'kubernetes/clusters/', note: 'Flux entry point per cluster', layer: 'platform', perCluster: { path: '<cluster>/cluster-vars.yaml', note: 'rendered' } },
-  { path: 'kubernetes/infrastructure/', note: 'Cilium, Envoy, TopoLVM, CNPG, cert-manager', layer: 'platform', perCluster: { path: 'controllers/<cluster>/topolvm/', note: 'rendered' } },
-  { path: 'kubernetes/apps/', note: 'what each cluster runs', layer: 'apps', perCluster: { path: '<cluster>/' } },
-  { path: 'dashboards/', note: 'Grafana dashboards as code', layer: 'apps' },
+  { path: 'autark8s.yaml', note: "the project's settings", layer: 'declare' },
   { path: 'accounts/', note: 'provider credentials, SOPS-encrypted', layer: 'host' },
-  { path: 'scripts/check', note: 'checks keep every derived file in step', layer: 'rules' },
-  { path: 'tests/', note: 'script, Talos and host-VM tests', layer: 'rules' },
-  { path: 'design/', note: 'the rules, each naming its check', layer: 'rules' },
-  { path: 'docs/', note: 'runbooks, procedures, troubleshooting', layer: 'rules' },
+  { path: 'ansible/inventory/', note: "each host's own settings, encrypted", layer: 'host', forHosts: { path: 'host_vars/', note: 'one file per host' } },
+  { path: 'tofu/clusters/', note: "each cluster's VMs and DNS", layer: 'node', perCluster: [{ path: '<cluster>/' }] },
+  { path: 'talos/', note: 'machine config patches per cluster', layer: 'node', perCluster: [{ path: '<cluster>/patches/' }] },
+  {
+    path: 'kubernetes/',
+    note: 'what Flux applies per cluster',
+    layer: 'platform',
+    perCluster: [{ path: '<cluster>/cluster-vars.yaml', note: 'rendered' }, { path: '<cluster>/apps/', note: 'the apps it runs' }],
+  },
+  { path: 'kubernetes/settings/', note: 'settings every cluster shares', layer: 'platform' },
+  { path: 'mise.toml', note: 'the tool pins and the autark8s tools', layer: 'declare' },
 ];
 
 export const derivedPath = (dir: Annotation, derived: Derived, cluster?: string): string =>
@@ -43,7 +43,7 @@ export function annotatedPaths(clusters: string[]): string[] {
   for (const dir of annotations) {
     paths.push(dir.path);
     if (dir.forHosts) paths.push(derivedPath(dir, dir.forHosts));
-    if (dir.perCluster) for (const cluster of clusters) paths.push(derivedPath(dir, dir.perCluster, cluster));
+    for (const cluster of clusters) for (const derived of dir.perCluster ?? []) paths.push(derivedPath(dir, derived, cluster));
   }
   return paths;
 }
