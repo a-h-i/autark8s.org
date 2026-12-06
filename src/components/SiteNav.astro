@@ -1,0 +1,64 @@
+---
+import Wordmark from './Wordmark.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { versions, index } from '../generated/versions.json';
+
+const latest = versions.find((version) => version.latest)!.minor;
+const searchHref = `/docs/${latest}/${(index as Record<string, string>)[latest]}/?search`;
+
+const links = [
+  { href: '/docs/', label: 'Docs' },
+  { href: '/docs/releases/', label: 'Releases' },
+];
+const path = Astro.url.pathname;
+const inReleases = path.startsWith('/docs/releases/');
+const isActive = (href: string) =>
+  href === '/docs/releases/' ? inReleases : path.startsWith(href) && !inReleases;
+---
+
+<div class="sn">
+  <a class="sn-brand" href="/" aria-label="autark8s home"><Wordmark /></a>
+
+  <nav class="sn-links" aria-label="Primary">
+    {links.map((l) => <a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a>)}
+  </nav>
+
+  <div class="sn-utils">
+    <slot name="search">
+      <a class="sn-search" href={searchHref} aria-keyshortcuts="Control+K">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="sn-search-label">Search</span>
+        <kbd>⌘K</kbd>
+      </a>
+    </slot>
+    <slot name="picker" />
+    <ThemeToggle />
+    <a class="sn-gh" href="https://github.com/a-h-i/autark8s">GitHub</a>
+    <details class="sn-menu">
+      <summary aria-label="Menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </summary>
+      <div class="sn-menu-panel">
+        {links.map((l) => <a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a>)}
+        <a href="https://github.com/a-h-i/autark8s">GitHub</a>
+      </div>
+    </details>
+  </div>
+</div>
+
+<script>
+  // The default shortcuts for pages without Starlight's search: "/" and Ctrl/Cmd+K open the docs search.
+  document.addEventListener('keydown', (e) => {
+    const typing = /input|textarea|select/i.test((e.target as Element).tagName);
+    const isShortcut = (e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing);
+    const link = document.querySelector<HTMLAnchorElement>('a.sn-search');
+    if (!isShortcut || !link) return;
+    e.preventDefault();
+    location.href = link.href;
+  });
+
+  // Arriving from a marketing page with ?search opens Starlight's search dialog.
+  if (new URLSearchParams(location.search).has('search')) {
+    document.querySelector<HTMLButtonElement>('button[data-open-modal]')?.click();
+  }
+</script>

@@ -1,0 +1,36 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import TopologyDiagram from '../components/react/TopologyDiagram';
+import topology from '../generated/topology.json';
+import { versions, index } from '../generated/versions.json';
+
+const latest = versions.find((version) => version.latest)!.minor;
+const start = `/docs/${latest}/${(index as Record<string, string>)[latest]}/`;
+---
+
+<MarketingLayout title="Several production clusters on as many servers as you want">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">MPL-2.0 · Bare-Metal Multi-Cluster Kubernetes</p>
+      <h1>Several production clusters on as many servers as you want.</h1>
+      <p class="lede">
+        Plain Linux hosts underneath. Independent Talos clusters spanning across them. Every layer from LUKS to Grafana in one Git repo you own, with no management cluster in the middle.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href={start}>Quickstart</a>
+        <a class="btn btn-secondary" href="https://github.com/a-h-i/autark8s">GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="topology">
+    <div class="wrap">
+      <div class="band-head">
+        <p class="eyebrow">The architecture</p>
+        <h2>One cluster can fail without taking another with it.</h2>
+        <p>Each cluster is a set of VMs on the hosts it lists. Losing a host affects only the clusters with VMs on it; losing a cluster leaves the rest running.</p>
+      </div>
+      <TopologyDiagram client:load topology={topology} />
+    </div>
+  </section>
+</MarketingLayout>

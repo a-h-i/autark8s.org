@@ -1,0 +1,68 @@
+/* Marketing pages (everything under body.mk). Only tokens, no literal colours. */
+
+.mk {
+  margin: 0;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.mk *, .mk *::before, .mk *::after { box-sizing: border-box; }
+.mk-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 3.5rem;
+  padding: 0 var(--space-6);
+  background: var(--bg-canvas);
+  border-bottom: 1px solid var(--border-subtle);
+}
+:where(.mk main) a { color: var(--accent-primary); text-underline-offset: 0.2em; transition: color var(--dur-fast) var(--ease-out); }
+:where(.mk main) a:hover { color: var(--accent-primary-hover); }
+.mk h1, .mk h2, .mk h3 { font-family: var(--font-display); margin: 0; }
+.mk code { font-family: var(--font-mono); font-size: 0.9em; background: var(--bg-code); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0 var(--space-1); }
+
+.wrap { max-width: 72rem; margin-inline: auto; padding-inline: var(--space-6); }
+.band { padding-block: var(--space-16) var(--space-24); border-top: 1px solid var(--border-subtle); }
+.band-head { max-width: 46rem; margin-bottom: var(--space-8); }
+.band-head h2 { font-size: var(--text-3xl); line-height: 1.15; letter-spacing: -0.02em; font-weight: 700; }
+.band-head p { color: var(--text-secondary); font-size: var(--text-lg); margin: var(--space-4) 0 0; }
+.eyebrow { font: 500 var(--text-xs) var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin: 0 0 var(--space-4); }
+
+/* Buttons */
+.mk .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-md);
+  font: 600 var(--text-sm) var(--font-body);
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
+}
+.mk .btn-primary { background: var(--accent-primary); color: var(--on-accent); }
+.mk .btn-primary:hover { background: var(--accent-primary-hover); color: var(--on-accent); }
+.mk .btn-secondary { color: var(--text-primary); border-color: var(--border-control); background: transparent; }
+.mk .btn-secondary:hover { background: var(--bg-elevated); color: var(--text-primary); }
+
+/* Hero */
+.hero { padding-block: var(--space-16) var(--space-12); }
+.hero h1 {
+  font-size: clamp(var(--text-3xl), 6vw, var(--text-5xl));
+  line-height: 1.04;
+  letter-spacing: var(--tracking-display);
+  font-weight: 700;
+  max-width: 18ch;
+}
+.hero .lede { font-size: var(--text-xl); color: var(--text-secondary); max-width: 46rem; margin: var(--space-6) 0 var(--space-8); line-height: 1.5; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+@media (max-width: 30rem) {
+  .mk-header { padding-inline: var(--space-4); }
+  .wrap { padding-inline: var(--space-4); }
+  .band { padding-block: var(--space-16); }
+  .hero { padding-block: var(--space-12); }
+}

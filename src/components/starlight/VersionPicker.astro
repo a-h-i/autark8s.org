@@ -1,0 +1,46 @@
+---
+import { versions, routes, index } from '../../generated/versions.json';
+
+const match = /^\/docs\/([^/]+)\/(.*?)\/?$/.exec(Astro.url.pathname);
+const [current, route] = match ? [match[1], match[2]] : [undefined, ''];
+const options = versions.map(({ minor, latest }) => {
+  const sameRoute = (routes as Record<string, string[]>)[minor]?.includes(route);
+  return {
+    minor,
+    href: `/docs/${minor}/${sameRoute ? route : (index as Record<string, string>)[minor]}/`,
+    label: latest ? `${minor} (latest)` : minor,
+  };
+});
+---
+
+{current && (
+  <form class="vp" data-version-picker>
+    <select aria-label="Version" name="to">
+      {options.map((o) => <option value={o.href} selected={o.minor === current}>{o.label}</option>)}
+    </select>
+    <button type="submit">Go</button>
+  </form>
+)}
+
+<script>
+  document.querySelector<HTMLFormElement>('[data-version-picker]')?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    location.href = new FormData(event.currentTarget as HTMLFormElement).get('to') as string;
+  });
+</script>
+
+<style>
+  .vp { display: inline-flex; gap: var(--space-1); }
+  .vp select, .vp button {
+    font: inherit;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-md);
+    padding: var(--space-2) var(--space-3);
+    cursor: pointer;
+  }
+  .vp select:hover, .vp button:hover { color: var(--text-primary); }
+  .vp select:focus-visible, .vp button:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+</style>

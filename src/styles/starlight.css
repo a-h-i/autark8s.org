@@ -1,0 +1,71 @@
+/* Starlight's palette, fonts and sizes mapped onto brand/tokens.css; tokens switch with data-theme. */
+:root {
+  --sl-font: var(--font-body);
+  --sl-font-mono: var(--font-mono);
+
+  --sl-color-white: var(--text-primary);
+  --sl-color-gray-1: var(--text-primary);
+  --sl-color-gray-2: var(--text-secondary);
+  --sl-color-gray-3: var(--text-muted);
+  --sl-color-gray-4: var(--border-control);
+  --sl-color-gray-5: var(--border-strong);
+  --sl-color-gray-6: var(--bg-elevated);
+  --sl-color-gray-7: var(--bg-surface);
+  --sl-color-black: var(--bg-canvas);
+
+  --sl-color-accent-low: var(--accent-surface);
+  --sl-color-accent: var(--accent-primary);
+  --sl-color-accent-high: var(--accent-primary);
+  --sl-color-text: var(--text-secondary);
+  --sl-color-text-accent: var(--accent-primary);
+  --sl-color-text-invert: var(--on-accent);
+  --sl-color-bg: var(--bg-canvas);
+  --sl-color-bg-nav: var(--bg-canvas);
+  --sl-color-bg-sidebar: var(--bg-canvas);
+  --sl-color-bg-inline-code: var(--bg-code);
+  --sl-color-bg-accent: var(--accent-primary);
+  --sl-color-hairline-light: var(--border-subtle);
+  --sl-color-hairline: var(--border-subtle);
+  --sl-color-hairline-shade: var(--border-subtle);
+  --sl-color-backdrop-overlay: rgba(9, 11, 14, 0.66);
+
+  --sl-color-orange: var(--status-warn);
+  --sl-color-orange-low: var(--accent-surface);
+  --sl-color-orange-high: var(--text-primary);
+  --sl-color-green: var(--status-ok);
+  --sl-color-green-low: var(--bg-surface);
+  --sl-color-green-high: var(--text-primary);
+  --sl-color-red: var(--status-error);
+  --sl-color-red-low: var(--bg-surface);
+  --sl-color-red-high: var(--text-primary);
+  --sl-color-blue: var(--accent-primary);
+  --sl-color-blue-low: var(--accent-surface);
+  --sl-color-blue-high: var(--text-primary);
+  --sl-color-purple: var(--accent-primary);
+  --sl-color-purple-low: var(--accent-surface);
+  --sl-color-purple-high: var(--text-primary);
+
+  --sl-line-height: 1.65;
+  --sl-content-width: 46rem;
+  --sl-nav-pad-x: var(--space-6);
+}
+
+/* Starlight sets these fixed values per theme in its base layer; the tokens win here. */
+:root[data-theme='light'] {
+  --sl-color-backdrop-overlay: rgba(24, 24, 27, 0.4);
+}
+
+/* Display type on headings; Starlight's own heading anchors keep working */
+.sl-markdown-content :is(h1, h2, h3, h4),
+[data-page-title], h1#_top {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+h1#_top { letter-spacing: var(--tracking-display); font-weight: 700; }
+.sl-markdown-content :not(pre) > code { font-family: var(--font-mono); }
+
+.sl-markdown-content a:not(.sl-anchor-link):not(.sl-link-button) { text-underline-offset: 0.2em; }
+
+/* Page header band sits flush with the nav */
+.page .header { background: var(--bg-canvas); }
+

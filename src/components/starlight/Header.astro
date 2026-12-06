@@ -1,0 +1,10 @@
+---
+import SiteNav from '../SiteNav.astro';
+import VersionPicker from './VersionPicker.astro';
+import Search from 'virtual:starlight/components/Search';
+---
+
+<SiteNav>
+  <Search slot="search" />
+  <VersionPicker slot="picker" />
+</SiteNav>

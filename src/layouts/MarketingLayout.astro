@@ -1,0 +1,36 @@
+---
+import '../styles/site.css';
+import '../styles/marketing.css';
+import { themeScript } from '../theme';
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Fonts from '../components/Fonts.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = 'Several production clusters on as many servers as you want.' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · autark8s</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
+    <Fonts />
+    <meta property="og:image" content={new URL('/og-image.png', Astro.site)} />
+    <script is:inline set:html={themeScript} />
+  </head>
+  <body class="mk">
+    <header class="mk-header"><SiteNav /></header>
+    <main id="main"><slot /></main>
+    <SiteFooter />
+  </body>
+</html>
