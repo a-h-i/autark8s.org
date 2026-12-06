@@ -93,3 +93,13 @@ test('a host lights its clusters, the node row and the host row', async ({ page 
   await expect(page.locator('.stack-chip', { hasText: 'Talos Linux' })).not.toHaveAttribute('data-dim', /.*/);
   await expect(page.locator('.stack-chip', { hasText: 'AlmaLinux' })).not.toHaveAttribute('data-dim', /.*/);
 });
+
+test('every stack row names the tool that applies it on a phone', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.goto('/');
+  const tools = page.locator('.stack-row .stack-tool');
+  await expect(tools).toHaveCount(4);
+  for (const tool of await tools.all()) await expect(tool).toBeVisible();
+  await expect(tools.first()).toContainText('Flux');
+  await page.close();
+});
