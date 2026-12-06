@@ -103,3 +103,10 @@ test('every stack row names the tool that applies it on a phone', async ({ brows
   await expect(tools.first()).toContainText('Flux');
   await page.close();
 });
+
+test('the stack strip starts fully lit until the visitor selects something', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.stack-chip[data-dim]')).toHaveCount(0);
+  await page.getByRole('treeitem', { name: 'ci.yaml' }).click();
+  await expect(page.locator('.stack-chip[data-dim]').first()).toBeVisible();
+});

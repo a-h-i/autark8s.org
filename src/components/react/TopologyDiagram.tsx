@@ -15,7 +15,11 @@ export default function TopologyDiagram({ topology, stack }: { topology: Topolog
   const fileFor = (name: string) => files.find((f) => f.name === name)!;
   const [selected, setSelected] = useState<DeclaredFile | null>(files.find((f) => f.kind === 'cluster') ?? null);
 
-  const select = (name: string) => setSelected((s) => (s?.name === name ? null : fileFor(name)));
+  const [chosen, setChosen] = useState(false);
+  const select = (name: string) => {
+    setChosen(true);
+    setSelected((s) => (s?.name === name ? null : fileFor(name)));
+  };
   const focus = selected && selected.kind !== 'host' ? selected.clusters : null;
   const host = selected?.kind === 'host' ? hosts.find((h) => h.name === selected.name) : undefined;
   const note = selected?.kind === 'cluster' ? clusterNote(selected.name, clusters) : host || selected?.kind === 'vswitch' ? null : idleNote;
@@ -90,7 +94,7 @@ export default function TopologyDiagram({ topology, stack }: { topology: Topolog
           <RepoTree files={files} clusters={clusters} selected={selected} onSelect={(d) => select(d.name)} />
         </div>
       </div>
-      <StackStrip stack={stack} selected={selected} />
+      <StackStrip stack={stack} selected={chosen ? selected : null} />
     </div>
   );
 }
