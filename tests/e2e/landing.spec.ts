@@ -110,3 +110,12 @@ test('the stack strip starts fully lit until the visitor selects something', asy
   await page.getByRole('treeitem', { name: 'ci.yaml' }).click();
   await expect(page.locator('.stack-chip[data-dim]').first()).toBeVisible();
 });
+
+test('four hosts lay out as two rows of two', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const tops = await page.locator('.hosts > .host').evaluateAll((hosts) => hosts.map((h) => Math.round(h.getBoundingClientRect().top)));
+  expect(tops).toHaveLength(4);
+  expect(new Set(tops).size).toBe(2);
+  expect(tops.filter((t) => t === tops[0])).toHaveLength(2);
+});

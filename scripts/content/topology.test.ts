@@ -23,9 +23,9 @@ test('hosts report threads, memory, exclusive threads and storage from the host 
 });
 
 test('a host with no VMs has an empty card', async () => {
-  const extra = { path: 'topology/hosts/host-4.yaml', text: 'name: host-4\ncpus:\n  exclusive: []\n  shared: [0, 1]\nstorage:\n  volume_groups:\n    vms: { on: a, encrypted: true }\nhardware:\n  memory_mib: 2048\n  drives:\n    - { id: a, type: ssd }\n' };
+  const extra = { path: 'topology/hosts/host-5.yaml', text: 'name: host-5\ncpus:\n  exclusive: []\n  shared: [0, 1]\nstorage:\n  volume_groups:\n    vms: { on: a, encrypted: true }\nhardware:\n  memory_mib: 2048\n  drives:\n    - { id: a, type: ssd }\n' };
   const t = await summariseTopology([...hosts, extra], clusters, vswitches);
-  expect(t.hosts.find((h) => h.name === 'host-4')).toMatchObject({ threads: 2, memoryGiB: 2, vms: [] });
+  expect(t.hosts.find((h) => h.name === 'host-5')).toMatchObject({ threads: 2, memoryGiB: 2, vms: [] });
 });
 
 test('files list hosts, clusters by id, then vswitches, with the clusters each touches', async () => {
@@ -35,6 +35,7 @@ test('files list hosts, clusters by id, then vswitches, with the clusters each t
     'topology/hosts/host-1.yaml',
     'topology/hosts/host-2.yaml',
     'topology/hosts/host-3.yaml',
+    'topology/hosts/host-4.yaml',
     'topology/clusters/observability.yaml',
     'topology/clusters/ci.yaml',
     'topology/clusters/example-forgejo.yaml',

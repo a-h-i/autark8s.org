@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import type { DeclaredFile, Topology } from '../../../scripts/content/topology';
 import type { Stack } from '../../../scripts/content/stack';
 import RepoTree, { RepoFile } from './RepoTree';
 import { clusterNote, failureLine, pinningLine } from '../../../scripts/content/failure';
 import { clusterClass } from './clusters';
 import StackStrip from './StackStrip';
+import { hostColumns } from './hostColumns';
 import { AnimatedSize } from './useAnimatedSize';
 import './diagrams.css';
 
@@ -40,7 +41,7 @@ export default function TopologyDiagram({ topology, stack }: { topology: Topolog
             </div>
           </div>
 
-          <div className="hosts">
+          <div className="hosts" style={{ '--host-columns': hostColumns(hosts.length) } as CSSProperties}>
             {hosts.map((h) => (
               <section key={h.name} className="host" aria-label={h.name} data-active={host?.name === h.name || undefined}>
                 <button type="button" className="host-head" aria-pressed={host?.name === h.name} onClick={() => select(h.name)}>
