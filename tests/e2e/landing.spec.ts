@@ -30,3 +30,39 @@ test('no tree note is clipped at 1440px', async ({ page }) => {
   const clipped = await page.locator('.tree-note').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
   expect(clipped).toEqual([]);
 });
+
+const regions = ['.topo-note', '.repo-file', '.repo-tree'];
+
+async function finalSizes(page: import('@playwright/test').Page) {
+  return page.evaluate((sels) => sels.map((s) => {
+    const inner = document.querySelector(s)!;
+    const outer = inner.parentElement!;
+    return { outer: Math.round(outer.getBoundingClientRect().height), inner: Math.round(inner.getBoundingClientRect().height), style: outer.style.height };
+  }), regions);
+}
+
+test('animated regions settle to their content height and release to auto', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('treeitem', { name: 'host-1.yaml' }).click();
+  await page.getByRole('treeitem', { name: 'ingress.yaml' }).click();
+  await expect.poll(async () => (await finalSizes(page)).every((r) => r.style === '' && r.outer === r.inner)).toBe(true);
+  await page.getByRole('treeitem', { name: 'host-1.yaml' }).click();
+  await expect.poll(async () => (await finalSizes(page)).every((r) => r.style === '' && r.outer === r.inner)).toBe(true);
+});
+
+test('reduced motion resizes without a transition', async ({ browser }) => {
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.getByRole('treeitem', { name: 'host-1.yaml' }).click();
+  await page.evaluate(() => {
+    const w = window as unknown as { transitions: number };
+    w.transitions = 0;
+    document.addEventListener('transitionstart', (e) => { if ((e as TransitionEvent).propertyName === 'height') w.transitions++; }, true);
+  });
+  await page.getByRole('treeitem', { name: 'ingress.yaml' }).click();
+  await expect(page.locator('.repo-file-head')).toHaveText('topology/vswitches/ingress.yaml');
+  const sizes = await finalSizes(page);
+  expect(sizes.every((r) => r.style === '' && r.outer === r.inner)).toBe(true);
+  expect(await page.evaluate(() => (window as unknown as { transitions: number }).transitions)).toBe(0);
+  await page.close();
+});

@@ -3,6 +3,7 @@ import type { DeclaredFile, Topology } from '../../../scripts/content/topology';
 import RepoTree, { RepoFile } from './RepoTree';
 import { clusterNote, failureLine, pinningLine } from '../../../scripts/content/failure';
 import { clusterClass } from './clusters';
+import { AnimatedSize } from './useAnimatedSize';
 import './diagrams.css';
 
 const idleNote = 'Each cluster is a set of VMs on the hosts it lists. There is no control plane above them to fail. Select a cluster, a host or a file.';
@@ -64,17 +65,19 @@ export default function TopologyDiagram({ topology }: { topology: Topology }) {
           ))}
         </div>
 
-        <div className="topo-note" aria-live="polite">
-          {host ? (
-            <dl className="host-detail">
-              <div><dt>CPU</dt><dd>{pinningLine(host)}</dd></div>
-              <div><dt>Storage</dt><dd>{host.storage}</dd></div>
-              <div><dt>If it fails</dt><dd>{failureLine(host, hosts, clusters)}</dd></div>
-            </dl>
-          ) : (
-            note
-          )}
-        </div>
+        <AnimatedSize className="topo-note" aria-live="polite">
+          <div key={host?.name ?? 'note'} className="fade-in">
+            {host ? (
+              <dl className="host-detail">
+                <div><dt>CPU</dt><dd>{pinningLine(host)}</dd></div>
+                <div><dt>Storage</dt><dd>{host.storage}</dd></div>
+                <div><dt>If it fails</dt><dd>{failureLine(host, hosts, clusters)}</dd></div>
+              </dl>
+            ) : (
+              note
+            )}
+          </div>
+        </AnimatedSize>
 
         <RepoFile selected={selected} />
       </div>

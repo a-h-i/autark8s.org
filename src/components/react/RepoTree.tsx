@@ -1,6 +1,7 @@
 import type { DeclaredFile } from '../../../scripts/content/topology';
 import { annotations, layerLabel } from '../../data/repo-tree';
 import { clusterClass } from './clusters';
+import { AnimatedSize } from './useAnimatedSize';
 import './diagrams.css';
 
 const groups: { label: string; kind: DeclaredFile['kind'] }[] = [
@@ -14,7 +15,7 @@ type Props = { files: DeclaredFile[]; clusters: string[]; selected: DeclaredFile
 export default function RepoTree({ files, clusters, selected, onSelect }: Props) {
   return (
     <div className="repo">
-      <div className="repo-tree" role="tree" aria-label="reference project">
+      <AnimatedSize className="repo-tree" role="tree" aria-label="reference project">
         <div className="tree-root">reference/</div>
         <div className="tree-dir tree-declare">
           <span className="tree-name">topology/</span>
@@ -58,7 +59,7 @@ export default function RepoTree({ files, clusters, selected, onSelect }: Props)
               <span className="tree-note">{dir.note}</span>
               {dir.layer && <span className={`tree-layer l-${dir.layer}`}>{layerLabel[dir.layer]}</span>}
               {derived.map((d) => (
-                <div key={d.text} className={`tree-derived ${d.cls}`}>
+                <div key={d.text} className={`tree-derived fade-in ${d.cls}`}>
                   {d.text}
                   {d.layer && d.layer !== dir.layer && <span className={`tree-layer tree-layer-inline l-${d.layer}`}>{layerLabel[d.layer]}</span>}
                 </div>
@@ -66,7 +67,7 @@ export default function RepoTree({ files, clusters, selected, onSelect }: Props)
             </div>
           );
         })}
-      </div>
+      </AnimatedSize>
 
       <p className="repo-caption">autark8s&apos;s reference project: what an adopter&apos;s repository holds. The platform&apos;s parts come from autark8s releases.</p>
     </div>
@@ -81,16 +82,18 @@ export const derivesFor: Record<DeclaredFile['kind'], string> = {
 
 export function RepoFile({ selected }: { selected: DeclaredFile | null }) {
   return (
-    <div className="repo-file" aria-live="polite">
+    <AnimatedSize className="repo-file" aria-live="polite">
       <div className="repo-file-head">{selected?.path ?? 'topology/'}</div>
-      {selected ? (
-        <>
-          <div className="repo-yaml" dangerouslySetInnerHTML={{ __html: selected.html }} />
-          <p className="repo-derives">{derivesFor[selected.kind]}</p>
-        </>
-      ) : (
-        <p className="repo-derives">Select a file to see what it declares and what is derived from it.</p>
-      )}
-    </div>
+      <div key={selected?.path ?? 'none'} className="fade-in">
+        {selected ? (
+          <>
+            <div className="repo-yaml" dangerouslySetInnerHTML={{ __html: selected.html }} />
+            <p className="repo-derives">{derivesFor[selected.kind]}</p>
+          </>
+        ) : (
+          <p className="repo-derives">Select a file to see what it declares and what is derived from it.</p>
+        )}
+      </div>
+    </AnimatedSize>
   );
 }
