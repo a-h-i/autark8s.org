@@ -15,7 +15,7 @@ type Props = { files: DeclaredFile[]; clusters: string[]; selected: DeclaredFile
 export default function RepoTree({ files, clusters, selected, onSelect }: Props) {
   return (
     <div className="repo">
-      <AnimatedSize className="repo-tree" role="tree" aria-label="reference project">
+      <AnimatedSize outerClassName="repo-tree" className="repo-tree-body" role="tree" aria-label="reference project">
         <div className="tree-root">reference/</div>
         <div className="tree-dir tree-declare">
           <span className="tree-name">topology/</span>
@@ -82,7 +82,7 @@ export const derivesFor: Record<DeclaredFile['kind'], string> = {
 
 export function RepoFile({ selected }: { selected: DeclaredFile | null }) {
   return (
-    <AnimatedSize className="repo-file" aria-live="polite">
+    <AnimatedSize outerClassName="repo-file" aria-live="polite">
       <div className="repo-file-head">{selected?.path ?? 'topology/'}</div>
       <div key={selected?.path ?? 'none'} className="fade-in">
         {selected ? (

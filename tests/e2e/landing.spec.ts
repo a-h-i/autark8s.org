@@ -31,14 +31,12 @@ test('no tree note is clipped at 1440px', async ({ page }) => {
   expect(clipped).toEqual([]);
 });
 
-const regions = ['.topo-note', '.repo-file', '.repo-tree'];
-
 async function finalSizes(page: import('@playwright/test').Page) {
-  return page.evaluate((sels) => sels.map((s) => {
-    const inner = document.querySelector(s)!;
-    const outer = inner.parentElement!;
-    return { outer: Math.round(outer.getBoundingClientRect().height), inner: Math.round(inner.getBoundingClientRect().height), style: outer.style.height };
-  }), regions);
+  return page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-animated-size]')].map((outer) => {
+    const inner = outer.firstElementChild!;
+    const border = outer.offsetHeight - outer.clientHeight;
+    return { outer: Math.round(outer.getBoundingClientRect().height), inner: Math.round(inner.getBoundingClientRect().height + border), style: outer.style.height };
+  }));
 }
 
 test('animated regions settle to their content height and release to auto', async ({ page }) => {

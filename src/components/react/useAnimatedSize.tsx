@@ -25,7 +25,8 @@ export function useAnimatedSize<O extends HTMLElement, I extends HTMLElement>() 
     };
 
     const observer = new ResizeObserver(() => {
-      const to = i.getBoundingClientRect().height;
+      const chrome = o.offsetHeight - o.clientHeight;
+      const to = i.getBoundingClientRect().height + chrome;
       const from = o.style.height ? o.getBoundingClientRect().height : last;
       last = to;
       if (!shouldAnimate(from, to, reduced.matches)) return release();
@@ -48,10 +49,10 @@ export function useAnimatedSize<O extends HTMLElement, I extends HTMLElement>() 
   return { outer, inner };
 }
 
-export function AnimatedSize(props: HTMLAttributes<HTMLDivElement>) {
+export function AnimatedSize({ outerClassName, ...props }: HTMLAttributes<HTMLDivElement> & { outerClassName?: string }) {
   const { outer, inner } = useAnimatedSize<HTMLDivElement, HTMLDivElement>();
   return (
-    <div ref={outer} data-animated-size>
+    <div ref={outer} className={outerClassName} data-animated-size>
       <div ref={inner} {...props} />
     </div>
   );
