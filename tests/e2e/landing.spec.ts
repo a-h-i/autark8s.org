@@ -22,3 +22,10 @@ test('the legend selects a cluster by keyboard', async ({ page }) => {
   await expect(ci).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.repo-file-head')).toHaveText('topology/clusters/ci.yaml');
 });
+
+test('no tree note is clipped at 1440px', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const clipped = await page.locator('.tree-note').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
+  expect(clipped).toEqual([]);
+});

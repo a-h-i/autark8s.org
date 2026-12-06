@@ -181,3 +181,7 @@ test('writes the latest tag topology and checks the annotated paths', async () =
 test('fails when an annotated path is missing from the latest tag', async () => {
   await expect(buildContent({ repo, out, generated, site, annotated: () => ['topology/', 'gone/'] })).rejects.toThrow('gone/');
 });
+
+test('a path that exists only at the repo root is not in the project', async () => {
+  await expect(buildContent({ repo, out, generated, site, annotated: () => ['topology/', 'docs/'] })).rejects.toThrow('docs/');
+});

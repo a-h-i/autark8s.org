@@ -11,7 +11,7 @@ import { releaseFilesFor, releaseRoute } from './releases';
 import { missingPaths, summariseTopology, type TopologyFile } from './topology';
 import { selectVersions, type Version } from './versions';
 
-export type BuildOptions = { repo: string; refs?: string[]; out: string; generated: string; site: string; annotated?: (clusters: string[]) => string[] };
+export type BuildOptions = { repo: string; refs?: string[]; out: string; generated: string; site: string; annotated?: (clusters: string[], hosts: string[]) => string[] };
 export type BuildResult = { versions: Version[]; warnings: string[] };
 
 type Page = { path: string; route: string; order?: number };
@@ -188,14 +188,14 @@ async function readTopologyDir(root: string, dir: string): Promise<TopologyFile[
   return names.map((name) => ({ path: `topology/${dir}/${name}`, text: readFileSync(join(folder, name), 'utf8') }));
 }
 
-async function writeTopology(set: VersionSet, generated: string, annotated: (clusters: string[]) => string[]): Promise<void> {
+async function writeTopology(set: VersionSet, generated: string, annotated: (clusters: string[], hosts: string[]) => string[]): Promise<void> {
   const topology = summariseTopology(await readTopologyDir(set.dir, 'hosts'), await readTopologyDir(set.dir, 'clusters'), await readTopologyDir(set.dir, 'vswitches'));
   const files = await listFiles(set.dir);
   const exists = (path: string) => {
     const full = `${PROJECT_ROOT}/${path}`;
     return files.some((file) => file === full || file.startsWith(full.endsWith('/') ? full : `${full}/`));
   };
-  const missing = missingPaths(annotated(topology.clusters), exists);
+  const missing = missingPaths(annotated(topology.clusters, topology.hosts.map((host) => host.name)), exists);
   if (missing.length) throw new Error(`${set.version.tag}: annotated paths missing from the tree:\n${missing.join('\n')}`);
   writeFileSync(join(generated, 'topology.json'), `${JSON.stringify(topology, null, 2)}\n`);
 }

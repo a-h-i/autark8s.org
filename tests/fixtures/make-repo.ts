@@ -69,7 +69,7 @@ export function makeRepo(dir: string, options: RepoOptions = {}): void {
   put(dir, 'topology/README.md', '# Topology\n');
   const project = join(dir, PROJECT_ROOT);
   cpSync(join(import.meta.dir, 'topology'), join(project, 'topology'), { recursive: true });
-  for (const path of annotatedPaths(['observability', 'ci', 'example-forgejo'])) {
+  for (const path of annotatedPaths(['observability', 'ci', 'example-forgejo'], ['host-1', 'host-2', 'host-3'])) {
     if (!existsSync(join(project, path))) put(project, path.endsWith('/') ? `${path}.gitkeep` : path, '');
   }
   commit(dir, 'v0.1.0');

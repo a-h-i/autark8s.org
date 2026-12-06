@@ -50,6 +50,7 @@
 .tree-file[aria-selected='true'] { background: var(--accent-surface); color: var(--text-primary); }
 .tree-file:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .tree-derived { grid-column: 1 / -1; padding-left: var(--space-6); color: var(--text-primary); font-size: var(--text-xs); border-left: 2px solid var(--c, var(--host-substrate)); margin-left: var(--space-2); }
+.tree-layer-inline { margin-left: var(--space-2); }
 .tree-derived::before { content: '└ '; color: var(--text-muted); }
 .repo-file { background: var(--bg-code); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); overflow: hidden; }
 .repo-file-head { font: 500 var(--text-xs) var(--font-mono); color: var(--text-secondary); padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--border-subtle); background: var(--bg-elevated); }

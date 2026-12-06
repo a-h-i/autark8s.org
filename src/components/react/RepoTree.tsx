@@ -43,23 +43,24 @@ export default function RepoTree({ files, clusters, selected, onSelect }: Props)
 
         {annotations.map((dir) => {
           const forCluster = (c: string) =>
-            (dir.perCluster ?? []).map((d) => ({ text: d.path.replace('<cluster>', c) + (d.note ? `  ${d.note}` : ''), cls: clusterClass(clusters, c) }));
-          const forHosts = dir.forHosts ? [{ text: dir.forHosts.path + (dir.forHosts.note ? `  ${dir.forHosts.note}` : ''), cls: '' }] : [];
+            (dir.perCluster ?? [])
+              .filter((d) => selected?.kind !== 'vswitch' || d.vswitch)
+              .map((d) => ({ text: d.path.replace('<cluster>', c) + (d.note ? `  ${d.note}` : ''), cls: clusterClass(clusters, c), layer: d.layer }));
+          const forHost = (name: string) => (dir.forHosts ? [{ text: dir.forHosts.path.replace('<host>', name), cls: '', layer: dir.forHosts.layer }] : []);
           const derived = !selected
             ? []
             : selected.kind === 'host'
-              ? [...forHosts, ...(dir.perCluster && dir.layer === 'node' ? selected.clusters.flatMap(forCluster) : [])]
-              : dir.perCluster
-                ? selected.clusters.flatMap(forCluster)
-                : [];
+              ? [...forHost(selected.name), ...(dir.layer === 'node' ? selected.clusters.flatMap(forCluster) : [])]
+              : selected.clusters.flatMap(forCluster);
           return (
             <div key={dir.path} className="tree-dir" data-hit={derived.length > 0 || undefined}>
               <span className="tree-name">{dir.path}</span>
               <span className="tree-note">{dir.note}</span>
-              <span className={`tree-layer l-${dir.layer}`}>{layerLabel[dir.layer]}</span>
+              {dir.layer && <span className={`tree-layer l-${dir.layer}`}>{layerLabel[dir.layer]}</span>}
               {derived.map((d) => (
                 <div key={d.text} className={`tree-derived ${d.cls}`}>
                   {d.text}
+                  {d.layer && d.layer !== dir.layer && <span className={`tree-layer tree-layer-inline l-${d.layer}`}>{layerLabel[d.layer]}</span>}
                 </div>
               ))}
             </div>
