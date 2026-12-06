@@ -189,7 +189,7 @@ async function readTopologyDir(root: string, dir: string): Promise<TopologyFile[
 }
 
 async function writeTopology(set: VersionSet, generated: string, annotated: (clusters: string[], hosts: string[]) => string[]): Promise<void> {
-  const topology = summariseTopology(await readTopologyDir(set.dir, 'hosts'), await readTopologyDir(set.dir, 'clusters'), await readTopologyDir(set.dir, 'vswitches'));
+  const topology = await summariseTopology(await readTopologyDir(set.dir, 'hosts'), await readTopologyDir(set.dir, 'clusters'), await readTopologyDir(set.dir, 'vswitches'));
   const files = await listFiles(set.dir);
   const exists = (path: string) => {
     const full = `${PROJECT_ROOT}/${path}`;

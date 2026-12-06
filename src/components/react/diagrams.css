@@ -55,6 +55,10 @@
 .repo-file { background: var(--bg-code); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); overflow: hidden; }
 .repo-file-head { font: 500 var(--text-xs) var(--font-mono); color: var(--text-secondary); padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--border-subtle); background: var(--bg-elevated); }
 .repo-yaml { margin: 0; padding: var(--space-4); font: 400 var(--text-xs)/1.6 var(--font-mono); color: var(--text-primary); overflow-x: auto; max-height: 26rem; }
+.repo-yaml pre { margin: 0; background: transparent; font: inherit; }
+.repo-yaml code { font: inherit; background: none; border: 0; padding: 0; }
+.repo-yaml span { color: var(--shiki-dark); }
+[data-theme='light'] .repo-yaml span { color: var(--shiki-light); }
 .repo-derives { margin: 0; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border-subtle); font-size: var(--text-sm); color: var(--text-secondary); }
 .repo-caption { grid-column: 1 / -1; margin: 0; font-size: var(--text-xs); color: var(--text-muted); }
 .tree-dir > .tree-layer { grid-column: 3; }

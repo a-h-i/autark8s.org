@@ -15,6 +15,7 @@
       },
       "devDependencies": {
         "@playwright/test": "latest",
+        "shiki": "4.6.0",
         "yaml": "latest",
       },
     },

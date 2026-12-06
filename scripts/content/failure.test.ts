@@ -6,7 +6,7 @@ import { summariseTopology } from './topology';
 
 const root = join(import.meta.dir, '../../tests/fixtures/topology');
 const load = (dir: string) => readdirSync(join(root, dir)).sort().map((file) => ({ path: `topology/${dir}/${file}`, text: readFileSync(join(root, dir, file), 'utf8') }));
-const t = summariseTopology(load('hosts'), load('clusters'), load('vswitches'));
+const t = await summariseTopology(load('hosts'), load('clusters'), load('vswitches'));
 const line = (name: string) => failureLine(t.hosts.find((h) => h.name === name)!, t.hosts, t.clusters);
 
 test('a cluster whose every VM is on the host goes down with it', () => {

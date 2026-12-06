@@ -85,7 +85,7 @@ export function RepoFile({ selected }: { selected: DeclaredFile | null }) {
       <div className="repo-file-head">{selected?.path ?? 'topology/'}</div>
       {selected ? (
         <>
-          <pre className="repo-yaml">{selected.yaml}</pre>
+          <div className="repo-yaml" dangerouslySetInnerHTML={{ __html: selected.html }} />
           <p className="repo-derives">{derivesFor[selected.kind]}</p>
         </>
       ) : (

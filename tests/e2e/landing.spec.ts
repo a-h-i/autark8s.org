@@ -4,6 +4,7 @@ test('selecting a host file shows its YAML and the clusters it derives', async (
   await page.goto('/');
   await page.getByRole('treeitem', { name: 'host-1.yaml' }).click();
   await expect(page.locator('.repo-yaml')).toContainText('name: host-1');
+  await expect(page.locator('.repo-yaml span[style*="--shiki-dark"]').first()).toBeVisible();
   await expect(page.getByRole('button', { name: /host-1/ })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.tree-derived', { hasText: 'ci/patches/' })).toBeVisible();
 });

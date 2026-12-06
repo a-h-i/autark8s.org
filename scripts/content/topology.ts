@@ -1,9 +1,10 @@
+import { codeToHtml } from 'shiki';
 import { parse } from 'yaml';
 
 export type TopologyFile = { path: string; text: string };
 export type Vm = { cluster: string; count: number; controlPlane: number; vcpu: number; memoryGiB: number };
 export type TopologyHost = { name: string; threads: number; memoryGiB: number; exclusiveThreads: number; storage: string; vms: Vm[] };
-export type DeclaredFile = { path: string; kind: 'host' | 'cluster' | 'vswitch'; name: string; clusters: string[]; yaml: string };
+export type DeclaredFile = { path: string; kind: 'host' | 'cluster' | 'vswitch'; name: string; clusters: string[]; yaml: string; html: string };
 export type Topology = { clusters: string[]; hosts: TopologyHost[]; files: DeclaredFile[] };
 
 type Node = { host: string; vcpu: number; memory_mib: number };
@@ -58,7 +59,9 @@ function vmsOn(host: string, clusters: ClusterDoc[]): Vm[] {
 
 const parseAll = <T>(files: TopologyFile[]) => files.map((file) => ({ file, doc: parse(file.text) as T }));
 
-export function summariseTopology(hostFiles: TopologyFile[], clusterFiles: TopologyFile[], vswitchFiles: TopologyFile[]): Topology {
+export const highlightYaml = (text: string) => codeToHtml(text, { lang: 'yaml', themes: { dark: 'github-dark', light: 'github-light' }, defaultColor: false });
+
+export async function summariseTopology(hostFiles: TopologyFile[], clusterFiles: TopologyFile[], vswitchFiles: TopologyFile[]): Promise<Topology> {
   const clusters = parseAll<ClusterDoc>(clusterFiles).sort((a, b) => a.doc.id - b.doc.id);
   const clusterDocs = clusters.map((c) => c.doc);
   const order = clusterDocs.map((c) => c.name);
@@ -78,7 +81,7 @@ export function summariseTopology(hostFiles: TopologyFile[], clusterFiles: Topol
   });
   const clustersOn = (host: string) => summaries.find((h) => h.name === host)!.vms.map((vm) => vm.cluster);
 
-  const files: DeclaredFile[] = [
+  const files: Omit<DeclaredFile, 'html'>[] = [
     ...hosts.map(({ file, doc }) => ({ path: file.path, kind: 'host' as const, name: doc.name, clusters: clustersOn(doc.name), yaml: trimYaml(file.text) })),
     ...clusters.map(({ file, doc }) => ({ path: file.path, kind: 'cluster' as const, name: doc.name, clusters: [doc.name], yaml: trimYaml(file.text) })),
     ...parseAll<VswitchDoc>(vswitchFiles).map(({ file, doc }) => ({
@@ -89,5 +92,5 @@ export function summariseTopology(hostFiles: TopologyFile[], clusterFiles: Topol
       yaml: trimYaml(file.text),
     })),
   ];
-  return { clusters: order, hosts: summaries, files };
+  return { clusters: order, hosts: summaries, files: await Promise.all(files.map(async (file) => ({ ...file, html: await highlightYaml(file.yaml) }))) };
 }
