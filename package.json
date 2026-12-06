@@ -7,7 +7,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "content": "bun scripts/content/build.ts",
-    "test": "bun test scripts tests/smoke.test.ts tests/animated-size.test.ts",
+    "test": "bun test scripts tests/smoke.test.ts tests/animated-size.test.ts tests/host-columns.test.ts",
     "e2e": "playwright test",
     "check:dist": "bun scripts/check-dist.ts"
   },
