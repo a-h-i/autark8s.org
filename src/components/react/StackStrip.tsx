@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import type { DeclaredFile } from '../../../scripts/content/topology';
 import type { Chip, LogoStyle, Stack } from '../../../scripts/content/stack';
 import './diagrams.css';
@@ -63,7 +64,16 @@ export default function StackStrip({ stack, selected }: { stack: Stack; selected
       </div>
       {stack.also.length > 0 && (
         <p className="stack-also">
-          {stack.alsoPrefix} {stack.also.map((chip) => chip.label).join(', ')}
+          {stack.alsoPrefix}{' '}
+          {stack.also.map((chip, i) => (
+            <Fragment key={chip.label}>
+              {i > 0 && ' '}
+              <span className="stack-also-item">
+                {chip.label}
+                {i < stack.also.length - 1 ? ',' : ''}
+              </span>
+            </Fragment>
+          ))}
         </p>
       )}
     </div>
