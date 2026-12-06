@@ -1,6 +1,6 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { parse } from 'yaml';
+import { basename, dirname, join } from 'node:path';
+import { parse, parseAllDocuments } from 'yaml';
 
 export type Crop = { x: number; y: number; w: number; h: number; image_width: number; image_height: number };
 export type LogoStyle = { backing?: 'light'; crop?: Crop };
@@ -25,37 +25,54 @@ const KUBERNETES = 'examples/reference/kubernetes';
 const KINDS = ['controllers', 'configs', 'apps'];
 const PLATFORM_PATH = /(?:^|\/)autark8s\/(?:controllers|configs|apps)\/([^/]+)/;
 
-// The component id of a kustomization entry, or '' for a file.
-export function idOf(entry: string): string {
-  if (entry.endsWith('.yaml') || entry.endsWith('.yml')) return '';
-  const path = entry.replace(/^\.\//, '');
-  const id = PLATFORM_PATH.exec(path)?.[1] ?? path.split('/')[0];
-  if (id === '' || id === '.' || id === '..' || /[:?]/.test(id)) throw new Error(`cannot derive a component id from ${entry}`);
-  return id;
-}
-
 function readYaml(path: string): unknown {
   return parse(readFileSync(path, 'utf8'));
 }
 
+function checkId(id: string, entry: string): string {
+  if (id === '' || id === '.' || id === '..' || /[:?]/.test(id)) throw new Error(`cannot derive a component id from ${entry}`);
+  return id;
+}
+
+// The component id of a kustomization entry, or '' for a file.
+export function idOf(entry: string): string {
+  if (entry.endsWith('.yaml') || entry.endsWith('.yml')) return '';
+  const path = entry.replace(/^\.\//, '');
+  return checkId(PLATFORM_PATH.exec(path)?.[1] ?? path.split('/')[0], entry);
+}
+
 const list = (value: unknown): string[] => (Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []);
+
+function inFile<T>(file: string, read: () => T): T {
+  try {
+    return read();
+  } catch (error) {
+    throw new Error(`${file}: ${(error as Error).message}`);
+  }
+}
+
+function kustomizationIds(dir: string, kind: string): string[] {
+  const file = `${basename(dir)}/${kind}/kustomization.yaml`;
+  return inFile(file, () => {
+    const kustomization = (parse(readFileSync(join(dir, kind, 'kustomization.yaml'), 'utf8')) ?? {}) as { resources?: unknown; components?: unknown };
+    return [...list(kustomization.resources), ...list(kustomization.components)].map(idOf).filter(Boolean);
+  });
+}
+
+function fluxIds(dir: string, name: string): string[] {
+  return inFile(`${name}.autark8s.yaml`, () =>
+    parseAllDocuments(readFileSync(join(dir, `${name}.autark8s.yaml`), 'utf8')).flatMap((doc) => {
+      if (doc.errors.length) throw doc.errors[0];
+      const parsed = doc.toJS() as { kind?: string; spec?: { components?: unknown } } | null;
+      if (parsed?.kind !== 'Kustomization') return [];
+      return list(parsed.spec?.components).map((component) => checkId(component.slice(component.lastIndexOf('/') + 1), component));
+    }),
+  );
+}
 
 // The sorted ids a cluster directory deploys.
 export function clusterIds(dir: string, name: string): string[] {
-  const ids = new Set<string>();
-  for (const kind of KINDS) {
-    const kustomization = (readYaml(join(dir, kind, 'kustomization.yaml')) ?? {}) as { resources?: unknown; components?: unknown };
-    for (const entry of [...list(kustomization.resources), ...list(kustomization.components)]) {
-      const id = idOf(entry);
-      if (id) ids.add(id);
-    }
-  }
-  const flux = readFileSync(join(dir, `${name}.autark8s.yaml`), 'utf8');
-  for (const doc of flux.split(/^---\s*$/m)) {
-    const parsed = parse(doc) as { kind?: string; spec?: { components?: unknown } } | null;
-    if (parsed?.kind !== 'Kustomization') continue;
-    for (const component of list(parsed.spec?.components)) ids.add(component.slice(component.lastIndexOf('/') + 1));
-  }
+  const ids = new Set([...KINDS.flatMap((kind) => kustomizationIds(dir, kind)), ...fluxIds(dir, name)]);
   return [...ids].sort();
 }
 
@@ -63,8 +80,8 @@ function deployedIds(root: string): Record<string, string[]> {
   const base = join(root, KUBERNETES);
   if (!existsSync(base)) return {};
   const out: Record<string, string[]> = {};
-  for (const name of readdirSync(base).sort()) {
-    if (existsSync(join(base, name, `${name}.autark8s.yaml`))) out[name] = clusterIds(join(base, name), name);
+  for (const name of readdirSync(base, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort()) {
+    if (readdirSync(join(base, name), { withFileTypes: true }).some((f) => f.isFile() && f.name.endsWith('.autark8s.yaml'))) out[name] = clusterIds(join(base, name), name);
   }
   return out;
 }

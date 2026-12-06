@@ -22,75 +22,75 @@ export default function TopologyDiagram({ topology, stack }: { topology: Topolog
 
   return (
     <div className="topo">
-    <div className="topo-split">
-      <div className="topo-hosts">
-        <div className="topo-head">
-          <p className="topo-title">Hosts × peer clusters</p>
-          <div className="legend" role="group" aria-label="Clusters">
-            {clusters.map((c) => (
-              <button key={c} type="button" className={`legend-item ${clusterClass(clusters, c)}`} aria-pressed={selected?.name === c} onClick={() => select(c)}>
-                <span className="swatch" aria-hidden="true" />
-                {c}
-              </button>
+      <div className="topo-split">
+        <div className="topo-hosts">
+          <div className="topo-head">
+            <p className="topo-title">Hosts × peer clusters</p>
+            <div className="legend" role="group" aria-label="Clusters">
+              {clusters.map((c) => (
+                <button key={c} type="button" className={`legend-item ${clusterClass(clusters, c)}`} aria-pressed={selected?.name === c} onClick={() => select(c)}>
+                  <span className="swatch" aria-hidden="true" />
+                  {c}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="hosts">
+            {hosts.map((h) => (
+              <section key={h.name} className="host" aria-label={h.name} data-active={host?.name === h.name || undefined}>
+                <button type="button" className="host-head" aria-pressed={host?.name === h.name} onClick={() => select(h.name)}>
+                  <span className="host-name">{h.name}</span>
+                  <span className="host-meta">{h.threads} threads · {h.memoryGiB} GiB</span>
+                </button>
+                <div className="vms">
+                  {h.vms.map((vm) => (
+                    <button
+                      key={vm.cluster}
+                      type="button"
+                      className={`vm ${clusterClass(clusters, vm.cluster)}`}
+                      data-dim={(focus && !focus.includes(vm.cluster)) || undefined}
+                      aria-pressed={selected?.name === vm.cluster}
+                      onClick={() => select(vm.cluster)}
+                    >
+                      <span className="vm-name">
+                        {vm.cluster}
+                        {vm.count > 1 && <span className="vm-count"> ×{vm.count}</span>}
+                      </span>
+                      <span className="vm-size">
+                        {vm.vcpu} vCPU · {vm.memoryGiB} GiB
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <div className="host-foot">libvirt/KVM · LUKS</div>
+              </section>
             ))}
           </div>
+
+          <AnimatedSize className="topo-note" aria-live="polite">
+            <div key={host?.name ?? 'note'} className="fade-in">
+              {host ? (
+                <dl className="host-detail">
+                  <div><dt>CPU</dt><dd>{pinningLine(host)}</dd></div>
+                  <div><dt>Storage</dt><dd>{host.storage}</dd></div>
+                  <div><dt>If it fails</dt><dd>{failureLine(host, hosts, clusters)}</dd></div>
+                </dl>
+              ) : (
+                note
+              )}
+            </div>
+          </AnimatedSize>
+
+          <RepoFile selected={selected} />
         </div>
 
-        <div className="hosts">
-          {hosts.map((h) => (
-            <section key={h.name} className="host" aria-label={h.name} data-active={host?.name === h.name || undefined}>
-              <button type="button" className="host-head" aria-pressed={host?.name === h.name} onClick={() => select(h.name)}>
-                <span className="host-name">{h.name}</span>
-                <span className="host-meta">{h.threads} threads · {h.memoryGiB} GiB</span>
-              </button>
-              <div className="vms">
-                {h.vms.map((vm) => (
-                  <button
-                    key={vm.cluster}
-                    type="button"
-                    className={`vm ${clusterClass(clusters, vm.cluster)}`}
-                    data-dim={(focus && !focus.includes(vm.cluster)) || undefined}
-                    aria-pressed={selected?.name === vm.cluster}
-                    onClick={() => select(vm.cluster)}
-                  >
-                    <span className="vm-name">
-                      {vm.cluster}
-                      {vm.count > 1 && <span className="vm-count"> ×{vm.count}</span>}
-                    </span>
-                    <span className="vm-size">
-                      {vm.vcpu} vCPU · {vm.memoryGiB} GiB
-                    </span>
-                  </button>
-                ))}
-              </div>
-              <div className="host-foot">libvirt/KVM · LUKS</div>
-            </section>
-          ))}
+        <div className="topo-repo">
+          <p className="topo-title">Repository</p>
+          <RepoTree files={files} clusters={clusters} selected={selected} onSelect={(d) => select(d.name)} />
         </div>
-
-        <AnimatedSize className="topo-note" aria-live="polite">
-          <div key={host?.name ?? 'note'} className="fade-in">
-            {host ? (
-              <dl className="host-detail">
-                <div><dt>CPU</dt><dd>{pinningLine(host)}</dd></div>
-                <div><dt>Storage</dt><dd>{host.storage}</dd></div>
-                <div><dt>If it fails</dt><dd>{failureLine(host, hosts, clusters)}</dd></div>
-              </dl>
-            ) : (
-              note
-            )}
-          </div>
-        </AnimatedSize>
-
-        <RepoFile selected={selected} />
       </div>
-
-      <div className="topo-repo">
-        <p className="topo-title">Repository</p>
-        <RepoTree files={files} clusters={clusters} selected={selected} onSelect={(d) => select(d.name)} />
-      </div>
-    </div>
-    <StackStrip stack={stack} selected={selected} />
+      <StackStrip stack={stack} selected={selected} />
     </div>
   );
 }

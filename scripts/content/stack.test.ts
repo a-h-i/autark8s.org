@@ -129,3 +129,35 @@ test('copyLogos copies the used logos and clears the folder first', () => {
     rmSync(out, { recursive: true, force: true });
   }
 });
+
+test('a bad spec.components entry fails naming the entry and the file', () => {
+  for (const entry of ['flux-system/', 'flux-system/a?ref=1']) {
+    const root = copyFixture();
+    try {
+      put(root, 'examples/reference/kubernetes/ci/ci.autark8s.yaml', `kind: Kustomization\nspec:\n  components:\n    - ${entry}\n`);
+      expect(() => readStack(root)).toThrow(`ci.autark8s.yaml: cannot derive a component id from ${entry}`);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+});
+
+test('a kustomization error names its file', () => {
+  const root = copyFixture();
+  try {
+    put(root, 'examples/reference/kubernetes/ci/apps/kustomization.yaml', 'resources:\n  - ../x\n');
+    expect(() => readStack(root)).toThrow('ci/apps/kustomization.yaml: cannot derive a component id from ../x');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('a cluster directory whose Flux file is misnamed fails', () => {
+  const root = copyFixture();
+  try {
+    Bun.spawnSync(['mv', join(root, 'examples/reference/kubernetes/ci/ci.autark8s.yaml'), join(root, 'examples/reference/kubernetes/ci/other.autark8s.yaml')]);
+    expect(() => readStack(root)).toThrow('ci.autark8s.yaml');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
