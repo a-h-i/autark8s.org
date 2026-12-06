@@ -4,6 +4,7 @@ import TopologyDiagram from '../components/react/TopologyDiagram';
 import topology from '../generated/topology.json';
 import stack from '../generated/stack.json';
 import { versions, index } from '../generated/versions.json';
+import Terminal from '../components/Terminal.astro';
 
 const latest = versions.find((version) => version.latest)!.minor;
 const start = `/docs/${latest}/${(index as Record<string, string>)[latest]}/`;
@@ -11,7 +12,8 @@ const start = `/docs/${latest}/${(index as Record<string, string>)[latest]}/`;
 
 <MarketingLayout title="Several production clusters on as many servers as you want">
   <section class="hero">
-    <div class="wrap">
+    <div class="wrap hero-grid">
+      <div>
       <p class="eyebrow">MPL-2.0 · Bare-Metal Multi-Cluster Kubernetes</p>
       <h1>Several production clusters on as many servers as you want.</h1>
       <p class="lede">
@@ -21,6 +23,8 @@ const start = `/docs/${latest}/${(index as Record<string, string>)[latest]}/`;
         <a class="btn btn-primary" href={start}>Quickstart</a>
         <a class="btn btn-secondary" href="https://github.com/a-h-i/autark8s">GitHub</a>
       </div>
+      </div>
+      <Terminal />
     </div>
   </section>
 
