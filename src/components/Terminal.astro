@@ -1,0 +1,24 @@
+---
+import { terminalLabel, terminalLines, terminalTitle } from '../data/terminal';
+---
+
+<figure class="term" aria-label={terminalLabel}>
+  <figcaption class="term-bar"><span>{terminalTitle}</span><span class="term-label">{terminalLabel}</span></figcaption>
+  <pre class="term-body">{terminalLines.map((line) => (
+    <span class={`term-line term-${line.kind}`}>{line.kind === 'command' && <span class="term-prompt" aria-hidden="true">$ </span>}{line.text}</span>
+  ))}</pre>
+</figure>
+
+<style>
+  .term { margin: 0; min-width: 0; background: var(--bg-code); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.6); }
+  .term-bar { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--border-subtle); background: var(--bg-elevated); font: 500 var(--text-xs) var(--font-mono); color: var(--text-muted); }
+  .term-label { color: var(--accent-primary); }
+  .term-body { margin: 0; padding: var(--space-4); font: 400 0.8125rem / 1.65 var(--font-mono); color: var(--text-secondary); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .term-line { display: block; padding-left: 2ch; text-indent: -2ch; }
+  .term-command, .term-continuation { color: var(--text-primary); }
+  .term-command:not(:first-child) { margin-top: var(--space-3); }
+  .term-command + .term-command { margin-top: 0; }
+  .term-prompt { color: var(--accent-primary); user-select: none; }
+  .term-omitted { color: var(--text-muted); font-style: italic; }
+  .term-hint { color: var(--text-muted); }
+</style>

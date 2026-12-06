@@ -119,3 +119,26 @@ test('four hosts lay out as two rows of two', async ({ page }) => {
   expect(new Set(tops).size).toBe(2);
   expect(tops.filter((t) => t === tops[0])).toHaveLength(2);
 });
+
+test('the CLI terminal sits beside the hero headline on a wide screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const terminal = page.getByRole('figure', { name: /autark8s CLI/ });
+  await expect(terminal).toContainText('$ autark8s init infra');
+  await expect(terminal).toContainText('created topology/hosts/epyc-7502.yaml');
+  await expect(terminal).toContainText('experimental');
+  const head = await page.locator('.hero h1').boundingBox();
+  const term = await terminal.boundingBox();
+  expect(term!.x).toBeGreaterThan(head!.x + head!.width);
+  expect(term!.y).toBeLessThan(head!.y + head!.height);
+});
+
+test('the CLI terminal stacks below the hero buttons on a phone, without overflow', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.goto('/');
+  const buttons = await page.locator('.hero-actions').boundingBox();
+  const term = await page.getByRole('figure', { name: /autark8s CLI/ }).boundingBox();
+  expect(term!.y).toBeGreaterThan(buttons!.y + buttons!.height);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.close();
+});
