@@ -53,7 +53,7 @@ function commit(dir: string, tag: string): void {
   git(dir, 'tag', tag);
 }
 
-// Builds a repo (v0.1.x with the default layout, v0.2.0 with web-docs/nav.yaml) with the reference project's topology, every annotated path and tags v0.1.0, v0.1.1, v0.2.0 and v0.3.0-rc.1.
+// Builds a repo (v0.1.x with the default layout, v0.2.0 with web-docs/nav.yaml and the component catalogue) with the reference project's topology, every annotated path and tags v0.1.0, v0.1.1, v0.2.0 and v0.3.0-rc.1.
 export function makeRepo(dir: string, options: RepoOptions = {}): void {
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
@@ -80,6 +80,7 @@ export function makeRepo(dir: string, options: RepoOptions = {}): void {
 
   rmSync(join(dir, 'docs/runbooks/old.md'));
   put(dir, 'docs/runbooks/new-app.md', newApp(link('v0.2.0')));
+  cpSync(join(import.meta.dir, 'stack'), dir, { recursive: true });
   put(dir, 'web-docs/nav.yaml', NAV);
   put(dir, 'web-docs/why.md', '# Why this exists\n\nBack to [layout](../design/layout.md).\n');
   put(dir, 'docs/releases/v0.2.0.md', '# v0.2.0\n\nUpgrade with [the guide](upgrading-from-v0.1.md).\n');

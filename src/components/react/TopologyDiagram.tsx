@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import type { DeclaredFile, Topology } from '../../../scripts/content/topology';
+import type { Stack } from '../../../scripts/content/stack';
 import RepoTree, { RepoFile } from './RepoTree';
 import { clusterNote, failureLine, pinningLine } from '../../../scripts/content/failure';
 import { clusterClass } from './clusters';
+import StackStrip from './StackStrip';
 import { AnimatedSize } from './useAnimatedSize';
 import './diagrams.css';
 
 const idleNote = 'Each cluster is a set of VMs on the hosts it lists. There is no control plane above them to fail. Select a cluster, a host or a file.';
 
-export default function TopologyDiagram({ topology }: { topology: Topology }) {
+export default function TopologyDiagram({ topology, stack }: { topology: Topology; stack: Stack }) {
   const { clusters, hosts, files } = topology;
   const fileFor = (name: string) => files.find((f) => f.name === name)!;
   const [selected, setSelected] = useState<DeclaredFile | null>(files.find((f) => f.kind === 'cluster') ?? null);
@@ -19,7 +21,8 @@ export default function TopologyDiagram({ topology }: { topology: Topology }) {
   const note = selected?.kind === 'cluster' ? clusterNote(selected.name, clusters) : host || selected?.kind === 'vswitch' ? null : idleNote;
 
   return (
-    <div className="topo topo-split">
+    <div className="topo">
+    <div className="topo-split">
       <div className="topo-hosts">
         <div className="topo-head">
           <p className="topo-title">Hosts × peer clusters</p>
@@ -86,6 +89,8 @@ export default function TopologyDiagram({ topology }: { topology: Topology }) {
         <p className="topo-title">Repository</p>
         <RepoTree files={files} clusters={clusters} selected={selected} onSelect={(d) => select(d.name)} />
       </div>
+    </div>
+    <StackStrip stack={stack} selected={selected} />
     </div>
   );
 }

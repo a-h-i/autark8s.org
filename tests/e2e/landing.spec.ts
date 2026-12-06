@@ -64,3 +64,32 @@ test('reduced motion resizes without a transition', async ({ browser }) => {
   expect(await page.evaluate(() => (window as unknown as { transitions: number }).transitions)).toBe(0);
   await page.close();
 });
+
+test('selecting ci dims what ci does not run and keeps the supporting line', async ({ page }) => {
+  await page.goto('/');
+  const chip = (name: string) => page.locator('.stack-chip', { hasText: name });
+  await page.getByRole('treeitem', { name: 'ci.yaml' }).click();
+  await expect(chip('Envoy Gateway')).toHaveAttribute('data-dim', 'true');
+  await expect(chip('Cilium')).not.toHaveAttribute('data-dim', /.*/);
+  await expect(chip('Your workloads')).not.toHaveAttribute('data-dim', /.*/);
+  await expect(page.locator('.stack-also')).toContainText('image automation');
+  await page.getByRole('treeitem', { name: 'ci.yaml' }).click();
+  await expect(chip('Envoy Gateway')).not.toHaveAttribute('data-dim', /.*/);
+});
+
+test('selecting a vswitch lights only the ingress pieces', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('treeitem', { name: 'ingress.yaml' }).click();
+  await expect(page.locator('.stack-chip', { hasText: 'Envoy Gateway' })).not.toHaveAttribute('data-dim', /.*/);
+  await expect(page.locator('.stack-chip', { hasText: 'TopoLVM' })).toHaveAttribute('data-dim', 'true');
+  await expect(page.locator('.stack-chip', { hasText: 'Talos Linux' })).toHaveAttribute('data-dim', 'true');
+});
+
+test('a host lights its clusters, the node row and the host row', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('treeitem', { name: 'host-3.yaml' }).click();
+  await expect(page.locator('.stack-chip', { hasText: 'Forgejo' })).not.toHaveAttribute('data-dim', /.*/);
+  await expect(page.locator('.stack-chip', { hasText: 'LGTM stack' })).toHaveAttribute('data-dim', 'true');
+  await expect(page.locator('.stack-chip', { hasText: 'Talos Linux' })).not.toHaveAttribute('data-dim', /.*/);
+  await expect(page.locator('.stack-chip', { hasText: 'AlmaLinux' })).not.toHaveAttribute('data-dim', /.*/);
+});

@@ -185,3 +185,17 @@ test('fails when an annotated path is missing from the latest tag', async () => 
 test('a path that exists only at the repo root is not in the project', async () => {
   await expect(buildContent({ repo, out, generated, site, annotated: () => ['topology/', 'docs/'] })).rejects.toThrow('docs/');
 });
+
+test('writes the latest tag stack and copies its logos', async () => {
+  const logos = join(root, `logos-${Date.now()}`);
+  await buildContent({ repo, out, generated, logos, site });
+  const stack = JSON.parse(await text(`${generated}/stack.json`));
+  expect(stack.absent).toBe(false);
+  expect(stack.clusters.ci).toContain('arc-runners');
+  expect(await Bun.file(join(logos, 'cilium/icon-color.svg')).exists()).toBe(true);
+});
+
+test('a latest tag without a catalogue writes an absent stack', async () => {
+  await buildContent({ repo, refs: ['v0.1.0', 'v0.1.1'], out, generated, site });
+  expect(JSON.parse(await text(`${generated}/stack.json`))).toEqual({ absent: true });
+});
