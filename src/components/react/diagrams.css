@@ -68,7 +68,10 @@
 .topo-split { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--space-8); align-items: start; }
 .topo-title { margin: 0; font: 500 var(--text-xs) var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
 .topo-repo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-.topo-repo .topo-title { min-height: 2rem; display: flex; align-items: center; }
+.topo-repo-head { min-height: 2rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.topo-source { font: 500 var(--text-xs) var(--font-mono); color: var(--text-muted); text-decoration: none; }
+.topo-source:hover { color: var(--accent-primary); }
+.topo-source:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
 .topo-split .hosts { grid-template-columns: repeat(var(--host-columns, 3), minmax(0, 1fr)); gap: var(--space-3); }
 .topo-split .vm { flex-direction: column; align-items: flex-start; gap: var(--space-1); padding: var(--space-2) var(--space-3); text-align: left; }
 .vm-count { color: var(--text-muted); font-weight: 400; }

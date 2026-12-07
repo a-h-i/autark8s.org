@@ -11,7 +11,9 @@ import './diagrams.css';
 
 const idleNote = 'Each cluster is a set of VMs on the hosts it lists. There is no control plane above them to fail. Select a cluster, a host or a file.';
 
-export default function TopologyDiagram({ topology, stack }: { topology: Topology; stack: Stack }) {
+const REFERENCE = 'https://github.com/a-h-i/autark8s/tree';
+
+export default function TopologyDiagram({ topology, stack, tag }: { topology: Topology; stack: Stack; tag: string }) {
   const { clusters, hosts, files } = topology;
   const fileFor = (name: string) => files.find((f) => f.name === name)!;
   const [selected, setSelected] = useState<DeclaredFile | null>(files.find((f) => f.kind === 'cluster') ?? null);
@@ -91,7 +93,12 @@ export default function TopologyDiagram({ topology, stack }: { topology: Topolog
         </div>
 
         <div className="topo-repo">
-          <p className="topo-title">Repository</p>
+          <div className="topo-repo-head">
+            <p className="topo-title">Repository</p>
+            <a className="topo-source" href={`${REFERENCE}/${tag}/examples/reference`}>
+              examples/reference @ {tag} <span aria-hidden="true">↗</span>
+            </a>
+          </div>
           <RepoTree files={files} clusters={clusters} selected={selected} onSelect={(d) => select(d.name)} />
         </div>
       </div>
