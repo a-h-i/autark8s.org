@@ -1,10 +1,9 @@
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
+import { inSection } from './pagination';
 
-// Keeps previous and next links inside the page's own minor.
+// Keeps previous and next links inside the page's own version, and on its side of the release notes.
 export const onRequest = defineRouteMiddleware((context) => {
-  const minor = /^\/docs\/([^/]+)\//.exec(context.url.pathname)?.[1];
   const { pagination } = context.locals.starlightRoute;
-  const inMinor = (link?: { href: string }) => (link && minor && link.href.startsWith(`/docs/${minor}/`) ? link : undefined);
-  pagination.prev = inMinor(pagination.prev);
-  pagination.next = inMinor(pagination.next);
+  pagination.prev = inSection(context.url.pathname, pagination.prev);
+  pagination.next = inSection(context.url.pathname, pagination.next);
 });

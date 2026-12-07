@@ -60,6 +60,16 @@ test('pagination stops at the last page of a minor', async ({ page }) => {
   await expect(page.locator('.pagination-links a[rel="next"]')).toHaveCount(0);
 });
 
+test('the release notes have no link back to the documentation, and the documentation none on to them', async ({ page }) => {
+  await page.goto('/docs/latest/releases/');
+  await expect(page.locator('.pagination-links a[rel="prev"]')).toHaveCount(0);
+  await page.goto('/docs/latest/quickstart/');
+  const hrefs = await page.locator('#starlight__sidebar a').evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
+  const lastDocs = hrefs.filter((href) => !href.startsWith('/docs/latest/releases/')).at(-1)!;
+  await page.goto(lastDocs);
+  await expect(page.locator('.pagination-links a[rel="next"]')).toHaveCount(0);
+});
+
 test('the latest sidebar uses the nav labels', async ({ page }) => {
   await page.goto('/docs/latest/runbooks/new-app/');
   await expect(page.locator('#starlight__sidebar').getByRole('link', { name: 'Add an app' })).toBeVisible();
