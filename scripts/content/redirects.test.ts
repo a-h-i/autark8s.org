@@ -29,3 +29,11 @@ test('sends renamed pages to their new route in the same minor', () => {
   const redirects = redirectsFor(versions, routes, index, { '/docs/v0.2/runbooks/old-name/': '/docs/v0.2/runbooks/new-app/' });
   expect(redirects['/docs/v0.2/runbooks/old-name/']).toBe('/docs/v0.2/runbooks/new-app/');
 });
+
+test('sends latest routes and the latest index to the latest minor', () => {
+  const redirects = redirectsFor(versions, routes, index, {});
+  expect(redirects['/docs/latest/']).toBe('/docs/v0.2/quickstart/');
+  expect(redirects['/docs/latest/runbooks/new-app/']).toBe('/docs/v0.2/runbooks/new-app/');
+  expect(redirects['/docs/latest/releases/']).toBe('/docs/v0.2/releases/');
+  expect(redirects['/docs/latest/runbooks/old/']).toBeUndefined();
+});
