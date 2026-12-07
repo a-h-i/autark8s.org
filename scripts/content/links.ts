@@ -7,6 +7,7 @@ export type LinkContext = {
   routes: Map<string, string>;
   releaseMinor: (repoPath: string) => string | null;
   routesByMinor: Map<string, Set<string>>;
+  slotOf: (minor: string) => string;
 };
 
 type Rewritten = { href: string } | { unresolved: string };
@@ -14,8 +15,8 @@ type Rewritten = { href: string } | { unresolved: string };
 const GITHUB = 'https://github.com/a-h-i/autark8s';
 const EXTERNAL = /^([a-z][a-z0-9+.-]*:|\/\/)/i;
 
-function pageUrl(minor: string, route: string, anchor: string): string {
-  return `/docs/${minor}/${route}/${anchor}`;
+function pageUrl(slot: string, route: string, anchor: string): string {
+  return `/docs/${slot}/${route}/${anchor}`;
 }
 
 // Resolves a directory link to its README when it has one.
@@ -54,7 +55,7 @@ export function rewriteLink(href: string, ctx: LinkContext): Rewritten {
   if (minor !== ctx.version.minor && ctx.routesByMinor.get(minor)?.has(route) === false) {
     return { unresolved: href };
   }
-  return { href: pageUrl(minor, route, anchor) };
+  return { href: pageUrl(ctx.slotOf(minor), route, anchor) };
 }
 
 // Same-length copy with code span contents blanked, so link syntax inside them is not matched.

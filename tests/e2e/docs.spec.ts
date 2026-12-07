@@ -3,11 +3,11 @@ import { expect, test } from '@playwright/test';
 test('old page banner leads to latest index', async ({ page }) => {
   await page.goto('/docs/v0.1/runbooks/old/');
   await page.locator('.sl-banner a').click();
-  await expect(page).toHaveURL(/\/docs\/v0\.2\/quickstart\/$/);
+  await expect(page).toHaveURL(/\/docs\/latest\/quickstart\/$/);
 });
 
 test('picker keeps the page', async ({ page }) => {
-  await page.goto('/docs/v0.2/runbooks/new-app/');
+  await page.goto('/docs/latest/runbooks/new-app/');
   await page.getByLabel('Version').selectOption({ label: 'v0.1' });
   await page.getByRole('button', { name: 'Go' }).click();
   await expect(page).toHaveURL(/\/docs\/v0\.1\/runbooks\/new-app\/$/);
@@ -15,14 +15,14 @@ test('picker keeps the page', async ({ page }) => {
 
 test('picker falls back to the quickstart', async ({ page }) => {
   await page.goto('/docs/v0.1/runbooks/old/');
-  await page.getByLabel('Version').selectOption({ value: '/docs/v0.2/quickstart/' });
+  await page.getByLabel('Version').selectOption({ value: '/docs/latest/quickstart/' });
   await page.getByRole('button', { name: 'Go' }).click();
-  await expect(page).toHaveURL(/\/docs\/v0\.2\/quickstart\/$/);
+  await expect(page).toHaveURL(/\/docs\/latest\/quickstart\/$/);
 });
 
 test('unversioned path reaches latest', async ({ page }) => {
   await page.goto('/docs/runbooks/new-app/');
-  await expect(page).toHaveURL(/\/docs\/v0\.2\/runbooks\/new-app\/$/);
+  await expect(page).toHaveURL(/\/docs\/latest\/runbooks\/new-app\/$/);
 });
 
 test('sidebar shows one version', async ({ page }) => {
@@ -31,7 +31,7 @@ test('sidebar shows one version', async ({ page }) => {
     links.map((link) => link.getAttribute('href')),
   );
   expect(hrefs.length).toBeGreaterThan(0);
-  expect(hrefs.filter((href) => href?.startsWith('/docs/v0.2/'))).toEqual([]);
+  expect(hrefs.filter((href) => href?.startsWith('/docs/latest/'))).toEqual([]);
   expect(hrefs.some((href) => href?.startsWith('/docs/v0.1/'))).toBe(true);
 });
 
@@ -54,25 +54,25 @@ test('pagination stops at the first page of a minor', async ({ page }) => {
 });
 
 test('pagination stops at the last page of a minor', async ({ page }) => {
-  await page.goto('/docs/v0.2/quickstart/');
+  await page.goto('/docs/latest/quickstart/');
   const hrefs = await page.locator('#starlight__sidebar a').evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
   await page.goto(hrefs[hrefs.length - 1]);
   await expect(page.locator('.pagination-links a[rel="next"]')).toHaveCount(0);
 });
 
-test('v0.2 sidebar uses the nav labels', async ({ page }) => {
-  await page.goto('/docs/v0.2/runbooks/new-app/');
+test('the latest sidebar uses the nav labels', async ({ page }) => {
+  await page.goto('/docs/latest/runbooks/new-app/');
   await expect(page.locator('#starlight__sidebar').getByRole('link', { name: 'Add an app' })).toBeVisible();
   await expect(page.locator('#starlight__sidebar').getByRole('link', { name: 'Why this exists' })).toBeVisible();
 });
 
 test('a was: route redirects to the page', async ({ page }) => {
-  await page.goto('/docs/v0.2/runbooks/old-name/');
-  await expect(page).toHaveURL(/\/docs\/v0\.2\/runbooks\/new-app\/$/);
+  await page.goto('/docs/latest/runbooks/old-name/');
+  await expect(page).toHaveURL(/\/docs\/latest\/runbooks\/new-app\/$/);
 });
 
 test('a web-only page renders', async ({ page }) => {
-  await page.goto('/docs/v0.2/architecture/more/why/');
+  await page.goto('/docs/latest/architecture/more/why/');
   await expect(page.getByRole('heading', { name: 'Why this exists', level: 1 })).toBeVisible();
 });
 
@@ -80,4 +80,19 @@ test('v0.1 keeps its default routes', async ({ page }) => {
   const response = await page.goto('/docs/v0.1/runbooks/');
   expect(response?.status()).toBe(200);
   await expect(page.locator('#starlight__sidebar').getByRole('link', { name: 'Old runbook' })).toBeVisible();
+});
+
+test('the latest minor by version number reaches the latest page', async ({ page }) => {
+  await page.goto('/docs/v0.2/runbooks/new-app/');
+  await expect(page).toHaveURL(/\/docs\/latest\/runbooks\/new-app\/$/);
+});
+
+test('a latest page that only an older minor has reaches the latest index', async ({ page }) => {
+  await page.goto('/docs/latest/runbooks/old/');
+  await expect(page).toHaveURL(/\/docs\/latest\/quickstart\/$/);
+});
+
+test('the picker marks the latest version on a latest page', async ({ page }) => {
+  await page.goto('/docs/latest/runbooks/new-app/');
+  await expect(page.getByLabel('Version').locator('option:checked')).toHaveText('v0.2 (latest)');
 });

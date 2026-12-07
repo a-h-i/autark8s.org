@@ -15,13 +15,14 @@ const ctx: LinkContext = {
   ]),
   releaseMinor: (p) => (p === 'docs/releases/v0.1.2.md' ? 'v0.1' : null),
   routesByMinor: new Map([['v0.1', new Set(['releases/v0.1.2'])]]),
+  slotOf: (minor) => (minor === 'v0.2' ? 'latest' : minor),
 };
 
 test.each([
-  ['../procedures/install-a-host.md#before', '/docs/v0.2/procedures/install-a-host/#before'],
-  ['../procedures/', '/docs/v0.2/procedures/'],
-  ['../procedures/README.md', '/docs/v0.2/procedures/'],
-  ['../getting-started.md', '/docs/v0.2/quickstart/'],
+  ['../procedures/install-a-host.md#before', '/docs/latest/procedures/install-a-host/#before'],
+  ['../procedures/', '/docs/latest/procedures/'],
+  ['../procedures/README.md', '/docs/latest/procedures/'],
+  ['../getting-started.md', '/docs/latest/quickstart/'],
   ['../../tests/scripts/check.bats', 'https://github.com/a-h-i/autark8s/blob/v0.2.1/tests/scripts/check.bats'],
   ['../runbook-writing-guide.md', 'https://github.com/a-h-i/autark8s/blob/v0.2.1/docs/runbook-writing-guide.md'],
   ['../../tests/scripts/', 'https://github.com/a-h-i/autark8s/tree/v0.2.1/tests/scripts'],
@@ -45,7 +46,7 @@ test('inline links, titles and reference definitions are rewritten', () => {
   const md = 'See [p](../procedures/ "T") and [`c`](../getting-started.md#x).\n\n[ref]: ../procedures/install-a-host.md\n';
   expect(rewriteLinks(md, ctx)).toEqual({
     markdown:
-      'See [p](/docs/v0.2/procedures/ "T") and [`c`](/docs/v0.2/quickstart/#x).\n\n[ref]: /docs/v0.2/procedures/install-a-host/\n',
+      'See [p](/docs/latest/procedures/ "T") and [`c`](/docs/latest/quickstart/#x).\n\n[ref]: /docs/latest/procedures/install-a-host/\n',
     unresolved: [],
   });
 });

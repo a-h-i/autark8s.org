@@ -1,17 +1,20 @@
-import type { Version } from './versions';
+import { LATEST, slotOf, type Version } from './versions';
 
-const page = (minor: string, route: string) => `/docs/${minor}/${route}/`;
+const page = (slot: string, route: string) => `/docs/${slot}/${route}/`;
 
-// Maps unversioned, latest and index docs paths to the page they live at, merged with the renames the navs declare.
+// Maps unversioned, latest-minor and index docs paths to the page they live at, merged with the renames the navs declare.
 export function redirectsFor(versions: Version[], routes: Record<string, string[]>, index: Record<string, string>, renames: Record<string, string>): Record<string, string> {
   const redirects: Record<string, string> = {};
   const latest = versions.find((version) => version.latest);
   if (latest) {
-    redirects['/docs/'] = redirects['/docs/latest/'] = page(latest.minor, index[latest.minor]);
-    for (const route of routes[latest.minor] ?? []) {
-      redirects[`/docs/${route}/`] = redirects[`/docs/latest/${route}/`] = page(latest.minor, route);
+    const live = new Set(routes[LATEST] ?? []);
+    const home = page(LATEST, index[LATEST]);
+    redirects['/docs/'] = redirects[`/docs/${latest.minor}/`] = home;
+    for (const route of live) redirects[`/docs/${route}/`] = redirects[`/docs/${latest.minor}/${route}/`] = page(LATEST, route);
+    for (const version of versions) {
+      for (const route of routes[slotOf(version)] ?? []) if (!live.has(route)) redirects[`/docs/${LATEST}/${route}/`] = home;
     }
   }
-  for (const { minor } of versions) redirects[`/docs/${minor}/`] = page(minor, index[minor]);
+  for (const version of versions) redirects[`/docs/${slotOf(version)}/`] = page(slotOf(version), index[slotOf(version)]);
   return { ...redirects, ...renames };
 }
