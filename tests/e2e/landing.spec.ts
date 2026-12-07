@@ -142,3 +142,19 @@ test('the CLI terminal stacks below the hero buttons on a phone, without overflo
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.close();
 });
+
+test('the header links go straight to the latest version, never through a redirect page', async ({ page }) => {
+  await page.goto('/');
+  const docs = await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Docs' }).getAttribute('href');
+  const releases = await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Releases' }).getAttribute('href');
+  expect(docs).toMatch(/^\/docs\/v\d+\.\d+\/[^/]+\/$/);
+  expect(releases).toMatch(/^\/docs\/v\d+\.\d+\/releases\/$/);
+});
+
+test('the Releases link is the current one on the latest releases page', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Releases' }).click();
+  const nav = page.getByRole('navigation', { name: 'Primary' });
+  await expect(nav.getByRole('link', { name: 'Releases' })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('link', { name: 'Docs' })).not.toHaveAttribute('aria-current', 'page');
+});

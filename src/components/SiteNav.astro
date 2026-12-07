@@ -4,23 +4,23 @@ import ThemeToggle from './ThemeToggle.astro';
 import { versions, index } from '../generated/versions.json';
 
 const latest = versions.find((version) => version.latest)!.minor;
-const searchHref = `/docs/${latest}/${(index as Record<string, string>)[latest]}/?search`;
+const docsHref = `/docs/${latest}/${(index as Record<string, string>)[latest]}/`;
+const searchHref = `${docsHref}?search`;
 
-const links = [
-  { href: '/docs/', label: 'Docs' },
-  { href: '/docs/releases/', label: 'Releases' },
-];
 const path = Astro.url.pathname;
-const inReleases = path.startsWith('/docs/releases/');
-const isActive = (href: string) =>
-  href === '/docs/releases/' ? inReleases : path.startsWith(href) && !inReleases;
+const inDocs = path.startsWith('/docs/');
+const inReleases = /^\/docs\/[^/]+\/releases\//.test(path);
+const links = [
+  { href: docsHref, label: 'Docs', active: inDocs && !inReleases },
+  { href: `/docs/${latest}/releases/`, label: 'Releases', active: inReleases },
+];
 ---
 
 <div class="sn">
   <a class="sn-brand" href="/" aria-label="autark8s home"><Wordmark /></a>
 
   <nav class="sn-links" aria-label="Primary">
-    {links.map((l) => <a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a>)}
+    {links.map((l) => <a href={l.href} aria-current={l.active ? 'page' : undefined}>{l.label}</a>)}
   </nav>
 
   <div class="sn-utils">
@@ -39,7 +39,7 @@ const isActive = (href: string) =>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </summary>
       <div class="sn-menu-panel">
-        {links.map((l) => <a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a>)}
+        {links.map((l) => <a href={l.href} aria-current={l.active ? 'page' : undefined}>{l.label}</a>)}
         <a href="https://github.com/a-h-i/autark8s">GitHub</a>
       </div>
     </details>
