@@ -53,11 +53,12 @@ test('pagination stops at the first page of a minor', async ({ page }) => {
   await expect(page.locator('.pagination-links a[rel="prev"]')).toHaveCount(0);
 });
 
-test('pagination stops at the last page of a minor', async ({ page }) => {
+test('pagination never leaves a minor from its last page', async ({ page }) => {
   await page.goto('/docs/latest/quickstart/');
   const hrefs = await page.locator('#starlight__sidebar a').evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
   await page.goto(hrefs[hrefs.length - 1]);
-  await expect(page.locator('.pagination-links a[rel="next"]')).toHaveCount(0);
+  const links = await page.locator('.pagination-links a').evaluateAll((els) => els.map((el) => el.getAttribute('href')!));
+  for (const href of links) expect(href.startsWith('/docs/latest/')).toBe(true);
 });
 
 test('the release notes have no link back to the documentation, and the documentation none on to them', async ({ page }) => {
@@ -68,6 +69,22 @@ test('the release notes have no link back to the documentation, and the document
   const lastDocs = hrefs.filter((href) => !href.startsWith('/docs/latest/releases/')).at(-1)!;
   await page.goto(lastDocs);
   await expect(page.locator('.pagination-links a[rel="next"]')).toHaveCount(0);
+});
+
+test('release notes link from older to newer, and their index has no link', async ({ page }) => {
+  const link = (rel: string) => page.locator(`.pagination-links a[rel="${rel}"]`);
+  await page.goto('/docs/latest/releases/');
+  await expect(link('prev')).toHaveCount(0);
+  await expect(link('next')).toHaveCount(0);
+  await page.goto('/docs/latest/releases/v0.2.0/');
+  await expect(link('prev')).toHaveAttribute('href', '/docs/latest/releases/upgrading-from-v0.1/');
+  await expect(link('next')).toHaveAttribute('href', '/docs/latest/releases/v0.2.1/');
+  await page.goto('/docs/latest/releases/v0.2.1/');
+  await expect(link('prev')).toHaveAttribute('href', '/docs/latest/releases/v0.2.0/');
+  await expect(link('next')).toHaveCount(0);
+  await page.goto('/docs/latest/releases/upgrading-from-v0.1/');
+  await expect(link('prev')).toHaveCount(0);
+  await expect(link('next')).toHaveAttribute('href', '/docs/latest/releases/v0.2.0/');
 });
 
 test('the latest sidebar uses the nav labels', async ({ page }) => {

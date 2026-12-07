@@ -1,9 +1,8 @@
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
-import { inSection } from './pagination';
+import { paginate } from './pagination';
 
-// Keeps previous and next links inside the page's own version, and on its side of the release notes.
+// Keeps previous and next links inside the page's own version, and gives release notes their reading order.
 export const onRequest = defineRouteMiddleware((context) => {
   const { pagination } = context.locals.starlightRoute;
-  pagination.prev = inSection(context.url.pathname, pagination.prev);
-  pagination.next = inSection(context.url.pathname, pagination.next);
+  Object.assign(pagination, { prev: undefined, next: undefined }, paginate(context.url.pathname, pagination));
 });
