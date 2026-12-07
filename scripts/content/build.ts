@@ -10,7 +10,7 @@ import { redirectsFor } from './redirects';
 import { releaseFilesFor, releaseRoute } from './releases';
 import { missingPaths, summariseTopology, type TopologyFile } from './topology';
 import { copyLogos, readStack } from './stack';
-import { selectVersions, type Version } from './versions';
+import { LATEST, selectVersions, slotOf, type Version } from './versions';
 
 export type BuildOptions = { repo: string; refs?: string[]; out: string; generated: string; logos?: string; site: string; annotated?: (clusters: string[], hosts: string[]) => string[] };
 export type BuildResult = { versions: Version[]; warnings: string[] };
@@ -74,15 +74,15 @@ function write(path: string, text: string): void {
   writeFileSync(path, text);
 }
 
-function releasesIndex(minor: string, links: { text: string; route: string }[]): string {
+function releasesIndex(minor: string, slot: string, links: { text: string; route: string }[]): string {
   const body = links.length
-    ? links.map((link) => `- [${link.text}](/docs/${minor}/${link.route}/)`).join('\n')
+    ? links.map((link) => `- [${link.text}](/docs/${slot}/${link.route}/)`).join('\n')
     : `No releases are published for ${minor} yet.`;
   return `# Releases\n\n${body}\n`;
 }
 
 function bannerFor(minor: string, latest: string, target: string): string {
-  return `You're reading ${minor}; the latest is <a href="/docs/${latest}/${target}/">${latest}</a>.`;
+  return `You're reading ${minor}; the latest is <a href="/docs/${LATEST}/${target}/">${latest}</a>.`;
 }
 
 export async function buildContent(options: BuildOptions): Promise<BuildResult> {
@@ -91,6 +91,8 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
   const minors = versions.filter((v) => v.minor !== 'dev').map((v) => v.minor);
   const latest = versions.find((v) => v.latest);
   if (!latest) throw new Error('no versions to build');
+  const slots = new Map(versions.map((version) => [version.minor, slotOf(version)]));
+  const slot = (minor: string) => slots.get(minor) ?? minor;
   const temp = mkdtempSync(join(tmpdir(), 'autark8s-content-'));
   try {
     const sets: VersionSet[] = [];
@@ -102,7 +104,7 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
       const dir = join(temp, minor);
       await exportTree(repo, version.tag, dir);
       const files = await listFiles(dir);
-      const resolve = (nav: Nav) => resolveNav(nav, files, (path) => titleOf(readFileSync(join(dir, path), 'utf8')), minor);
+      const resolve = (nav: Nav) => resolveNav(nav, files, (path) => titleOf(readFileSync(join(dir, path), 'utf8')), slot(minor));
       let nav = resolve(await readNav(dir, files, minor, problems));
       problems.push(...nav.errors.map((message) => `${minor} nav: ${message}`));
       if (!nav.pages.length && !version.latest) {
@@ -133,17 +135,18 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
           routes: set.routes,
           releaseMinor: (path) => releaseMinorOf(path, minors),
           routesByMinor,
+          slotOf: slot,
         };
         const rewritten = rewriteLinks(source, ctx);
         for (const href of rewritten.unresolved) (set.version.latest ? errors : warnings).push(`${minor} ${page.route}: ${href}`);
 
         const inLatest = latestRoutes.has(page.route);
-        const own = `${site}/docs/${minor}/${page.route}/`;
+        const own = `${site}/docs/${slot(minor)}/${page.route}/`;
         write(
-          join(out, minor, filePath(page)),
+          join(out, slot(minor), filePath(page)),
           toPage(rewritten.markdown, {
             banner: set.version.latest ? undefined : bannerFor(minor, latest.minor, inLatest ? page.route : indexes[latest.minor]),
-            canonical: inLatest ? `${site}/docs/${latest.minor}/${page.route}/` : own,
+            canonical: inLatest ? `${site}/docs/${LATEST}/${page.route}/` : own,
             order: page.order,
           }),
         );
@@ -155,10 +158,10 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
       releaseLinks.sort((a, b) => a.order - b.order);
       const inLatest = latestRoutes.has('releases');
       write(
-        join(out, minor, 'releases/index.md'),
-        toPage(releasesIndex(minor, releaseLinks), {
+        join(out, slot(minor), 'releases/index.md'),
+        toPage(releasesIndex(minor, slot(minor), releaseLinks), {
           banner: set.version.latest ? undefined : bannerFor(minor, latest.minor, 'releases'),
-          canonical: `${site}/docs/${inLatest ? latest.minor : minor}/releases/`,
+          canonical: `${site}/docs/${inLatest ? LATEST : slot(minor)}/releases/`,
           order: 0,
         }),
       );
@@ -166,14 +169,17 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
     if (errors.length) throw new Error(`unresolved links in the latest minor:\n${errors.join('\n')}`);
 
     mkdirSync(generated, { recursive: true });
-    const routes = Object.fromEntries([...routesByMinor].map(([minor, set]) => [minor, [...set].sort()]));
-    const sidebar: Record<string, SidebarItem[]> = Object.fromEntries(sets.map((set) => [set.version.minor, set.nav.sidebar]));
+    const routes = Object.fromEntries([...routesByMinor].map(([minor, set]) => [slot(minor), [...set].sort()]));
+    const sidebar: Record<string, SidebarItem[]> = Object.fromEntries(sets.map((set) => [slotOf(set.version), set.nav.sidebar]));
+    const index = Object.fromEntries(Object.entries(indexes).map(([minor, route]) => [slot(minor), route]));
     const unversioned = Object.fromEntries(
-      latestSet.nav.pages.flatMap((page) => page.was.map((was) => [`/docs/${was}/`, `/docs/${latest.minor}/${page.route}/`])),
+      latestSet.nav.pages.flatMap((page) =>
+        page.was.flatMap((was) => [`/docs/${was}/`, `/docs/${latest.minor}/${was}/`].map((from) => [from, `/docs/${LATEST}/${page.route}/`])),
+      ),
     );
     const renames = Object.assign({}, ...sets.map((set) => set.nav.redirects), unversioned);
-    writeFileSync(join(generated, 'versions.json'), `${JSON.stringify({ versions, routes, sidebar, index: indexes }, null, 2)}\n`);
-    writeFileSync(join(generated, 'redirects.json'), `${JSON.stringify(redirectsFor(versions, routes, indexes, renames), null, 2)}\n`);
+    writeFileSync(join(generated, 'versions.json'), `${JSON.stringify({ versions: versions.map((version) => ({ ...version, slot: slotOf(version) })), routes, sidebar, index }, null, 2)}\n`);
+    writeFileSync(join(generated, 'redirects.json'), `${JSON.stringify(redirectsFor(versions, routes, index, renames), null, 2)}\n`);
     const stack = readStack(latestSet.dir);
     writeFileSync(join(generated, 'stack.json'), `${JSON.stringify(stack, null, 2)}\n`);
     if (options.logos) copyLogos(latestSet.dir, stack, options.logos);

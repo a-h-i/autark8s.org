@@ -20,3 +20,8 @@ export function selectVersions(tags: string[]): Version[] {
     latest: index === 0,
   }));
 }
+
+export const LATEST = 'latest';
+
+// The docs URL segment a version is served under.
+export const slotOf = (version: Version): string => (version.latest ? LATEST : version.minor);

@@ -39,52 +39,52 @@ test('writes one set per minor with banner and canonical', async () => {
 
   const old = frontMatter(await text(`${out}/v0.1/runbooks/old.md`));
   expect(old.banner.content).toContain("You're reading v0.1; the latest is");
-  expect(old.banner.content).toContain('<a href="/docs/v0.2/quickstart/">v0.2</a>');
+  expect(old.banner.content).toContain('<a href="/docs/latest/quickstart/">v0.2</a>');
   expect(old.head[0].attrs.href).toBe(`${site}/docs/v0.1/runbooks/old/`);
 
   const same = frontMatter(await text(`${out}/v0.1/runbooks/new-app.md`));
-  expect(same.banner.content).toContain('<a href="/docs/v0.2/runbooks/new-app/">v0.2</a>');
-  expect(same.head[0].attrs.href).toBe(`${site}/docs/v0.2/runbooks/new-app/`);
+  expect(same.banner.content).toContain('<a href="/docs/latest/runbooks/new-app/">v0.2</a>');
+  expect(same.head[0].attrs.href).toBe(`${site}/docs/latest/runbooks/new-app/`);
 
   const oldIndex = frontMatter(await text(`${out}/v0.1/releases/index.md`));
-  expect(oldIndex.banner.content).toContain('<a href="/docs/v0.2/releases/">v0.2</a>');
-  expect(oldIndex.head[0].attrs.href).toBe(`${site}/docs/v0.2/releases/`);
-  expect(frontMatter(await text(`${out}/v0.2/releases/index.md`)).banner).toBeUndefined();
+  expect(oldIndex.banner.content).toContain('<a href="/docs/latest/releases/">v0.2</a>');
+  expect(oldIndex.head[0].attrs.href).toBe(`${site}/docs/latest/releases/`);
+  expect(frontMatter(await text(`${out}/latest/releases/index.md`)).banner).toBeUndefined();
 
-  const latest = frontMatter(await text(`${out}/v0.2/runbooks/new-app.md`));
+  const latest = frontMatter(await text(`${out}/latest/runbooks/new-app.md`));
   expect(latest.banner).toBeUndefined();
-  expect(latest.head[0].attrs.href).toBe(`${site}/docs/v0.2/runbooks/new-app/`);
+  expect(latest.head[0].attrs.href).toBe(`${site}/docs/latest/runbooks/new-app/`);
 });
 
 test('renders sections, README as index, and rewrites links', async () => {
   await buildContent({ repo, out, generated, site });
-  const page = await text(`${out}/v0.2/runbooks/new-app.md`);
-  expect(page).toContain('(/docs/v0.2/procedures/)');
-  expect(page).toContain('(/docs/v0.2/architecture/layout/#names)');
-  expect(await text(`${out}/v0.2/runbooks.md`)).toContain('(/docs/v0.2/runbooks/new-app/)');
-  expect(await text(`${out}/v0.2/quickstart.md`)).toContain('(/docs/v0.2/runbooks/)');
-  expect(await text(`${out}/v0.2/architecture/layout.md`)).toContain('https://github.com/a-h-i/autark8s/blob/v0.2.0/topology/README.md');
-  expect(await Bun.file(`${out}/v0.2/architecture/assets/index.md`).exists()).toBe(false);
+  const page = await text(`${out}/latest/runbooks/new-app.md`);
+  expect(page).toContain('(/docs/latest/procedures/)');
+  expect(page).toContain('(/docs/latest/architecture/layout/#names)');
+  expect(await text(`${out}/latest/runbooks.md`)).toContain('(/docs/latest/runbooks/new-app/)');
+  expect(await text(`${out}/latest/quickstart.md`)).toContain('(/docs/latest/runbooks/)');
+  expect(await text(`${out}/latest/architecture/layout.md`)).toContain('https://github.com/a-h-i/autark8s/blob/v0.2.0/topology/README.md');
+  expect(await Bun.file(`${out}/latest/architecture/assets/index.md`).exists()).toBe(false);
 });
 
 test('a minor renders only its own release notes, with a generated index', async () => {
   const r = await buildContent({ repo, out, generated, site });
-  const index = await text(`${out}/v0.2/releases/index.md`);
+  const index = await text(`${out}/latest/releases/index.md`);
   expect(frontMatter(index).title).toBe('Releases');
   expect(index.indexOf('v0.2.1')).toBeLessThan(index.indexOf('v0.2.0'));
-  expect(index).toContain('(/docs/v0.2/releases/v0.2.0/)');
-  expect(frontMatter(await text(`${out}/v0.2/releases/v0.2.1.md`)).sidebar.order).toBe(1);
-  expect(frontMatter(await text(`${out}/v0.2/releases/upgrading-from-v0.1.md`)).sidebar.order).toBe(3);
+  expect(index).toContain('(/docs/latest/releases/v0.2.0/)');
+  expect(frontMatter(await text(`${out}/latest/releases/v0.2.1.md`)).sidebar.order).toBe(1);
+  expect(frontMatter(await text(`${out}/latest/releases/upgrading-from-v0.1.md`)).sidebar.order).toBe(3);
   expect(await text(`${out}/v0.1/releases/index.md`)).toContain('No releases are published for v0.1 yet.');
   expect(await Bun.file(`${out}/v0.1/releases/v0.2.0.md`).exists()).toBe(false);
 
   const versions = JSON.parse(await text(`${generated}/versions.json`));
-  expect(versions.versions).toEqual(r.versions);
-  expect(versions.routes['v0.2']).toContain('releases/v0.2.0');
+  expect(versions.versions).toEqual(r.versions.map((version, i) => ({ ...version, slot: ['latest', 'v0.1'][i] })));
+  expect(versions.routes.latest).toContain('releases/v0.2.0');
   expect(versions.routes['v0.1']).not.toContain('releases/v0.2.0');
   const redirects = JSON.parse(await text(`${generated}/redirects.json`));
-  expect(redirects['/docs/']).toBe('/docs/v0.2/quickstart/');
-  expect(redirects['/docs/runbooks/new-app/']).toBe('/docs/v0.2/runbooks/new-app/');
+  expect(redirects['/docs/']).toBe('/docs/latest/quickstart/');
+  expect(redirects['/docs/runbooks/new-app/']).toBe('/docs/latest/runbooks/new-app/');
 });
 
 test('an unresolved link warns on an older minor', async () => {
@@ -114,21 +114,21 @@ test('v0.1 keeps its default routes and v0.2 follows its nav', async () => {
   const r = await buildContent({ repo, out, generated, site });
   const versions = JSON.parse(await text(`${generated}/versions.json`));
   expect(versions.routes['v0.1']).toEqual(['quickstart', 'runbooks', 'runbooks/new-app', 'runbooks/old', 'procedures', 'architecture/layout', 'releases'].sort());
-  expect(versions.routes['v0.2']).toContain('architecture/more/why');
-  expect(versions.routes['v0.2']).not.toContain('architecture/assets');
-  expect(versions.index).toEqual({ 'v0.2': 'quickstart', 'v0.1': 'quickstart' });
+  expect(versions.routes.latest).toContain('architecture/more/why');
+  expect(versions.routes.latest).not.toContain('architecture/assets');
+  expect(versions.index).toEqual({ latest: 'quickstart', 'v0.1': 'quickstart' });
   const labels = (items: any[]): string[] => items.flatMap((i) => (i.items ? [i.label, ...labels(i.items)] : [i.label]));
-  expect(labels(versions.sidebar['v0.2'])).toEqual(['Quickstart', 'Runbooks', 'Runbooks', 'Add an app', 'Procedures', 'Procedures', 'Architecture', 'Layout', 'More', 'Why this exists']);
-  expect(versions.sidebar['v0.2'][3].items[0]).toEqual({ label: 'Layout', link: '/docs/v0.2/architecture/layout/' });
+  expect(labels(versions.sidebar.latest)).toEqual(['Quickstart', 'Runbooks', 'Runbooks', 'Add an app', 'Procedures', 'Procedures', 'Architecture', 'Layout', 'More', 'Why this exists']);
+  expect(versions.sidebar.latest[3].items[0]).toEqual({ label: 'Layout', link: '/docs/latest/architecture/layout/' });
   expect(r.warnings).toEqual([]);
 });
 
 test('web-only pages render and a was: route redirects', async () => {
   await buildContent({ repo, out, generated, site });
-  expect(await text(`${out}/v0.2/architecture/more/why.md`)).toContain('(/docs/v0.2/architecture/layout/)');
+  expect(await text(`${out}/latest/architecture/more/why.md`)).toContain('(/docs/latest/architecture/layout/)');
   const redirects = JSON.parse(await text(`${generated}/redirects.json`));
-  expect(redirects['/docs/v0.2/runbooks/old-name/']).toBe('/docs/v0.2/runbooks/new-app/');
-  expect(redirects['/docs/runbooks/old-name/']).toBe('/docs/v0.2/runbooks/new-app/');
+  expect(redirects['/docs/v0.2/runbooks/old-name/']).toBe('/docs/latest/runbooks/new-app/');
+  expect(redirects['/docs/runbooks/old-name/']).toBe('/docs/latest/runbooks/new-app/');
 });
 
 test('a nav error warns on an older minor', async () => {
@@ -150,13 +150,13 @@ test('an older minor whose nav lists no pages warns and uses the default layout'
 
 test('the releases index sorts before its notes', async () => {
   await buildContent({ repo, out, generated, site });
-  expect(frontMatter(await text(`${out}/v0.2/releases/index.md`)).sidebar.order).toBe(0);
+  expect(frontMatter(await text(`${out}/latest/releases/index.md`)).sidebar.order).toBe(0);
 });
 
 test('AUTARK8S_REFS=main builds a dev set', async () => {
   const r = await buildContent({ repo, refs: ['main'], out, generated, site });
   expect(r.versions).toEqual([{ minor: 'dev', tag: 'main', latest: true }]);
-  expect(await text(`${out}/dev/releases/index.md`)).toContain('No releases are published for dev yet.');
+  expect(await text(`${out}/latest/releases/index.md`)).toContain('No releases are published for dev yet.');
 });
 
 test('main beside tags is a dev set that is not latest', async () => {

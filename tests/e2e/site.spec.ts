@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test';
 
 test('every page opens dark', async ({ page }) => {
-  for (const path of ['/', '/docs/v0.2/quickstart/']) {
+  for (const path of ['/', '/docs/latest/quickstart/']) {
     await page.goto(path);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   }
 });
 
 test('toggle carries across pages', async ({ page }) => {
-  await page.goto('/docs/v0.2/quickstart/');
+  await page.goto('/docs/latest/quickstart/');
   await page.locator('[data-theme-toggle]').first().click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.goto('/');
@@ -18,9 +18,9 @@ test('toggle carries across pages', async ({ page }) => {
 test('quickstart button reaches the latest quickstart', async ({ page }) => {
   await page.goto('/');
   const button = page.locator('.hero-actions').getByRole('link', { name: 'Quickstart' });
-  await expect(button).toHaveAttribute('href', '/docs/v0.2/quickstart/');
+  await expect(button).toHaveAttribute('href', '/docs/latest/quickstart/');
   await button.click();
-  await expect(page).toHaveURL(/\/docs\/v0\.2\/quickstart\/$/);
+  await expect(page).toHaveURL(/\/docs\/latest\/quickstart\/$/);
 });
 
 test('no third-party requests at runtime', async ({ page, baseURL }) => {

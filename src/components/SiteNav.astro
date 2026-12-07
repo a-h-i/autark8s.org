@@ -1,10 +1,9 @@
 ---
 import Wordmark from './Wordmark.astro';
 import ThemeToggle from './ThemeToggle.astro';
-import { versions, index } from '../generated/versions.json';
+import { index } from '../generated/versions.json';
 
-const latest = versions.find((version) => version.latest)!.minor;
-const docsHref = `/docs/${latest}/${(index as Record<string, string>)[latest]}/`;
+const docsHref = `/docs/latest/${(index as Record<string, string>).latest}/`;
 const searchHref = `${docsHref}?search`;
 
 const path = Astro.url.pathname;
@@ -12,7 +11,7 @@ const inDocs = path.startsWith('/docs/');
 const inReleases = /^\/docs\/[^/]+\/releases\//.test(path);
 const links = [
   { href: docsHref, label: 'Docs', active: inDocs && !inReleases },
-  { href: `/docs/${latest}/releases/`, label: 'Releases', active: inReleases },
+  { href: '/docs/latest/releases/', label: 'Releases', active: inReleases },
 ];
 ---
 

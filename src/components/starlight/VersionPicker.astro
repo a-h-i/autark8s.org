@@ -3,11 +3,11 @@ import { versions, routes, index } from '../../generated/versions.json';
 
 const match = /^\/docs\/([^/]+)\/(.*?)\/?$/.exec(Astro.url.pathname);
 const [current, route] = match ? [match[1], match[2]] : [undefined, ''];
-const options = versions.map(({ minor, latest }) => {
-  const sameRoute = (routes as Record<string, string[]>)[minor]?.includes(route);
+const options = versions.map(({ minor, slot, latest }) => {
+  const sameRoute = (routes as Record<string, string[]>)[slot]?.includes(route);
   return {
-    minor,
-    href: `/docs/${minor}/${sameRoute ? route : (index as Record<string, string>)[minor]}/`,
+    slot,
+    href: `/docs/${slot}/${sameRoute ? route : (index as Record<string, string>)[slot]}/`,
     label: latest ? `${minor} (latest)` : minor,
   };
 });
@@ -16,7 +16,7 @@ const options = versions.map(({ minor, latest }) => {
 {current && (
   <form class="vp" data-version-picker>
     <select aria-label="Version" name="to">
-      {options.map((o) => <option value={o.href} selected={o.minor === current}>{o.label}</option>)}
+      {options.map((o) => <option value={o.href} selected={o.slot === current}>{o.label}</option>)}
     </select>
     <button type="submit">Go</button>
   </form>

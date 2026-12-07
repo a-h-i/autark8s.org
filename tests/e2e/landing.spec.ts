@@ -147,8 +147,8 @@ test('the header links go straight to the latest version, never through a redire
   await page.goto('/');
   const docs = await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Docs' }).getAttribute('href');
   const releases = await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Releases' }).getAttribute('href');
-  expect(docs).toMatch(/^\/docs\/v\d+\.\d+\/[^/]+\/$/);
-  expect(releases).toMatch(/^\/docs\/v\d+\.\d+\/releases\/$/);
+  expect(docs).toMatch(/^\/docs\/latest\/[^/]+\/$/);
+  expect(releases).toBe('/docs/latest/releases/');
 });
 
 test('the Releases link is the current one on the latest releases page', async ({ page }) => {

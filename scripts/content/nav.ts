@@ -124,14 +124,14 @@ export function defaultNav(files: string[]): Nav {
 const joinRoute = (...parts: (string | undefined)[]) => parts.filter(Boolean).join('/');
 
 // Applies the nav to the files at a tag: routes, labels, sidebar, redirects from `was:` and the errors found.
-export function resolveNav(nav: Nav, files: string[], titleOf: (path: string) => string, minor: string): ResolvedNav {
+export function resolveNav(nav: Nav, files: string[], titleOf: (path: string) => string, slot: string): ResolvedNav {
   const errors: string[] = [];
   const pages: NavPage[] = [];
   const taken = new Set<string>();
   const byRoute = new Map<string, string>();
   const excluded = nav.exclude.map((pattern) => new Bun.Glob(pattern));
   const reserved = (route: string) => route === 'releases' || route.startsWith('releases/');
-  const link = (page: NavPage): SidebarItem => ({ label: page.label, link: `/docs/${minor}/${page.route}/` });
+  const link = (page: NavPage): SidebarItem => ({ label: page.label, link: `/docs/${slot}/${page.route}/` });
 
   const addPage = (path: string, container: string, set: Partial<PageEntry> = {}): SidebarItem[] => {
     if (taken.has(path)) {
@@ -192,7 +192,7 @@ export function resolveNav(nav: Nav, files: string[], titleOf: (path: string) =>
       else if (wasOf.has(was)) errors.push(`was ${was} is on both ${wasOf.get(was)} and ${page.path}`);
       else {
         wasOf.set(was, page.path);
-        redirects[`/docs/${minor}/${was}/`] = `/docs/${minor}/${page.route}/`;
+        redirects[`/docs/${slot}/${was}/`] = `/docs/${slot}/${page.route}/`;
       }
     }
   }
