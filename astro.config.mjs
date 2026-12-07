@@ -2,6 +2,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import react from '@astrojs/react';
 import { existsSync, readFileSync } from 'node:fs';
+import { redirectTheme } from './src/redirect-theme';
 
 const generated = (name, fallback) =>
   existsSync(`src/generated/${name}`) ? JSON.parse(readFileSync(`src/generated/${name}`, 'utf8')) : fallback;
@@ -30,6 +31,7 @@ export default defineConfig({
   ],
   redirects,
   integrations: [
+    redirectTheme(),
     react(),
     starlight({
       title: 'autark8s',
