@@ -158,3 +158,11 @@ test('the Releases link is the current one on the latest releases page', async (
   await expect(nav.getByRole('link', { name: 'Releases' })).toHaveAttribute('aria-current', 'page');
   await expect(nav.getByRole('link', { name: 'Docs' })).not.toHaveAttribute('aria-current', 'page');
 });
+
+test('the repository panel links to the reference project at the release it shows', async ({ page }) => {
+  await page.goto('/');
+  const link = page.locator('#topology').getByRole('link', { name: /examples\/reference/ });
+  await expect(link).toHaveText(/@ v\d+\.\d+\.\d+/);
+  const tag = (await link.textContent())!.match(/v\d+\.\d+\.\d+/)![0];
+  await expect(link).toHaveAttribute('href', `https://github.com/a-h-i/autark8s/tree/${tag}/examples/reference`);
+});
