@@ -63,7 +63,7 @@ export function makeRepo(dir: string, options: RepoOptions = {}): void {
   put(dir, 'docs/getting-started.md', '# Getting started\n\nRead the [runbooks](runbooks/README.md).\n');
   put(dir, 'docs/runbooks/README.md', '# Runbooks\n\n- [New app](new-app.md)\n');
   put(dir, 'docs/runbooks/new-app.md', newApp(link('v0.1.0')));
-  put(dir, 'docs/procedures/README.md', '# Procedures\n\nNothing yet.\n');
+  put(dir, 'docs/procedures/README.md', '# Procedures\n\nNothing yet in @AUTARK8S_TAG@.\n');
   put(dir, 'design/layout.md', '# Layout\n\n## Names\n\nThe topology lives in [topology](../topology).\n');
   put(dir, 'design/assets/README.md', '# Assets\n');
   put(dir, 'topology/README.md', '# Topology\n');

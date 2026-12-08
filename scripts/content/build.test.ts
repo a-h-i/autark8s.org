@@ -168,6 +168,12 @@ test('main beside tags is a dev set that is not latest', async () => {
   expect(frontMatter(await text(`${out}/dev/quickstart.md`)).banner.content).toContain("You're reading dev; the latest is");
 });
 
+test('a page reads the release tag of its set in place of the marker, and dev on main', async () => {
+  await buildContent({ repo, refs: ['v0.2.0', 'main'], out, generated, site });
+  expect(await text(`${out}/latest/procedures.md`)).toContain('Nothing yet in v0.2.0.');
+  expect(await text(`${out}/dev/procedures.md`)).toContain('Nothing yet in dev.');
+});
+
 test('a ref that is neither a release tag nor main throws', async () => {
   await expect(buildContent({ repo, refs: ['v0.2.0', 'feature-x'], out, generated, site })).rejects.toThrow('feature-x');
 });

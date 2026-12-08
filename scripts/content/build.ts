@@ -19,6 +19,8 @@ type Page = { path: string; route: string; order?: number };
 type VersionSet = { version: Version; dir: string; pages: Page[]; routes: Map<string, string>; nav: ResolvedNav };
 
 const DEV_REF = 'main';
+// Stands in a page for the release tag of the docs set it is read in, and for dev in the set built from main.
+export const TAG_MARKER = '@AUTARK8S_TAG@';
 const RELEASE_TAG = /^v\d+\.\d+\.\d+$/;
 const RELEASE_FILE = /^docs\/releases\/(v\d+\.\d+)\.\d+\.md$/;
 const UPGRADE_FILE = /^docs\/releases\/upgrading-from-(v\d+\.\d+)\.md$/;
@@ -126,7 +128,7 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
       const { minor } = set.version;
       const releaseLinks: { text: string; route: string; order: number }[] = [];
       for (const page of set.pages) {
-        const source = readFileSync(join(set.dir, page.path), 'utf8');
+        const source = readFileSync(join(set.dir, page.path), 'utf8').replaceAll(TAG_MARKER, minor === 'dev' ? 'dev' : set.version.tag);
         const title = titleOf(source);
         if (!title) throw new Error(`${minor} ${page.path}: page has no # heading`);
         const ctx: LinkContext = {
