@@ -157,6 +157,7 @@ test('AUTARK8S_REFS=main builds a dev set', async () => {
   const r = await buildContent({ repo, refs: ['main'], out, generated, site });
   expect(r.versions).toEqual([{ minor: 'dev', tag: 'main', latest: true }]);
   expect(await text(`${out}/latest/releases/index.md`)).toContain('No releases are published for dev yet.');
+  expect(await text(`${out}/latest/procedures.md`)).toContain('Nothing yet in dev.');
 });
 
 test('main beside tags is a dev set that is not latest', async () => {
@@ -166,6 +167,12 @@ test('main beside tags is a dev set that is not latest', async () => {
     { minor: 'dev', tag: 'main', latest: false },
   ]);
   expect(frontMatter(await text(`${out}/dev/quickstart.md`)).banner.content).toContain("You're reading dev; the latest is");
+});
+
+test('a page reads the release tag of its set in place of the marker, and on main the latest release', async () => {
+  await buildContent({ repo, refs: ['v0.2.0', 'main'], out, generated, site });
+  expect(await text(`${out}/latest/procedures.md`)).toContain('Nothing yet in v0.2.0.');
+  expect(await text(`${out}/dev/procedures.md`)).toContain('Nothing yet in v0.2.0.');
 });
 
 test('a ref that is neither a release tag nor main throws', async () => {

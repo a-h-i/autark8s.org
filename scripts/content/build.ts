@@ -19,6 +19,8 @@ type Page = { path: string; route: string; order?: number };
 type VersionSet = { version: Version; dir: string; pages: Page[]; routes: Map<string, string>; nav: ResolvedNav };
 
 const DEV_REF = 'main';
+// Stands in a page for the release tag of its docs set; in the set built from main, for the latest release's.
+export const TAG_MARKER = '@AUTARK8S_TAG@';
 const RELEASE_TAG = /^v\d+\.\d+\.\d+$/;
 const RELEASE_FILE = /^docs\/releases\/(v\d+\.\d+)\.\d+\.md$/;
 const UPGRADE_FILE = /^docs\/releases\/upgrading-from-(v\d+\.\d+)\.md$/;
@@ -91,6 +93,7 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
   const minors = versions.filter((v) => v.minor !== 'dev').map((v) => v.minor);
   const latest = versions.find((v) => v.latest);
   if (!latest) throw new Error('no versions to build');
+  const tagOf = (version: Version) => (version.minor !== 'dev' ? version.tag : latest.minor !== 'dev' ? latest.tag : 'dev');
   const slots = new Map(versions.map((version) => [version.minor, slotOf(version)]));
   const slot = (minor: string) => slots.get(minor) ?? minor;
   const temp = mkdtempSync(join(tmpdir(), 'autark8s-content-'));
@@ -126,7 +129,7 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
       const { minor } = set.version;
       const releaseLinks: { text: string; route: string; order: number }[] = [];
       for (const page of set.pages) {
-        const source = readFileSync(join(set.dir, page.path), 'utf8');
+        const source = readFileSync(join(set.dir, page.path), 'utf8').replaceAll(TAG_MARKER, tagOf(set.version));
         const title = titleOf(source);
         if (!title) throw new Error(`${minor} ${page.path}: page has no # heading`);
         const ctx: LinkContext = {
