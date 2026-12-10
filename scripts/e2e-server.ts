@@ -1,14 +1,17 @@
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { makeRepo } from '../tests/fixtures/make-repo';
+import { visionStateFixture } from '../tests/fixtures/vision-state';
 
 const port = process.env.E2E_PORT ?? '4329';
 const repo = join(mkdtempSync(join(tmpdir(), 'autark8s-e2e-')), 'repo');
 makeRepo(repo);
+const visionState = join(dirname(repo), 'vision-state.json');
+writeFileSync(visionState, JSON.stringify(visionStateFixture()));
 
 for (const command of [['bun', 'run', 'content'], ['bun', 'run', 'build']]) {
-  const result = Bun.spawnSync(command, { env: { ...process.env, AUTARK8S_REPO: repo }, stdout: 'inherit', stderr: 'inherit' });
+  const result = Bun.spawnSync(command, { env: { ...process.env, AUTARK8S_REPO: repo, AUTARK8S_VISION_STATE: visionState }, stdout: 'inherit', stderr: 'inherit' });
   if (result.exitCode !== 0) process.exit(result.exitCode);
 }
 
