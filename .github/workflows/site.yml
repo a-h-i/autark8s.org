@@ -47,6 +47,7 @@ jobs:
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.release.outputs.has_release == 'true'
         with:
           path: dist
+          include-hidden-files: true
 
   deploy:
     needs: build
