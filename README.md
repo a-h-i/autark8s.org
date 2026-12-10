@@ -21,7 +21,13 @@ bun run dev
 | Variable | Meaning |
 |---|---|
 | `AUTARK8S_REPO` | Repository to read the documentation from. A path or a URL. Defaults to the autark8s repository on GitHub. A mirror is cached in `.content-cache/`. |
+| `GH_TOKEN` | Optional. Token for the GitHub API calls `bun run content` makes to read the state of the issues and milestones named in `src/data/vision.yaml`. Unauthenticated calls work but are rate limited. A failed call fails the build. |
+| `AUTARK8S_VISION_STATE` | Path to a JSON file of issue and milestone states, read in place of the GitHub API. The e2e run sets it. |
 | `AUTARK8S_REFS` | Comma-separated refs to build. `main` builds a `dev` version from the main branch. When unset, the build uses the newest patch tag `vX.Y.Z` of each minor and fails if there is none. |
+
+## The vision page
+
+`/vision/` is built from `src/data/vision.yaml`. The content step checks the file and reads from GitHub whether each item's issue is closed as completed, then writes `src/generated/vision.json`. A daily scheduled run keeps the page current.
 
 ## Tests
 
@@ -31,4 +37,4 @@ bun run dev
 
 ## Deployment
 
-A GitHub Actions workflow builds the site on every pull request, on every push to `main`, on a manual run, and when autark8s publishes a release. Runs build the newest patch tag `vX.Y.Z` of each minor among the tags with a published GitHub release (not a draft, not a prerelease), or the `main` documentation when there is none. A tag without a published release is never built. Pull requests never deploy. The site is deployed to GitHub Pages from `main` once autark8s has a published release.
+A GitHub Actions workflow builds the site on every pull request, on every push to `main`, on a manual run, daily, and when autark8s publishes a release. Runs build the newest patch tag `vX.Y.Z` of each minor among the tags with a published GitHub release (not a draft, not a prerelease), or the `main` documentation when there is none. A tag without a published release is never built. Pull requests never deploy. The site is deployed to GitHub Pages from `main` once autark8s has a published release.
