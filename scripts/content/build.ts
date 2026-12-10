@@ -10,6 +10,7 @@ import { redirectsFor } from './redirects';
 import { releaseFilesFor, releaseRoute } from './releases';
 import { missingPaths, summariseTopology, type TopologyFile } from './topology';
 import { copyLogos, readStack } from './stack';
+import { writeSecurityTxt } from './security';
 import { LATEST, selectVersions, slotOf, type Version } from './versions';
 
 export type BuildOptions = { repo: string; refs?: string[]; out: string; generated: string; logos?: string; site: string; annotated?: (clusters: string[], hosts: string[]) => string[] };
@@ -240,6 +241,7 @@ if (import.meta.main) {
     site: 'https://autark8s.org',
     annotated: annotatedPaths,
   });
+  await writeSecurityTxt(repo, 'public/.well-known', 'https://autark8s.org', new Date());
   for (const warning of warnings) console.warn(`warning: ${warning}`);
   console.log(`built ${versions.map((v) => `${v.minor} (${v.tag})`).join(', ')}; ${warnings.length} warnings`);
 }

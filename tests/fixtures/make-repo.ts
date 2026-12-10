@@ -58,6 +58,7 @@ export function makeRepo(dir: string, options: RepoOptions = {}): void {
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   git(dir, 'init', '-b', 'main');
+  put(dir, '.github/security-key.asc', 'TEST KEY\n');
   const link = (tag: string) => (options.brokenLinkIn === tag ? '../procedures/gone.md' : '../procedures/README.md');
 
   put(dir, 'docs/getting-started.md', '# Getting started\n\nRead the [runbooks](runbooks/README.md).\n');
