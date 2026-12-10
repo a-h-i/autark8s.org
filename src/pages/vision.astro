@@ -1,0 +1,138 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import VisionItem from '../components/VisionItem.astro';
+import '../styles/vision.css';
+import vision from '../generated/vision.json';
+
+type Data = typeof vision;
+type Item = Data['items'][number];
+
+const REPO = 'https://github.com/a-h-i/autark8s';
+const itemById = new Map(vision.items.map((item) => [item.id, item]));
+const itemsOf = (ids: string[]): Item[] => ids.map((id) => itemById.get(id)!);
+const blocks = vision.initiatives.filter((initiative) => !initiative.hinge);
+const hinge = vision.initiatives.find((initiative) => initiative.hinge)!;
+
+const SYMBOL = { add: '+', more: '↑', less: '↓' } as const;
+const WORD = { add: 'adds', more: 'strengthens or worsens', less: 'weakens or eases' } as const;
+const columns = [
+  { label: 'Strengths today', kind: 'strength', today: true },
+  { label: 'Strengths added', kind: 'strength', today: false },
+  { label: 'Drawbacks today', kind: 'drawback', today: true },
+  { label: 'Drawbacks added', kind: 'drawback', today: false },
+].map((group) => ({ ...group, traits: vision.traits.filter((t) => t.kind === group.kind && t.today === group.today) }));
+const effectOf = (itemId: string, traitId: string) => (vision.effects as Record<string, Record<string, { e: keyof typeof SYMBOL; why?: string }>>)[itemId]?.[traitId];
+---
+
+<MarketingLayout title="Vision" description="Where autark8s is going: three initiatives on one hinge, the milestones that carry them, and what each change does to the project's strengths and drawbacks.">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Vision</p>
+      <h1>Where autark8s is going.</h1>
+      <p class="lede">
+        Three shifts, resting on one. What is shipped is read from GitHub when the site builds; status and iteration live on the{' '}
+        <a href="https://github.com/users/a-h-i/projects/2">roadmap project</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="band" id="initiatives">
+    <div class="wrap">
+      <div class="band-head">
+        <p class="eyebrow">The initiatives</p>
+        <h2>Three shifts, standing on one.</h2>
+      </div>
+      <div class="v-blocks">
+        {blocks.map((initiative) => (
+          <article class="v-block" id={initiative.id}>
+            <p class="eyebrow">{initiative.short} · {initiative.role}</p>
+            <h3 class="v-title"><s class="v-from">{initiative.from}</s> <span class="v-to">{initiative.to}</span></h3>
+            <p class="v-text">{initiative.text}</p>
+            <p class="v-count">{initiative.shipped} of {initiative.total} shipped</p>
+            <ul class="v-items">
+              {itemsOf(initiative.items).map((item) => (
+                <li>
+                  <VisionItem item={item} />
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+      <article class="v-block v-hinge" id={hinge.id}>
+        <p class="eyebrow">{hinge.short} · {hinge.role}</p>
+        <h3 class="v-title"><s class="v-from">{hinge.from}</s> <span class="v-to">{hinge.to}</span></h3>
+        <p class="v-text">{hinge.text}</p>
+        <p class="v-count">{hinge.shipped} of {hinge.total} shipped</p>
+        <ul class="v-items v-items-wide">
+          {itemsOf(hinge.items).map((item) => (
+            <li>
+              <VisionItem item={item} />
+            </li>
+          ))}
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="band" id="milestones">
+    <div class="wrap">
+      <div class="band-head">
+        <p class="eyebrow">The milestones</p>
+        <h2>In order: shipped, next, after.</h2>
+      </div>
+      <ol class="v-milestones">
+        {vision.milestones.map((milestone) => (
+          <li class="v-milestone" data-status={milestone.status}>
+            <p class="v-status">{milestone.status}</p>
+            <h3>{milestone.name}</h3>
+            <p>{milestone.outcome}</p>
+            <p class="v-ref">
+              {milestone.milestone !== null && <a href={`${REPO}/milestone/${milestone.milestone}`}>GitHub milestone {milestone.milestone}</a>}
+              {milestone.release !== null && <a href={`${REPO}/releases/tag/${milestone.release}`}>shipped in {milestone.release}</a>}
+            </p>
+            <p class="v-milestone-items">{itemsOf(milestone.items).map((item) => item.short).join(' · ')}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="band" id="grid">
+    <div class="wrap">
+      <div class="band-head">
+        <p class="eyebrow">Strengths and drawbacks</p>
+        <h2>What each change does to the project.</h2>
+        <p>
+          <b>+</b> adds one, <b>↑</b> strengthens a strength or worsens a drawback, <b>↓</b> does the reverse. Hover a mark for the reason.
+        </p>
+      </div>
+      <div class="v-scroll" tabindex="0" role="region" aria-label="Strengths and drawbacks by item">
+        <table class="v-grid">
+          <thead>
+            <tr>
+              <th scope="col" rowspan="2" class="v-corner">Item</th>
+              {columns.map((group) => group.traits.length > 0 && <th scope="colgroup" colspan={group.traits.length} class="v-group">{group.label}</th>)}
+            </tr>
+            <tr>
+              {columns.flatMap((group) => group.traits.map((trait) => <th scope="col" class="v-trait" title={trait.text}><span>{trait.short}</span></th>))}
+            </tr>
+          </thead>
+          <tbody>
+            {vision.items.map((item) => (
+              <tr>
+                <th scope="row">{item.short}</th>
+                {columns.flatMap((group) => group.traits.map((trait) => {
+                  const effect = effectOf(item.id, trait.id);
+                  return effect
+                    ? <td title={effect.why || undefined}><span aria-hidden="true">{SYMBOL[effect.e]}</span><span class="v-sr">{WORD[effect.e]}</span></td>
+                    : <td></td>;
+                }))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</MarketingLayout>

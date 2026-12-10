@@ -12,6 +12,7 @@ const inReleases = /^\/docs\/[^/]+\/releases\//.test(path);
 const links = [
   { href: docsHref, label: 'Docs', active: inDocs && !inReleases },
   { href: '/docs/latest/releases/', label: 'Releases', active: inReleases },
+  { href: '/vision/', label: 'Vision', active: path.startsWith('/vision/') },
 ];
 ---
 

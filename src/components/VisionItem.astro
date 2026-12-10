@@ -1,0 +1,21 @@
+---
+interface Props {
+  item: { short: string; summary: string; why: string; shipped: boolean; issue: number | null; release: string | null };
+}
+const { item } = Astro.props;
+const REPO = 'https://github.com/a-h-i/autark8s';
+---
+
+<details class="v-item" data-shipped={item.shipped}>
+  <summary>
+    <span class="v-item-name">{item.short}</span>
+    {item.shipped && <span class="v-badge">shipped</span>}
+  </summary>
+  <p>{item.summary}</p>
+  <p class="v-why"><strong>Why.</strong> {item.why}</p>
+  <p class="v-ref">
+    {item.issue !== null && <a href={`${REPO}/issues/${item.issue}`}>#{item.issue}</a>}
+    {item.release !== null && <a href={`${REPO}/releases/tag/${item.release}`}>shipped in {item.release}</a>}
+    {item.issue === null && item.release === null && <span>not tracked yet</span>}
+  </p>
+</details>
