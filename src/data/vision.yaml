@@ -193,11 +193,12 @@ items:
       s-docs: { e: more }
       x-surface: { e: more }
   - id: project-files
-    name: CONTRIBUTING, SECURITY and CHANGELOG
-    short: Project files
-    summary: "How to contribute, how to report a vulnerability, and what changed. SECURITY and the changelog come early."
+    name: A way to contribute, report a vulnerability and read what changed
+    short: Contributing and security
+    summary: "CONTRIBUTING, a security policy, and release notes for every release."
     initiative: trust
-    why: "A stated way to report a vulnerability and to read what changed. An evaluator checks these first."
+    why: "An evaluator checks these first: how to take part, where to report a vulnerability, and what each release changed."
+    release: v0.0.4
     effects:
       n-open: { e: add }
       s-reference: { e: more }
