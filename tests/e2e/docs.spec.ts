@@ -109,9 +109,12 @@ test('a mermaid block renders as a diagram in the brand colours', async ({ page 
   await expect(diagram).toBeVisible();
   await expect(page.locator('pre', { hasText: 'flowchart' })).toHaveCount(0);
   const refuse = diagram.locator('.node.refuse > rect');
+  const stop = diagram.locator('.node.stop > rect');
   await expect(refuse).toHaveCSS('stroke', 'rgb(239, 68, 68)');
+  await expect(stop).toHaveCSS('stroke', 'rgb(16, 185, 129)');
   await page.locator('[data-theme-toggle]').first().click();
   await expect(refuse).toHaveCSS('stroke', 'rgb(185, 28, 28)');
+  await expect(stop).toHaveCSS('stroke', 'rgb(21, 128, 61)');
 });
 
 test('v0.1 keeps its default routes', async ({ page }) => {

@@ -21,7 +21,7 @@ flowchart TD
   end
   subgraph decide["Decide"]
     refuse["Refuse before any change"]:::refuse
-    dry["Stop the dry run here"]:::finish
+    dry["Stop the dry run here"]:::stop
     halt["Halt for a warning unless told yes"]:::halt
   end
   subgraph install["Install"]
@@ -29,7 +29,7 @@ flowchart TD
     follow["Follow the install"]
     prove["Prove the installed system answers"]
     clean["Remove this run's known_hosts"]:::operator
-    done["Host installed"]:::finish
+    done["Host installed"]:::stop
   end
   known --> key --> check
   check -- "another key" --> wrongkey
@@ -42,4 +42,4 @@ flowchart TD
   jump --> follow --> prove --> clean --> done
 ```
 
-Kinds: `step` (default), `refuse`, `halt`, `inform`, `finish` (the generator's `end`: Mermaid reserves that word), `operator`.
+Kinds: `step` (default), `refuse`, `halt`, `inform`, `stop`, `operator`.

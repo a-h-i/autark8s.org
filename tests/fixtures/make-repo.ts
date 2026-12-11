@@ -50,7 +50,7 @@ Back to [layout](../design/layout.md).
 \`\`\`mermaid
 flowchart TD
   check{"Known key?"} -- no --> refuse["Refuse the server"]:::refuse
-  check -- yes --> install["Install"]
+  check -- yes --> install["Install"]:::stop
 \`\`\`
 `;
 
