@@ -10,14 +10,19 @@ const start = `/docs/latest/${(index as Record<string, string>).latest}/`;
 const tag = versions.find((version) => version.latest)!.tag;
 ---
 
-<MarketingLayout title="Several production clusters on as many servers as you want">
+<MarketingLayout
+  title="Kubernetes and a full platform on servers you own"
+  description="Kubernetes and a full platform on servers you own. No managed clusters, no cloud bill that grows with you."
+>
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
       <p class="eyebrow">MPL-2.0 · Bare-Metal Multi-Cluster Kubernetes</p>
-      <h1>Several production clusters on as many servers as you want.</h1>
-      <p class="lede">
-        Plain Linux hosts underneath. Independent Talos clusters spanning across them. Every layer from LUKS to Grafana in one Git repo you own, with no management cluster in the middle.
+      <h1>Kubernetes and a full platform on servers you own.</h1>
+      <p class="lede">No managed clusters. No cloud bill that grows with you.</p>
+      <p class="hero-for">For teams that want to leave managed Kubernetes without building a platform team.</p>
+      <p class="hero-note">
+        It ships with defaults for DNS, state storage and Git hosting. You can replace any of them today; a setting for each is <a href="/vision/">on the roadmap</a>.
       </p>
       <div class="hero-actions">
         <a class="btn btn-primary" href={start}>Quickstart</a>
@@ -33,6 +38,7 @@ const tag = versions.find((version) => version.latest)!.tag;
       <div class="band-head">
         <p class="eyebrow">The architecture</p>
         <h2>One cluster can fail without taking another with it.</h2>
+        <p>Plain Linux hosts underneath. Independent Talos clusters spanning across them. Every layer from LUKS to Grafana in one Git repo you own, with no management cluster in the middle.</p>
         <p>Each cluster is a set of VMs on the hosts it lists. Losing a host affects only the clusters with VMs on it; losing a cluster leaves the rest running.</p>
       </div>
       <TopologyDiagram client:load topology={topology} stack={stack} tag={tag} />
