@@ -57,8 +57,10 @@
   font-weight: 700;
   max-width: 18ch;
 }
-.hero .lede { font-size: var(--text-xl); color: var(--text-secondary); max-width: 46rem; margin: var(--space-6) 0 var(--space-8); line-height: 1.5; }
+.hero .lede { font-size: var(--text-xl); color: var(--text-secondary); max-width: 46rem; margin: var(--space-6) 0 0; line-height: 1.5; }
+.hero-for { font-size: var(--text-lg); max-width: 36rem; margin: var(--space-4) 0 var(--space-8); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.hero-vision { font-size: var(--text-sm); margin: var(--space-6) 0 0; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--space-12); align-items: center; }
 .hero-grid h1 { font-size: clamp(var(--text-3xl), 4vw, 3.25rem); }
 @media (max-width: 64rem) {
