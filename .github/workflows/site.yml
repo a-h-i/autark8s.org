@@ -22,8 +22,9 @@ jobs:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
+      - name: Install Chromium for the e2e tests and the build's Mermaid renderer
+        run: bunx playwright install --with-deps chromium
       - run: bun run test
-      - run: bunx playwright install --with-deps chromium
       - run: bun run e2e
       - name: Choose refs to build
         env:
