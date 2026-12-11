@@ -109,6 +109,48 @@ items:
       n-mixed: { e: add }
       s-production: { e: less, why: A node kind that has not run in production. }
       x-matrix: { e: more, why: Another node kind to prove. }
+  - id: own-observability
+    name: Metrics, logs and traces stay on your clusters
+    short: Own observability
+    summary: "Grafana, Loki, Mimir and Tempo run in your own clusters, fed by Alloy on every host and node."
+    initiative: sovereign
+    why: What your systems record about themselves never goes to a monitoring vendor.
+    release: v0.0.1
+    effects:
+      s-practices: { e: more }
+      s-security: { e: more, why: Logs and traces stay on your machines. }
+      x-surface: { e: more, why: A monitoring stack to run and upgrade yourself. }
+  - id: own-git-ci
+    name: Your own Git host, CI and registry cache
+    short: Own Git and CI
+    summary: "Forgejo, Actions runners and BuildKit build your code on your own clusters, with Zot caching the images they pull."
+    initiative: sovereign
+    why: Code and builds stay in-house, and CI keeps working when a public registry limits pulls.
+    release: v0.0.1
+    effects:
+      n-offline: { e: more, why: The Git host is your own. }
+      s-multi-cluster: { e: more, why: CI runs in a cluster of its own. }
+      x-surface: { e: more }
+  - id: own-data
+    name: Your data on your own disks
+    short: Own data
+    summary: "Postgres run by CloudNativePG on local volumes, with backups to an object store you choose."
+    initiative: sovereign
+    why: Databases live on your machines, not in a provider's managed service.
+    release: v0.0.1
+    effects:
+      d-ops-cost: { e: more, why: Databases to run yourself. }
+      s-day-two: { e: more, why: "Failover and point-in-time recovery are written down." }
+  - id: own-keys
+    name: Secrets and sign-in under your own control
+    short: Own keys and sign-in
+    summary: "Secrets in Git encrypted with SOPS and age keys you hold, OpenBao unsealed through your own KMS, and sign-in through your organisation's identity provider."
+    initiative: sovereign
+    why: No outside party holds a key to your secrets or decides who signs in.
+    release: v0.0.1
+    effects:
+      s-security: { e: more }
+      n-offline: { e: more, why: Sign-in and key management are your own. }
   - id: ceph
     name: A Ceph cluster, managed by autark8s
     short: Managed Ceph
@@ -144,9 +186,9 @@ items:
   - id: no-outside-service
     name: Run with no outside service
     short: No outside service
-    summary: "Your own DNS, object store, sign-in, Git host, registry and mirrors in place of the public ones the base assumes today."
+    summary: "Your own DNS, certificate authority, object store, and mirrors of the charts, images and packages, in place of the public ones the base assumes today."
     initiative: sovereign
-    why: "Your own DNS, object store, sign-in, Git host and registry. Nothing has to be reached outside."
+    why: Nothing has to be reached outside the premises.
     issue: 136
     effects:
       d-ops-cost: { e: more, why: More services to run yourself. }
