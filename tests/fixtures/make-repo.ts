@@ -43,6 +43,17 @@ sections:
           - web-docs/why.md
 `;
 
+const WHY = `# Why this exists
+
+Back to [layout](../design/layout.md).
+
+\`\`\`mermaid
+flowchart TD
+  check{"Known key?"} -- no --> refuse["Refuse the server"]:::refuse
+  check -- yes --> install["Install"]
+\`\`\`
+`;
+
 function newApp(link: string): string {
   return `# New app\n\nSee [the procedures](${link}) and [layout](../../design/layout.md#names).\n`;
 }
@@ -83,7 +94,7 @@ export function makeRepo(dir: string, options: RepoOptions = {}): void {
   put(dir, 'docs/runbooks/new-app.md', newApp(link('v0.2.0')));
   cpSync(join(import.meta.dir, 'stack'), dir, { recursive: true });
   put(dir, 'web-docs/nav.yaml', NAV);
-  put(dir, 'web-docs/why.md', '# Why this exists\n\nBack to [layout](../design/layout.md).\n');
+  put(dir, 'web-docs/why.md', WHY);
   put(dir, 'docs/releases/v0.2.0.md', '# v0.2.0\n\nUpgrade with [the guide](upgrading-from-v0.1.md).\n');
   put(dir, 'docs/releases/v0.2.1.md', '# v0.2.1\n\nFixes.\n');
   put(dir, 'docs/releases/upgrading-from-v0.1.md', '# Upgrading from v0.1\n\nSee [v0.2.0](v0.2.0.md).\n');

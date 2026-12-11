@@ -8,6 +8,8 @@ The site is built with Astro and Starlight. It holds a landing page and the docu
 
 You need [Bun](https://bun.sh).
 
+The build renders Mermaid diagrams in Playwright's Chromium. Install it once with `bunx playwright install chromium`.
+
 ```sh
 bun install
 AUTARK8S_REPO=<path or url> AUTARK8S_REFS=main bun run content

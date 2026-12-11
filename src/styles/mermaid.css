@@ -1,0 +1,97 @@
+/* Build-time Mermaid diagrams themed from brand/tokens.css; tokens switch with data-theme.
+   Mermaid scopes its own rules to the svg's id; :is(svg, #_) carries an id's weight so these rules outrank them. */
+.mermaid-diagram {
+  --mm-step-fill: var(--bg-elevated);
+  --mm-step-stroke: var(--border-control);
+  --mm-edge: var(--border-control);
+
+  margin: var(--space-6) 0;
+  overflow-x: auto;
+}
+
+/* A diagram fits the content column; on a narrower screen it keeps that width and scrolls. */
+.mermaid-diagram :is(svg, #_) {
+  min-width: min(var(--mermaid-width), var(--sl-content-width));
+  height: auto;
+  color: var(--text-primary);
+  fill: var(--text-primary);
+  font-family: var(--font-body);
+  background: transparent;
+}
+
+.mermaid-diagram :is(svg, #_) :is(.label, span, p) {
+  color: var(--text-primary);
+  font-family: var(--font-body);
+}
+
+/* Nodes: step is the default kind */
+.mermaid-diagram :is(svg, #_) .node :is(rect, circle, ellipse, polygon, path):not(.label *) {
+  fill: var(--mm-step-fill);
+  stroke: var(--mm-step-stroke);
+  stroke-width: 1px;
+}
+
+.mermaid-diagram :is(svg, #_) .node.refuse :is(rect, circle, ellipse, polygon, path):not(.label *) {
+  fill: color-mix(in srgb, var(--status-error) 16%, transparent);
+  stroke: var(--status-error);
+  stroke-width: 2px;
+}
+
+.mermaid-diagram :is(svg, #_) .node.halt :is(rect, circle, ellipse, polygon, path):not(.label *) {
+  fill: color-mix(in srgb, var(--status-warn) 16%, transparent);
+  stroke: var(--status-warn);
+  stroke-width: 2px;
+}
+
+.mermaid-diagram :is(svg, #_) .node.inform :is(rect, circle, ellipse, polygon, path):not(.label *) {
+  fill: transparent;
+  stroke: var(--text-muted);
+  stroke-dasharray: 5 4;
+}
+
+.mermaid-diagram :is(svg, #_) .node.inform :is(span, p) {
+  color: var(--text-secondary);
+}
+
+.mermaid-diagram :is(svg, #_) .node.finish :is(rect, circle, ellipse, polygon, path):not(.label *) {
+  fill: color-mix(in srgb, var(--status-ok) 14%, transparent);
+  stroke: var(--status-ok);
+  stroke-width: 2px;
+}
+
+.mermaid-diagram :is(svg, #_) .node.operator :is(rect, circle, ellipse, polygon, path):not(.label *) {
+  fill: var(--accent-surface);
+  stroke: var(--accent-primary);
+}
+
+/* Phases */
+.mermaid-diagram :is(svg, #_) .cluster rect {
+  fill: transparent;
+  stroke: var(--border-strong);
+  stroke-dasharray: 6 4;
+  rx: var(--radius-md);
+}
+
+.mermaid-diagram :is(svg, #_) .cluster-label :is(span, p) {
+  color: var(--text-secondary);
+}
+
+/* Edges and their labels */
+.mermaid-diagram :is(svg, #_) :is(.flowchart-link, .edgePaths .path) {
+  stroke: var(--mm-edge);
+}
+
+.mermaid-diagram :is(svg, #_) :is(.marker, .arrowheadPath, .arrowMarkerPath) {
+  fill: var(--mm-edge);
+  stroke: var(--mm-edge);
+}
+
+.mermaid-diagram :is(svg, #_) :is(.edgeLabel, .labelBkg, .edgeLabel p) {
+  color: var(--text-secondary);
+  background-color: var(--bg-canvas);
+}
+
+.mermaid-diagram :is(svg, #_) .edgeLabel rect {
+  fill: var(--bg-canvas);
+  opacity: 1;
+}

@@ -2,6 +2,8 @@ import { defineConfig, fontProviders } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import react from '@astrojs/react';
 import { existsSync, readFileSync } from 'node:fs';
+import { satteri } from '@astrojs/markdown-satteri';
+import { mermaidDiagrams } from './src/mermaid-diagrams';
 import { redirectTheme } from './src/redirect-theme';
 
 const generated = (name, fallback) =>
@@ -30,6 +32,7 @@ export default defineConfig({
     brandFont('JetBrains Mono', '--font-mono-face', 'jetbrains-mono.woff2', '400 800', 'monospace'),
   ],
   redirects,
+  markdown: { processor: satteri({ hastPlugins: [mermaidDiagrams] }) },
   integrations: [
     redirectTheme(),
     react(),
@@ -37,7 +40,7 @@ export default defineConfig({
       title: 'autark8s',
       description: 'Several production clusters on as many servers as you want.',
       favicon: '/favicon.svg',
-      customCss: ['./src/styles/site.css', './src/styles/starlight.css'],
+      customCss: ['./src/styles/site.css', './src/styles/starlight.css', './src/styles/mermaid.css'],
       sidebar: versions.map(sidebarFor),
       routeMiddleware: './src/route-middleware.ts',
       components: {
