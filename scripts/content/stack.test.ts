@@ -68,7 +68,7 @@ test('the stack has the per-cluster id sets, layers in catalogue order and the p
   expect(stack.layers[1].chips.map((c) => c.label)).toEqual(['Cilium', 'Envoy Gateway', 'external-dns', 'TopoLVM', 'Alloy']);
   expect(stack.layers[3].chips).toEqual([{ label: 'AlmaLinux', ids: [] }]);
   expect(stack.also.map((c) => c.label)).toEqual(['load-balancer IPs', 'image automation', 'platform monitoring']);
-  expect(stack.appsSlot).toBe('Your workloads');
+  expect(stack.slot).toEqual({ layer: 'apps', label: 'Your workloads' });
 });
 
 test('only the logos in use are kept, with their draw options', () => {
@@ -107,12 +107,12 @@ test('a tree without a catalogue has no stack', () => {
   }
 });
 
-test('the apps slot label comes from diagrams.yaml when it has one', () => {
+test('the slot comes from diagrams.yaml when it has one', () => {
   const root = copyFixture();
   try {
-    put(root, 'scripts/diagrams/diagrams.yaml', 'layers:\n  apps_slot: Your own apps\n');
+    put(root, 'scripts/diagrams/diagrams.yaml', 'layers:\n  slot: { layer: services, label: Your own apps }\n');
     const stack = readStack(root);
-    expect(stack.absent ? '' : stack.appsSlot).toBe('Your own apps');
+    expect(stack.absent ? null : stack.slot).toEqual({ layer: 'services', label: 'Your own apps' });
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -157,6 +157,20 @@ test('a cluster directory whose Flux file is misnamed fails', () => {
   try {
     Bun.spawnSync(['mv', join(root, 'examples/reference/kubernetes/ci/ci.autark8s.yaml'), join(root, 'examples/reference/kubernetes/ci/other.autark8s.yaml')]);
     expect(() => readStack(root)).toThrow('ci.autark8s.yaml');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('a tree from a release that said name and apps_slot reads the same', () => {
+  const root = copyFixture();
+  try {
+    put(root, 'web-docs/components.yaml', readFileSync(join(root, 'web-docs/components.yaml'), 'utf8').replaceAll('tool: { label: ', 'tool: { name: '));
+    put(root, 'scripts/diagrams/diagrams.yaml', 'layers:\n  apps_slot: Your own apps\n  also_prefix: "Also:"\n');
+    const stack = readStack(root);
+    if (stack.absent) throw new Error('expected a stack');
+    expect(stack.layers.map((l) => l.tool.label)).toEqual(['Flux', 'Flux', 'OpenTofu', 'Ansible']);
+    expect(stack.slot).toEqual({ layer: 'apps', label: 'Your own apps' });
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
