@@ -45,7 +45,7 @@ export default function StackStrip({ stack, selected }: { stack: Stack; selected
             <div key={layer.id} className="stack-row" data-dim={!hits.some(Boolean) || undefined}>
               <span className="stack-layer">{layer.title}</span>
               <ul className="stack-chips">
-                {layer.id === 'apps' && <li className="stack-chip is-slot">{stack.appsSlot}</li>}
+                {layer.id === stack.slot.layer && <li className="stack-chip is-slot">{stack.slot.label}</li>}
                 {layer.chips.map((chip, i) => (
                   <li key={chip.label} className="stack-chip" data-dim={!hits[i] || undefined}>
                     {chip.logo && <LogoImg file={chip.logo} style={stack.logos[chip.logo] ?? {}} />}
@@ -56,7 +56,7 @@ export default function StackStrip({ stack, selected }: { stack: Stack; selected
               <span className="stack-tool">
                 <span className="stack-by">applied by</span>
                 {layer.tool.logo && <LogoImg file={layer.tool.logo} style={stack.logos[layer.tool.logo] ?? {}} />}
-                {layer.tool.name}
+                {layer.tool.label}
               </span>
             </div>
           );

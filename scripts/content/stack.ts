@@ -5,12 +5,13 @@ import { parse, parseAllDocuments } from 'yaml';
 export type Crop = { x: number; y: number; w: number; h: number; image_width: number; image_height: number };
 export type LogoStyle = { backing?: 'light'; crop?: Crop };
 export type Chip = { label: string; ids: string[]; logo?: string };
-export type StackLayer = { id: string; title: string; tool: { name: string; logo?: string }; chips: Chip[] };
+export type StackLayer = { id: string; title: string; tool: { label: string; logo?: string }; chips: Chip[] };
 export type Stack =
   | { absent: true }
-  | { absent: false; layers: StackLayer[]; also: Chip[]; alsoPrefix: string; appsSlot: string; clusters: Record<string, string[]>; logos: Record<string, LogoStyle> };
+  | { absent: false; layers: StackLayer[]; also: Chip[]; alsoPrefix: string; slot: { layer: string; label: string }; clusters: Record<string, string[]>; logos: Record<string, LogoStyle> };
 
 type CatalogueEntry = { label?: string; layer?: string; logo?: string; plumbing?: boolean; hidden?: boolean };
+// A tool says `name` in a catalogue released before it said `label`.
 type Part = { label?: string; name?: string; logo?: string };
 type Catalogue = {
   layers: { id: string; title: string; tool: Part }[];
@@ -95,10 +96,16 @@ function merge(chips: Chip[], label: string, id: string, logo?: string): void {
   }
 }
 
-function layersConfig(root: string): { appsSlot: string; alsoPrefix: string } {
+type LayersConfig = { slot?: { layer?: string; label?: string }; plumbing_prefix?: string; apps_slot?: string; also_prefix?: string };
+
+// The slot and the prefix, from the keys of the current diagrams.yaml or of a release that called them apps_slot and also_prefix.
+function layersConfig(root: string): { slot: { layer: string; label: string }; alsoPrefix: string } {
   const path = join(root, DIAGRAMS);
-  const layers = existsSync(path) ? ((readYaml(path) as { layers?: { apps_slot?: string; also_prefix?: string } } | null)?.layers ?? {}) : {};
-  return { appsSlot: layers.apps_slot || 'Your workloads', alsoPrefix: layers.also_prefix || 'Also:' };
+  const layers = existsSync(path) ? ((readYaml(path) as { layers?: LayersConfig } | null)?.layers ?? {}) : {};
+  return {
+    slot: { layer: layers.slot?.layer || 'apps', label: layers.slot?.label || layers.apps_slot || 'Your workloads' },
+    alsoPrefix: layers.plumbing_prefix || layers.also_prefix || 'Also:',
+  };
 }
 
 // What the strip shows, read from the tree's catalogue and the reference clusters' kustomizations; absent when the tree has no catalogue.
@@ -123,7 +130,7 @@ export function readStack(root: string): Stack {
   }
   const layers = catalogue.layers.map((layer): StackLayer => {
     const fixed = (catalogue.fixed?.[layer.id] ?? []).map((part): Chip => ({ label: part.label!, ids: [], ...(part.logo ? { logo: part.logo } : {}) }));
-    const tool = { name: layer.tool.name!, ...(layer.tool.logo ? { logo: layer.tool.logo } : {}) };
+    const tool = { label: (layer.tool.label ?? layer.tool.name)!, ...(layer.tool.logo ? { logo: layer.tool.logo } : {}) };
     return { id: layer.id, title: layer.title, tool, chips: [...(shown[layer.id] ?? []), ...fixed] };
   });
   const files = new Set(layers.flatMap((layer) => [layer.tool.logo, ...layer.chips.map((chip) => chip.logo)]).filter((f): f is string => !!f));

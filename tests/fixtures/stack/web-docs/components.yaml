@@ -1,8 +1,8 @@
 layers:
-  - { id: apps, title: Apps, tool: { name: Flux, logo: flux/icon-color.svg } }
-  - { id: services, title: Cluster services, tool: { name: Flux, logo: flux/icon-color.svg } }
-  - { id: node, title: Node, tool: { name: OpenTofu } }
-  - { id: host, title: Host, tool: { name: Ansible } }
+  - { id: apps, title: Apps, tool: { label: Flux, logo: flux/icon-color.svg } }
+  - { id: services, title: Cluster services, tool: { label: Flux, logo: flux/icon-color.svg } }
+  - { id: node, title: Node, tool: { label: OpenTofu } }
+  - { id: host, title: Host, tool: { label: Ansible } }
 fixed:
   host:
     - { label: AlmaLinux }
