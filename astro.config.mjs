@@ -37,7 +37,12 @@ export default defineConfig({
       title: 'autark8s',
       description: 'Several production clusters on as many servers as you want.',
       favicon: '/favicon.svg',
-      customCss: ['./src/styles/site.css', './src/styles/starlight.css', './src/styles/mermaid.css', './src/styles/tabs.css'],
+      customCss: [
+        './src/styles/site.css',
+        './src/styles/starlight.css',
+        './src/styles/mermaid.css',
+        './src/styles/tabs.css',
+      ],
       sidebar: versions.map(sidebarFor),
       routeMiddleware: './src/route-middleware.ts',
       components: {

@@ -37,6 +37,8 @@ test('sends a latest route that only an older minor has to the latest index', ()
 });
 
 test('sends renamed pages to their new route', () => {
-  const redirects = redirectsFor(versions, routes, index, { '/docs/latest/runbooks/old-name/': '/docs/latest/runbooks/new-app/' });
+  const redirects = redirectsFor(versions, routes, index, {
+    '/docs/latest/runbooks/old-name/': '/docs/latest/runbooks/new-app/',
+  });
   expect(redirects['/docs/latest/runbooks/old-name/']).toBe('/docs/latest/runbooks/new-app/');
 });

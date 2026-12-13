@@ -43,7 +43,8 @@ test('links inside code are left alone', () => {
 });
 
 test('inline links, titles and reference definitions are rewritten', () => {
-  const md = 'See [p](../procedures/ "T") and [`c`](../getting-started.md#x).\n\n[ref]: ../procedures/install-a-host.md\n';
+  const md =
+    'See [p](../procedures/ "T") and [`c`](../getting-started.md#x).\n\n[ref]: ../procedures/install-a-host.md\n';
   expect(rewriteLinks(md, ctx)).toEqual({
     markdown:
       'See [p](/docs/latest/procedures/ "T") and [`c`](/docs/latest/quickstart/#x).\n\n[ref]: /docs/latest/procedures/install-a-host/\n',

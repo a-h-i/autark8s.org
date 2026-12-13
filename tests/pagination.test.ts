@@ -4,8 +4,12 @@ import { inSection, paginate } from '../src/pagination';
 const link = (href: string) => ({ href, label: 'x' });
 
 test('a link to another page of the same version stays', () => {
-  expect(inSection('/docs/v0.1/runbooks/new-app/', link('/docs/v0.1/quickstart/'))?.href).toBe('/docs/v0.1/quickstart/');
-  expect(inSection('/docs/latest/quickstart/', link('/docs/latest/runbooks/new-app/'))?.href).toBe('/docs/latest/runbooks/new-app/');
+  expect(inSection('/docs/v0.1/runbooks/new-app/', link('/docs/v0.1/quickstart/'))?.href).toBe(
+    '/docs/v0.1/quickstart/',
+  );
+  expect(inSection('/docs/latest/quickstart/', link('/docs/latest/runbooks/new-app/'))?.href).toBe(
+    '/docs/latest/runbooks/new-app/',
+  );
 });
 
 test('a link to another version is dropped', () => {

@@ -1,7 +1,13 @@
 import { expect, test } from 'bun:test';
 import { releaseRedirects, releaseTagOf } from './releases';
 
-const files = ['docs/releases/v0.1.0.md', 'docs/releases/v0.1.1.md', 'docs/releases/v0.2.0.md', 'docs/releases/next.md', 'README.md'];
+const files = [
+  'docs/releases/v0.1.0.md',
+  'docs/releases/v0.1.1.md',
+  'docs/releases/v0.2.0.md',
+  'docs/releases/next.md',
+  'README.md',
+];
 
 test('sends the old releases index to the releases page, and each note of the minor to its GitHub release', () => {
   expect(releaseRedirects(['/docs/v0.1'], 'v0.1', files, new Set())).toEqual({
@@ -19,7 +25,9 @@ test('writes each redirect under every prefix', () => {
 });
 
 test('a docs page on the route keeps it', () => {
-  expect(releaseRedirects(['/docs/v0.1'], 'v0.1', files, new Set(['releases']))).not.toHaveProperty('/docs/v0.1/releases/');
+  expect(releaseRedirects(['/docs/v0.1'], 'v0.1', files, new Set(['releases']))).not.toHaveProperty(
+    '/docs/v0.1/releases/',
+  );
 });
 
 test('reads the tag of a release-notes file only', () => {

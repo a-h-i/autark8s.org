@@ -59,7 +59,16 @@ sections:
         index: docs/g/net/README.md
         pages: [{ glob: docs/g/net/*.md }]
 `;
-  const files = ['docs/a.md', 'docs/g/README.md', 'docs/g/b.md', 'docs/g/z.md', 'docs/g/A.md', 'docs/g/net/README.md', 'docs/g/net/dns.md', 'other.md'];
+  const files = [
+    'docs/a.md',
+    'docs/g/README.md',
+    'docs/g/b.md',
+    'docs/g/z.md',
+    'docs/g/A.md',
+    'docs/g/net/README.md',
+    'docs/g/net/dns.md',
+    'other.md',
+  ];
 
   test('routes, labels and order', () => {
     const r = run(nav, files);
@@ -80,11 +89,20 @@ sections:
     const { sidebar } = run(nav, files);
     expect(sidebar[0]).toEqual({ label: 'Start', link: '/docs/v1/start/' });
     const guides = sidebar[1] as { items: { label: string }[] };
-    expect(guides.items.map((i) => i.label)).toEqual(['T:docs/g/README.md', 'Zed', 'T:docs/g/A.md', 'T:docs/g/b.md', 'Net']);
+    expect(guides.items.map((i) => i.label)).toEqual([
+      'T:docs/g/README.md',
+      'Zed',
+      'T:docs/g/A.md',
+      'T:docs/g/b.md',
+      'Net',
+    ]);
   });
 
   test('a route override is one segment under its container', () => {
-    const r = run('index: a.md\nsections:\n  - label: S\n    route: s\n    pages:\n      - { page: a.md, route: x }\n      - group: G\n        route: g\n        pages:\n          - { page: b.md, route: y }\n', ['a.md', 'b.md']);
+    const r = run(
+      'index: a.md\nsections:\n  - label: S\n    route: s\n    pages:\n      - { page: a.md, route: x }\n      - group: G\n        route: g\n        pages:\n          - { page: b.md, route: y }\n',
+      ['a.md', 'b.md'],
+    );
     expect(r.pages.map((p) => p.route)).toEqual(['s/x', 's/g/y']);
   });
 
@@ -99,17 +117,26 @@ sections:
   });
 
   test('the same was on two pages', () => {
-    const r = run('index: a.md\nsections:\n  - label: S\n    pages:\n      - { page: a.md, was: [o] }\n      - { page: b.md, was: [o] }\n', ['a.md', 'b.md']);
+    const r = run(
+      'index: a.md\nsections:\n  - label: S\n    pages:\n      - { page: a.md, was: [o] }\n      - { page: b.md, was: [o] }\n',
+      ['a.md', 'b.md'],
+    );
     expect(r.errors).toEqual(['was o is on both a.md and b.md']);
   });
 
   test('a glob never picks an excluded file', () => {
-    const r = run('index: a.md\nsections:\n  - label: S\n    pages: [{ glob: "*.md" }]\nexclude: [b.md]\n', ['a.md', 'b.md']);
+    const r = run('index: a.md\nsections:\n  - label: S\n    pages: [{ glob: "*.md" }]\nexclude: [b.md]\n', [
+      'a.md',
+      'b.md',
+    ]);
     expect(r.pages.map((p) => p.path)).toEqual(['a.md']);
   });
 
   test('entries resolve in file order: a later explicit page a glob already took is listed twice', () => {
-    const r = run('index: a.md\nsections:\n  - label: A\n    pages: [{ glob: "*.md" }]\n  - label: B\n    pages: [b.md]\n', ['a.md', 'b.md']);
+    const r = run(
+      'index: a.md\nsections:\n  - label: A\n    pages: [{ glob: "*.md" }]\n  - label: B\n    pages: [b.md]\n',
+      ['a.md', 'b.md'],
+    );
     expect(r.errors).toEqual(['page b.md is listed twice']);
   });
 
@@ -124,17 +151,25 @@ sections:
   });
 
   test('a glob matching nothing is fine and leaves no empty section', () => {
-    const r = run('index: docs/a.md\nsections:\n  - label: A\n    pages: [docs/a.md]\n  - label: E\n    pages: [{ glob: nothing/*.md }]\n', files);
+    const r = run(
+      'index: docs/a.md\nsections:\n  - label: A\n    pages: [docs/a.md]\n  - label: E\n    pages: [{ glob: nothing/*.md }]\n',
+      files,
+    );
     expect(r.errors).toEqual([]);
     expect(r.sidebar).toHaveLength(1);
   });
 
   test('a listed page that is missing', () => {
-    expect(run('index: a.md\nsections:\n  - label: S\n    pages: [a.md, gone.md]\n', ['a.md']).errors).toEqual(['page gone.md is listed but missing']);
+    expect(run('index: a.md\nsections:\n  - label: S\n    pages: [a.md, gone.md]\n', ['a.md']).errors).toEqual([
+      'page gone.md is listed but missing',
+    ]);
   });
 
   test('two pages on one route', () => {
-    const r = run('index: a.md\nsections:\n  - label: S\n    pages:\n      - { page: a.md, route: x }\n      - { page: b.md, route: x }\n', ['a.md', 'b.md']);
+    const r = run(
+      'index: a.md\nsections:\n  - label: S\n    pages:\n      - { page: a.md, route: x }\n      - { page: b.md, route: x }\n',
+      ['a.md', 'b.md'],
+    );
     expect(r.errors).toEqual(['route x is used by both a.md and b.md']);
   });
 
@@ -144,7 +179,10 @@ sections:
   });
 
   test('a was equal to a live route', () => {
-    const r = run('index: a.md\nsections:\n  - label: S\n    pages:\n      - { page: a.md, was: [b] }\n      - b.md\n', ['a.md', 'b.md']);
+    const r = run(
+      'index: a.md\nsections:\n  - label: S\n    pages:\n      - { page: a.md, was: [b] }\n      - b.md\n',
+      ['a.md', 'b.md'],
+    );
     expect(r.errors).toEqual(['was b on a.md is a live route']);
     expect(r.redirects).toEqual({});
   });
@@ -157,10 +195,20 @@ sections:
 
 describe('defaultNav', () => {
   const files = [
-    'docs/getting-started.md', 'docs/runbook-writing-guide.md', 'docs/image-automation.md',
-    'docs/runbooks/README.md', 'docs/runbooks/Add-App.md', 'docs/procedures/README.md', 'docs/releases/v0.1.0.md',
-    'design/README.md', 'design/layout.md', 'design/assets/cilium/LICENSE.md',
-    'design/networking/README.md', 'design/networking/cni.md', 'design/storage/topolvm.md', 'scripts/check',
+    'docs/getting-started.md',
+    'docs/runbook-writing-guide.md',
+    'docs/image-automation.md',
+    'docs/runbooks/README.md',
+    'docs/runbooks/Add-App.md',
+    'docs/procedures/README.md',
+    'docs/releases/v0.1.0.md',
+    'design/README.md',
+    'design/layout.md',
+    'design/assets/cilium/LICENSE.md',
+    'design/networking/README.md',
+    'design/networking/cni.md',
+    'design/storage/topolvm.md',
+    'scripts/check',
   ];
   const r = resolveNav(defaultNav(files), files, (p) => p, 'v1');
 

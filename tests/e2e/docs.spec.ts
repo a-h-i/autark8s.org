@@ -27,9 +27,9 @@ test('unversioned path reaches latest', async ({ page }) => {
 
 test('sidebar shows one version', async ({ page }) => {
   await page.goto('/docs/v0.1/runbooks/new-app/');
-  const hrefs = await page.locator('nav[aria-label="Main"] a, #starlight__sidebar a').evaluateAll((links) =>
-    links.map((link) => link.getAttribute('href')),
-  );
+  const hrefs = await page
+    .locator('nav[aria-label="Main"] a, #starlight__sidebar a')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
   expect(hrefs.length).toBeGreaterThan(0);
   expect(hrefs.filter((href) => href?.startsWith('/docs/latest/'))).toEqual([]);
   expect(hrefs.some((href) => href?.startsWith('/docs/v0.1/'))).toBe(true);
@@ -55,9 +55,13 @@ test('pagination stops at the first page of a minor', async ({ page }) => {
 
 test('pagination never leaves a minor from its last page', async ({ page }) => {
   await page.goto('/docs/latest/quickstart/');
-  const hrefs = await page.locator('#starlight__sidebar a').evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
+  const hrefs = await page
+    .locator('#starlight__sidebar a')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
   await page.goto(hrefs[hrefs.length - 1]);
-  const links = await page.locator('.pagination-links a').evaluateAll((els) => els.map((el) => el.getAttribute('href')!));
+  const links = await page
+    .locator('.pagination-links a')
+    .evaluateAll((els) => els.map((el) => el.getAttribute('href')!));
   for (const href of links) expect(href.startsWith('/docs/latest/')).toBe(true);
 });
 
@@ -71,7 +75,9 @@ test('the old releases pages send readers to the releases page and to GitHub', a
 
 test('the sidebar has no releases group', async ({ page }) => {
   await page.goto('/docs/latest/quickstart/');
-  const hrefs = await page.locator('#starlight__sidebar a').evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
+  const hrefs = await page
+    .locator('#starlight__sidebar a')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
   expect(hrefs.some((href) => href.includes('/releases/'))).toBe(false);
 });
 

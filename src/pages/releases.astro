@@ -4,7 +4,10 @@ import '../styles/releases.css';
 import releases from '../generated/releases.json';
 ---
 
-<MarketingLayout title="Releases" description="Every published autark8s release, newest first, each linking to its notes on GitHub.">
+<MarketingLayout
+  title="Releases"
+  description="Every published autark8s release, newest first, each linking to its notes on GitHub."
+>
   <section class="hero">
     <div class="wrap">
       <p class="eyebrow">Releases</p>
@@ -24,7 +27,9 @@ import releases from '../generated/releases.json';
               <a class="r-row" href={release.url} data-latest={release.latest}>
                 <span class="r-tag">{release.tag}</span>
                 {release.latest && <span class="r-badge">Latest</span>}
-                <time class="r-date" datetime={release.published}>{release.published}</time>
+                <time class="r-date" datetime={release.published}>
+                  {release.published}
+                </time>
               </a>
             </li>
           ))}

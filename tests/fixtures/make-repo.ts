@@ -7,7 +7,20 @@ const PROJECT_ROOT = 'examples/reference';
 export type RepoOptions = { brokenLinkIn?: 'v0.1.1' | 'v0.2.0' };
 
 function git(dir: string, ...args: string[]): void {
-  const r = Bun.spawnSync(['git', '-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', ...args]);
+  const r = Bun.spawnSync([
+    'git',
+    '-C',
+    dir,
+    '-c',
+    'user.name=t',
+    '-c',
+    'user.email=t@t',
+    '-c',
+    'commit.gpgsign=false',
+    '-c',
+    'tag.gpgsign=false',
+    ...args,
+  ]);
   if (r.exitCode !== 0) throw new Error(`git ${args.join(' ')}: ${r.stderr.toString()}`);
 }
 
@@ -111,7 +124,10 @@ export function makeRepo(dir: string, options: RepoOptions = {}): void {
   put(dir, 'topology/README.md', '# Topology\n');
   const project = join(dir, PROJECT_ROOT);
   cpSync(join(import.meta.dir, 'topology'), join(project, 'topology'), { recursive: true });
-  for (const path of annotatedPaths(['observability', 'ci', 'example-forgejo'], ['host-1', 'host-2', 'host-3', 'host-4'])) {
+  for (const path of annotatedPaths(
+    ['observability', 'ci', 'example-forgejo'],
+    ['host-1', 'host-2', 'host-3', 'host-4'],
+  )) {
     if (!existsSync(join(project, path))) put(project, path.endsWith('/') ? `${path}.gitkeep` : path, '');
   }
   commit(dir, 'v0.1.0');
