@@ -10,12 +10,12 @@ test('the vision page shows the four initiatives', async ({ page }) => {
 
 test('an item opens to its why and links its issue', async ({ page }) => {
   await page.goto('/vision/');
-  const item = page.locator('.v-item', { hasText: 'Completion and help' });
+  const item = page.locator('.v-item', { hasText: 'One command' });
   await item.locator('summary').click();
   await expect(item.getByText('the same help, version and completion everywhere')).toBeVisible();
-  await expect(item.getByRole('link', { name: '#129' })).toHaveAttribute(
+  await expect(item.getByRole('link', { name: '#313' })).toHaveAttribute(
     'href',
-    'https://github.com/a-h-i/autark8s/issues/129',
+    'https://github.com/a-h-i/autark8s/issues/313',
   );
 });
 
