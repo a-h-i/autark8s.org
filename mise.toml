@@ -5,3 +5,8 @@ zizmor = "1.33.1"
 [tasks.lint-workflows]
 description = "Lint the GitHub workflows (actionlint, zizmor)"
 run = ["actionlint .github/workflows/*.y*ml", "zizmor --offline --quiet .github/"]
+
+# Entering the repo in a shell with `mise activate` installs the git pre-commit hook, unless it is there already.
+# A different existing hook is moved to pre-commit.old.
+[hooks]
+enter = '"$MISE_PROJECT_ROOT/scripts/pre-commit" --install'

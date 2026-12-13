@@ -32,6 +32,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Install Chromium for the e2e tests and the build's Mermaid renderer
         run: bunx playwright install --with-deps chromium
+      - run: bun run format:check
       - run: bun run test
       - run: bun run e2e
       - name: Choose refs to build
@@ -46,6 +47,8 @@ jobs:
       - run: bun run content
         env:
           GH_TOKEN: ${{ github.token }}
+      # The Astro and JSON types it checks against come from the content step.
+      - run: bun run lint
       - run: bun run build
       - run: bun run check:dist
       - id: release
