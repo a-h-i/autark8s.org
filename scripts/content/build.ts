@@ -56,7 +56,7 @@ function routeMap(files: string[], pages: Page[]): Map<string, string> {
   return new Map(files.map((path) => [path, routes.get(path) ?? '']));
 }
 
-async function readNav(dir: string, files: string[], minor: string, problems: string[]): Promise<Nav> {
+function readNav(dir: string, files: string[], minor: string, problems: string[]): Nav {
   if (!files.includes('web-docs/nav.yaml')) return defaultNav(files);
   try {
     return parseNav(readFileSync(join(dir, 'web-docs/nav.yaml'), 'utf8'));
@@ -73,7 +73,7 @@ function withTabs(source: string, where: string, problems: string[], latest: boo
   } catch (error) {
     if (!(error instanceof TabsError)) throw error;
     const message = `${where}:${error.line}: ${error.message}`;
-    if (latest) throw new Error(message);
+    if (latest) throw new Error(message, { cause: error });
     problems.push(message);
     return source;
   }
@@ -112,7 +112,7 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
       const files = await listFiles(dir);
       const resolve = (nav: Nav) =>
         resolveNav(nav, files, (path) => titleOf(readFileSync(join(dir, path), 'utf8')), slot(minor));
-      let nav = resolve(await readNav(dir, files, minor, problems));
+      let nav = resolve(readNav(dir, files, minor, problems));
       problems.push(...nav.errors.map((message) => `${minor} nav: ${message}`));
       if (!nav.pages.length && !version.latest) {
         warnings.push(`${minor} nav: lists no pages, using the default layout`);
@@ -184,7 +184,11 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
         set.version.latest ? latestRoutes : routesByMinor.get(minor)!,
       );
     });
-    const renames = Object.assign({}, ...oldReleases, ...sets.map((set) => set.nav.redirects), unversioned);
+    const renames = Object.fromEntries([
+      ...oldReleases.flatMap((redirects) => Object.entries(redirects)),
+      ...sets.flatMap((set) => Object.entries(set.nav.redirects)),
+      ...Object.entries(unversioned),
+    ]);
     writeFileSync(
       join(generated, 'versions.json'),
       `${JSON.stringify({ versions: versions.map((version) => ({ ...version, slot: slotOf(version) })), routes, sidebar, index }, null, 2)}\n`,

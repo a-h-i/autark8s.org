@@ -38,9 +38,12 @@ bun run dev
 
 ## Tests
 
-- `bun run test` runs the unit tests.
+- `bun run test` runs the unit tests, including the pre-commit hook's.
 - `bun run e2e` runs the browser tests with Playwright. They build a fixture repository into the same output folders, so run the real `content` and `build` afterwards.
+- `bun run lint` runs ESLint, with type-checked rules for TypeScript and Astro. It reads the generated JSON in `src/generated`, so run `bun run content` once first.
+- `bun run format` formats every file with Prettier; `bun run format:check` only checks. CI runs both checks.
 - `bun run check:dist` checks the built site in `dist/`.
+- `scripts/pre-commit` is a git hook that refuses a commit whose staged files Prettier would change, and formats them in the working tree to stage again. Entering the repo in a shell with `mise activate` installs it, moving a different existing hook to `pre-commit.old`; `scripts/pre-commit --install` does the same by hand.
 - `mise run lint-workflows` lints the GitHub workflows with actionlint and zizmor, at the versions pinned in `mise.toml`. After changing a version there, run `mise lock` and commit `mise.lock`.
 
 ## Deployment

@@ -39,7 +39,10 @@ test('an issue closed as completed is shipped; not_planned and open are not', as
 
 test('a release item is shipped without asking GitHub', async () => {
   const source = fixtureSource({ issues: {}, milestones: {} });
-  const noIssues = yaml.replace(/issue: \d, /g, '').replace('milestone: 2', 'release: v0.0.3').replace('milestone: 1', 'release: v0.0.2');
+  const noIssues = yaml
+    .replace(/issue: \d, /g, '')
+    .replace('milestone: 2', 'release: v0.0.3')
+    .replace('milestone: 1', 'release: v0.0.2');
   const data = await buildVision(noIssues, source);
   expect(data.items.every((item) => item.shipped === (item.id === 'old'))).toBe(true);
 });
@@ -57,20 +60,36 @@ test('splits the initiative name into from and to', async () => {
 
 test('a release names a shipped milestone; the first open one is next, the rest after', async () => {
   const data = await buildVision(yaml, state());
-  expect(data.milestones.map((m) => [m.id, m.status])).toEqual([['m1', 'shipped'], ['m2', 'next'], ['m3', 'after']]);
+  expect(data.milestones.map((m) => [m.id, m.status])).toEqual([
+    ['m1', 'shipped'],
+    ['m2', 'next'],
+    ['m3', 'after'],
+  ]);
 });
 
 test('a closed GitHub milestone is shipped', async () => {
   const data = await buildVision(yaml, state({ milestones: { 1: { state: 'closed' }, 2: { state: 'open' } } }));
-  expect(data.milestones.map((m) => [m.id, m.status])).toEqual([['m1', 'shipped'], ['m2', 'shipped'], ['m3', 'next']]);
+  expect(data.milestones.map((m) => [m.id, m.status])).toEqual([
+    ['m1', 'shipped'],
+    ['m2', 'shipped'],
+    ['m3', 'next'],
+  ]);
 });
 
 test('a failed fetch fails the build', async () => {
-  const failing = { issue: async () => { throw new Error('GitHub issues/1: 500'); }, milestone: async () => ({ state: 'open' }) };
+  const failing = {
+    issue: () => Promise.reject(new Error('GitHub issues/1: 500')),
+    milestone: () => Promise.resolve({ state: 'open' }),
+  };
   await expect(buildVision(yaml, failing)).rejects.toThrow('GitHub issues/1: 500');
 });
 
 test('an invalid file fails before any fetch', async () => {
-  const never = { issue: async () => { throw new Error('fetched'); }, milestone: async () => ({ state: 'open' }) };
-  await expect(buildVision(yaml.replace('initiative: b', 'initiative: zzz'), never)).rejects.toThrow('unknown initiative zzz');
+  const never = {
+    issue: () => Promise.reject(new Error('fetched')),
+    milestone: () => Promise.resolve({ state: 'open' }),
+  };
+  await expect(buildVision(yaml.replace('initiative: b', 'initiative: zzz'), never)).rejects.toThrow(
+    'unknown initiative zzz',
+  );
 });

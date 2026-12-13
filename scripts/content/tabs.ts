@@ -4,14 +4,18 @@ const FENCE = /^\s*(```|~~~)/;
 const LABEL = /^\*\*([^*]+)\*\*(?:\s+\([^)]*\))?$/;
 
 export class TabsError extends Error {
-  constructor(readonly line: number, message: string) {
+  constructor(
+    readonly line: number,
+    message: string,
+  ) {
     super(message);
   }
 }
 
 type Tab = { label: string; line: number; body: string[] };
 
-const escape = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const escape = (text: string) =>
+  text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const blank = (line: string | undefined) => line === undefined || line.trim() === '';
 
 function parseTabs(inner: string[], first: number): Tab[] {
@@ -31,7 +35,10 @@ function parseTabs(inner: string[], first: number): Tab[] {
 // The group's own lines carry the opening marker's indentation; the tabs' bodies keep theirs.
 function render(tabs: Tab[], group: number, indent: string): string {
   const id = (n: number, part: string) => `tabs-${group}-${n}-${part}`;
-  const list = tabs.map((tab, n) => `<button type="button" role="tab" id="${id(n, 'tab')}" aria-controls="${id(n, 'panel')}">${escape(tab.label)}</button>`);
+  const list = tabs.map(
+    (tab, n) =>
+      `<button type="button" role="tab" id="${id(n, 'tab')}" aria-controls="${id(n, 'panel')}">${escape(tab.label)}</button>`,
+  );
   const panels = tabs.flatMap((tab, n) => [
     `${indent}<section class="tabs-panel" role="tabpanel" id="${id(n, 'panel')}" aria-labelledby="${id(n, 'tab')}">`,
     `${indent}<p class="tabs-label">${escape(tab.label)}</p>`,
@@ -40,7 +47,12 @@ function render(tabs: Tab[], group: number, indent: string): string {
     '',
     `${indent}</section>`,
   ]);
-  return [`${indent}<div class="tabs" data-tabs>`, `${indent}<div class="tabs-list" role="tablist" hidden>${list.join('')}</div>`, ...panels, `${indent}</div>`].join('\n');
+  return [
+    `${indent}<div class="tabs" data-tabs>`,
+    `${indent}<div class="tabs-list" role="tablist" hidden>${list.join('')}</div>`,
+    ...panels,
+    `${indent}</div>`,
+  ].join('\n');
 }
 
 // Replaces each `<!-- tabs -->` group with tablist and panel HTML around the tabs' own Markdown; throws a TabsError on a malformed group.

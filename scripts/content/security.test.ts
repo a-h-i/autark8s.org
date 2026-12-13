@@ -5,7 +5,18 @@ import { join } from 'node:path';
 import { writeSecurityTxt } from './security';
 
 function git(dir: string, ...args: string[]): void {
-  const r = Bun.spawnSync(['git', '-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args]);
+  const r = Bun.spawnSync([
+    'git',
+    '-C',
+    dir,
+    '-c',
+    'user.name=t',
+    '-c',
+    'user.email=t@t',
+    '-c',
+    'commit.gpgsign=false',
+    ...args,
+  ]);
   if (r.exitCode !== 0) throw new Error(r.stderr.toString());
 }
 

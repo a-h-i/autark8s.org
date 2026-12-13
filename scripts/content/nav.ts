@@ -32,7 +32,7 @@ function checkKeys(value: Record<string, unknown>, allowed: string[], where: str
 
 function text(value: unknown, where: string): string {
   if (typeof value !== 'string' || value === '') fail(where, 'expected a non-empty string');
-  return value as string;
+  return value;
 }
 
 function optionalText(value: unknown, where: string): string | undefined {

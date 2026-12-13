@@ -9,7 +9,8 @@ import { hostColumns } from './hostColumns';
 import { AnimatedSize } from './useAnimatedSize';
 import './diagrams.css';
 
-const idleNote = 'Each cluster is a set of VMs on the hosts it lists. There is no control plane above them to fail. Select a cluster, a host or a file.';
+const idleNote =
+  'Each cluster is a set of VMs on the hosts it lists. There is no control plane above them to fail. Select a cluster, a host or a file.';
 
 const REFERENCE = 'https://github.com/a-h-i/autark8s/tree';
 
@@ -25,7 +26,12 @@ export default function TopologyDiagram({ topology, stack, tag }: { topology: To
   };
   const focus = selected && selected.kind !== 'host' ? selected.clusters : null;
   const host = selected?.kind === 'host' ? hosts.find((h) => h.name === selected.name) : undefined;
-  const note = selected?.kind === 'cluster' ? clusterNote(selected.name, clusters) : host || selected?.kind === 'vswitch' ? null : idleNote;
+  const note =
+    selected?.kind === 'cluster'
+      ? clusterNote(selected.name, clusters)
+      : host || selected?.kind === 'vswitch'
+        ? null
+        : idleNote;
 
   return (
     <div className="topo">
@@ -35,7 +41,13 @@ export default function TopologyDiagram({ topology, stack, tag }: { topology: To
             <p className="topo-title">Hosts × peer clusters</p>
             <div className="legend" role="group" aria-label="Clusters">
               {clusters.map((c) => (
-                <button key={c} type="button" className={`legend-item ${clusterClass(clusters, c)}`} aria-pressed={selected?.name === c} onClick={() => select(c)}>
+                <button
+                  key={c}
+                  type="button"
+                  className={`legend-item ${clusterClass(clusters, c)}`}
+                  aria-pressed={selected?.name === c}
+                  onClick={() => select(c)}
+                >
                   <span className="swatch" aria-hidden="true" />
                   {c}
                 </button>
@@ -45,10 +57,22 @@ export default function TopologyDiagram({ topology, stack, tag }: { topology: To
 
           <div className="hosts" style={{ '--host-columns': hostColumns(hosts.length) } as CSSProperties}>
             {hosts.map((h) => (
-              <section key={h.name} className="host" aria-label={h.name} data-active={host?.name === h.name || undefined}>
-                <button type="button" className="host-head" aria-pressed={host?.name === h.name} onClick={() => select(h.name)}>
+              <section
+                key={h.name}
+                className="host"
+                aria-label={h.name}
+                data-active={host?.name === h.name || undefined}
+              >
+                <button
+                  type="button"
+                  className="host-head"
+                  aria-pressed={host?.name === h.name}
+                  onClick={() => select(h.name)}
+                >
                   <span className="host-name">{h.name}</span>
-                  <span className="host-meta">{h.threads} threads · {h.memoryGiB} GiB</span>
+                  <span className="host-meta">
+                    {h.threads} threads · {h.memoryGiB} GiB
+                  </span>
                 </button>
                 <div className="vms">
                   {h.vms.map((vm) => (
@@ -79,9 +103,18 @@ export default function TopologyDiagram({ topology, stack, tag }: { topology: To
             <div key={host?.name ?? 'note'} className="fade-in">
               {host ? (
                 <dl className="host-detail">
-                  <div><dt>CPU</dt><dd>{pinningLine(host)}</dd></div>
-                  <div><dt>Storage</dt><dd>{host.storage}</dd></div>
-                  <div><dt>If it fails</dt><dd>{failureLine(host, hosts, clusters)}</dd></div>
+                  <div>
+                    <dt>CPU</dt>
+                    <dd>{pinningLine(host)}</dd>
+                  </div>
+                  <div>
+                    <dt>Storage</dt>
+                    <dd>{host.storage}</dd>
+                  </div>
+                  <div>
+                    <dt>If it fails</dt>
+                    <dd>{failureLine(host, hosts, clusters)}</dd>
+                  </div>
                 </dl>
               ) : (
                 note

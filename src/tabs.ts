@@ -16,7 +16,12 @@ function enhance(group: HTMLElement): void {
   tabs.forEach((tab, i) => tab.addEventListener('click', () => select(i)));
   list.addEventListener('keydown', (event) => {
     const at = tabs.indexOf(document.activeElement as HTMLButtonElement);
-    const next = { ArrowRight: (at + 1) % tabs.length, ArrowLeft: (at - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key];
+    const next = {
+      ArrowRight: (at + 1) % tabs.length,
+      ArrowLeft: (at - 1 + tabs.length) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1,
+    }[event.key];
     if (at === -1 || next === undefined) return;
     event.preventDefault();
     select(next, true);

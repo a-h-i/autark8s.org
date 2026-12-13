@@ -10,7 +10,12 @@ const groups: { label: string; kind: DeclaredFile['kind'] }[] = [
   { label: 'vswitches/', kind: 'vswitch' },
 ];
 
-type Props = { files: DeclaredFile[]; clusters: string[]; selected: DeclaredFile | null; onSelect: (d: DeclaredFile) => void };
+type Props = {
+  files: DeclaredFile[];
+  clusters: string[];
+  selected: DeclaredFile | null;
+  onSelect: (d: DeclaredFile) => void;
+};
 
 export default function RepoTree({ files, clusters, selected, onSelect }: Props) {
   return (
@@ -46,8 +51,15 @@ export default function RepoTree({ files, clusters, selected, onSelect }: Props)
           const forCluster = (c: string) =>
             (dir.perCluster ?? [])
               .filter((d) => selected?.kind !== 'vswitch' || d.vswitch)
-              .map((d) => ({ text: d.path.replace('<cluster>', c) + (d.note ? `  ${d.note}` : ''), cls: clusterClass(clusters, c), layer: d.layer }));
-          const forHost = (name: string) => (dir.forHosts ? [{ text: dir.forHosts.path.replace('<host>', name), cls: '', layer: dir.forHosts.layer }] : []);
+              .map((d) => ({
+                text: d.path.replace('<cluster>', c) + (d.note ? `  ${d.note}` : ''),
+                cls: clusterClass(clusters, c),
+                layer: d.layer,
+              }));
+          const forHost = (name: string) =>
+            dir.forHosts
+              ? [{ text: dir.forHosts.path.replace('<host>', name), cls: '', layer: dir.forHosts.layer }]
+              : [];
           const derived = !selected
             ? []
             : selected.kind === 'host'
@@ -61,7 +73,9 @@ export default function RepoTree({ files, clusters, selected, onSelect }: Props)
               {derived.map((d) => (
                 <div key={d.text} className={`tree-derived fade-in ${d.cls}`}>
                   {d.text}
-                  {d.layer && d.layer !== dir.layer && <span className={`tree-layer tree-layer-inline l-${d.layer}`}>{layerLabel[d.layer]}</span>}
+                  {d.layer && d.layer !== dir.layer && (
+                    <span className={`tree-layer tree-layer-inline l-${d.layer}`}>{layerLabel[d.layer]}</span>
+                  )}
                 </div>
               ))}
             </div>
@@ -69,14 +83,18 @@ export default function RepoTree({ files, clusters, selected, onSelect }: Props)
         })}
       </AnimatedSize>
 
-      <p className="repo-caption">autark8s&apos;s reference project: what an adopter&apos;s repository holds. The platform&apos;s parts come from autark8s releases.</p>
+      <p className="repo-caption">
+        autark8s&apos;s reference project: what an adopter&apos;s repository holds. The platform&apos;s parts come from
+        autark8s releases.
+      </p>
     </div>
   );
 }
 
 export const derivesFor: Record<DeclaredFile['kind'], string> = {
   host: 'Ansible configures the host from it; every cluster with a VM here places that VM on its cores and volume groups.',
-  cluster: 'Its VMs, Talos configs, network and storage classes are derived from this file; Flux runs what kubernetes/ lists for it.',
+  cluster:
+    'Its VMs, Talos configs, network and storage classes are derived from this file; Flux runs what kubernetes/ lists for it.',
   vswitch: 'Each listed cluster gets the VLAN and the public addresses it may hand out.',
 };
 

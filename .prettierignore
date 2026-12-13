@@ -1,0 +1,12 @@
+dist/
+.astro/
+node_modules/
+bun.lock
+mise.lock
+src/generated/
+src/content/docs/docs/
+.content-cache/
+playwright-report/
+test-results/
+public/stack-logos/
+public/.well-known/

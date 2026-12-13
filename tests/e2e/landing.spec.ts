@@ -70,7 +70,7 @@ test('reduced motion resizes without a transition', async ({ browser }) => {
     document.addEventListener(
       'transitionstart',
       (e) => {
-        if ((e as TransitionEvent).propertyName === 'height') w.transitions++;
+        if (e.propertyName === 'height') w.transitions++;
       },
       true,
     );

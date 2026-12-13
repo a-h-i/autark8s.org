@@ -5,4 +5,3 @@ resources:
   - ../../autark8s/controllers/envoy-gateway
   - ../../autark8s/controllers/alloy
 components:
-

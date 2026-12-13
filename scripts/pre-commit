@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# The git pre-commit hook. Usage: scripts/pre-commit [--install]
+#
+# Refuses a commit whose staged files `bun run format` would change, and formats
+# those files in the working tree, to stage and commit again.
+#
+# It formats a copy of the staged files, so what is judged is what would be
+# committed: not an unstaged change, not an untracked file. A refused file is
+# formatted in place when it has no unstaged change; one that has is left alone
+# and named, since its staged part can't be formatted alone.
+#
+# --install writes the hook that runs this script, unless it is there already.
+# A different existing hook is moved to pre-commit.old.
+set -uo pipefail
+
+die() {
+  echo "pre-commit: $*" >&2
+  exit 1
+}
+
+root=$(git rev-parse --show-toplevel) || die "not a git checkout"
+
+if [[ ${1:-} == --install ]]; then
+  hook=$(cd -- "$root" && git rev-parse --path-format=absolute --git-path hooks/pre-commit) || die "not a git checkout: $root"
+  run='exec scripts/pre-commit "$@"'
+  grep -qxF -- "$run" "$hook" 2>/dev/null && exit 0
+  mkdir -p -- "$(dirname -- "$hook")" || die "can't create the hooks directory"
+  [[ ! -e $hook ]] || mv -- "$hook" "$hook.old" || die "can't move the existing hook"
+  printf '#!/bin/sh\n%s\n' "$run" >"$hook" && chmod +x "$hook" || die "can't write $hook"
+  exit 0
+fi
+
+cd -- "$root" || die "can't enter $root"
+mapfile -d '' -t staged < <(git diff --cached --name-only -z --diff-filter=ACMR)
+((${#staged[@]} > 0)) || exit 0
+[[ -x node_modules/.bin/prettier ]] || die "Prettier is not installed; run bun install"
+
+tmp=$(mktemp -d) || die "mktemp failed"
+trap 'rm -rf -- "$tmp"' EXIT
+git checkout-index --prefix="$tmp/index/" -z --stdin < <(printf '%s\0' "${staged[@]}") || die "can't copy the index"
+cp -R -- "$tmp/index" "$tmp/tree" || die "can't copy the staged files"
+for config in .prettierrc.yaml .prettierignore .editorconfig; do
+  git cat-file -e ":$config" 2>/dev/null && git show ":$config" >"$tmp/tree/$config"
+done
+ln -s -- "$root/node_modules" "$tmp/tree/node_modules"
+# Git exports these for the commit; Prettier would then read the checkout's index.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
+(cd -- "$tmp/tree" && node_modules/.bin/prettier --write --ignore-unknown --log-level warn -- "${staged[@]}") </dev/null >"$tmp/format.log" 2>&1 || {
+  cat -- "$tmp/format.log" >&2
+  die "Prettier failed on the staged files"
+}
+
+formatted=() left=()
+for file in "${staged[@]}"; do
+  [[ -f $tmp/index/$file ]] || continue
+  ! cmp -s -- "$tmp/index/$file" "$tmp/tree/$file" || continue
+  if cmp -s -- "$tmp/index/$file" "$file"; then
+    cat -- "$tmp/tree/$file" >"$file" || die "can't write $file"
+    formatted+=("$file")
+  else
+    left+=("$file")
+  fi
+done
+((${#formatted[@]} + ${#left[@]} > 0)) || exit 0
+
+{
+  echo "pre-commit: these files are not as \`bun run format\` leaves them for the staged change."
+  if ((${#formatted[@]} > 0)); then
+    echo "Formatted now; stage them and commit again:"
+    printf '  git add %s\n' "${formatted[@]}"
+  fi
+  if ((${#left[@]} > 0)); then
+    echo "Left alone, since each has an unstaged change; run \`bun run format\`, then stage what you mean to commit:"
+    printf '  %s\n' "${left[@]}"
+  fi
+} >&2
+exit 1

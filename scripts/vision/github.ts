@@ -8,7 +8,10 @@ export type StateSource = {
 const REPO = 'a-h-i/autark8s';
 
 async function get(path: string, token: string | undefined): Promise<Record<string, unknown>> {
-  const headers: Record<string, string> = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+  const headers: Record<string, string> = {
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+  };
   if (token) headers.Authorization = `Bearer ${token}`;
   const response = await fetch(`https://api.github.com/repos/${REPO}/${path}`, { headers });
   if (!response.ok) throw new Error(`GitHub ${path}: ${response.status} ${response.statusText}`);
@@ -32,15 +35,15 @@ export type StateFixture = { issues: Record<string, IssueState>; milestones: Rec
 
 export function fixtureSource(fixture: StateFixture): StateSource {
   return {
-    async issue(number) {
+    issue(number) {
       const state = fixture.issues[number];
-      if (!state) throw new Error(`fixture has no issue ${number}`);
-      return state;
+      if (!state) return Promise.reject(new Error(`fixture has no issue ${number}`));
+      return Promise.resolve(state);
     },
-    async milestone(number) {
+    milestone(number) {
       const state = fixture.milestones[number];
-      if (!state) throw new Error(`fixture has no milestone ${number}`);
-      return state;
+      if (!state) return Promise.reject(new Error(`fixture has no milestone ${number}`));
+      return Promise.resolve(state);
     },
   };
 }

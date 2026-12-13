@@ -20,7 +20,10 @@ test('the real vision file is valid', () => {
 });
 
 test('splits a "From X to Y" name', () => {
-  expect(splitName('From a repo you fork to a thing you install')).toEqual({ from: 'a repo you fork', to: 'a thing you install' });
+  expect(splitName('From a repo you fork to a thing you install')).toEqual({
+    from: 'a repo you fork',
+    to: 'a thing you install',
+  });
   expect(splitName('A plain name')).toBeNull();
 });
 
@@ -50,7 +53,9 @@ test('a release must be a vX.Y.Z tag', () => {
 
 test('a milestone needs exactly one of milestone or release', () => {
   expect(() => parseVision(with_('milestone: 1,', ''))).toThrow('exactly one of milestone or release');
-  expect(() => parseVision(with_('milestone: 1,', 'milestone: 1, release: v0.0.1,'))).toThrow('exactly one of milestone or release');
+  expect(() => parseVision(with_('milestone: 1,', 'milestone: 1, release: v0.0.1,'))).toThrow(
+    'exactly one of milestone or release',
+  );
 });
 
 test('exactly one initiative is the hinge', () => {

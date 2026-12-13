@@ -49,7 +49,10 @@ export function useAnimatedSize<O extends HTMLElement, I extends HTMLElement>() 
   return { outer, inner };
 }
 
-export function AnimatedSize({ outerClassName, ...props }: HTMLAttributes<HTMLDivElement> & { outerClassName?: string }) {
+export function AnimatedSize({
+  outerClassName,
+  ...props
+}: HTMLAttributes<HTMLDivElement> & { outerClassName?: string }) {
   const { outer, inner } = useAnimatedSize<HTMLDivElement, HTMLDivElement>();
   return (
     <div ref={outer} className={outerClassName} data-animated-size>

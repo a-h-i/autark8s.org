@@ -2,7 +2,14 @@ import { parse } from 'yaml';
 
 export type Effect = { e: 'add' | 'more' | 'less'; why?: string };
 export type Initiative = { id: string; name: string; short: string; role: string; text: string; hinge?: boolean };
-export type Trait = { id: string; kind: 'strength' | 'drawback'; today: boolean; name: string; short: string; text: string };
+export type Trait = {
+  id: string;
+  kind: 'strength' | 'drawback';
+  today: boolean;
+  name: string;
+  short: string;
+  text: string;
+};
 export type Item = {
   id: string;
   name: string;
@@ -14,7 +21,15 @@ export type Item = {
   release?: string;
   effects: Record<string, Effect>;
 };
-export type Milestone = { id: string; order: number; name: string; outcome: string; items: string[]; milestone?: number; release?: string };
+export type Milestone = {
+  id: string;
+  order: number;
+  name: string;
+  outcome: string;
+  items: string[];
+  milestone?: number;
+  release?: string;
+};
 export type Vision = { initiatives: Initiative[]; traits: Trait[]; items: Item[]; milestones: Milestone[] };
 
 const RELEASE = /^v\d+\.\d+\.\d+$/;
@@ -40,9 +55,12 @@ function checkInitiatives(list: Initiative[], problems: string[]): void {
 
 function checkItem(item: Item, initiatives: Set<string>, traits: Set<string>, problems: string[]): void {
   if (!initiatives.has(item.initiative)) problems.push(`item ${item.id}: unknown initiative ${item.initiative}`);
-  if (item.issue !== undefined && item.release !== undefined) problems.push(`item ${item.id}: names both an issue and a release`);
-  if (item.issue !== undefined && !Number.isInteger(item.issue)) problems.push(`item ${item.id}: issue must be a number`);
-  if (item.release !== undefined && !RELEASE.test(item.release)) problems.push(`item ${item.id}: release ${item.release} is not a vX.Y.Z tag`);
+  if (item.issue !== undefined && item.release !== undefined)
+    problems.push(`item ${item.id}: names both an issue and a release`);
+  if (item.issue !== undefined && !Number.isInteger(item.issue))
+    problems.push(`item ${item.id}: issue must be a number`);
+  if (item.release !== undefined && !RELEASE.test(item.release))
+    problems.push(`item ${item.id}: release ${item.release} is not a vX.Y.Z tag`);
   for (const [trait, effect] of Object.entries(item.effects ?? {})) {
     if (!traits.has(trait)) problems.push(`item ${item.id}: unknown trait ${trait}`);
     if (!EFFECTS.includes(effect?.e)) problems.push(`item ${item.id}: effect on ${trait} must be add, more or less`);
@@ -51,8 +69,10 @@ function checkItem(item: Item, initiatives: Set<string>, traits: Set<string>, pr
 
 function checkMilestone(milestone: Milestone, items: Set<string>, problems: string[]): void {
   for (const id of milestone.items) if (!items.has(id)) problems.push(`milestone ${milestone.id}: unknown item ${id}`);
-  if ((milestone.milestone === undefined) === (milestone.release === undefined)) problems.push(`milestone ${milestone.id}: needs exactly one of milestone or release`);
-  if (milestone.release !== undefined && !RELEASE.test(milestone.release)) problems.push(`milestone ${milestone.id}: release ${milestone.release} is not a vX.Y.Z tag`);
+  if ((milestone.milestone === undefined) === (milestone.release === undefined))
+    problems.push(`milestone ${milestone.id}: needs exactly one of milestone or release`);
+  if (milestone.release !== undefined && !RELEASE.test(milestone.release))
+    problems.push(`milestone ${milestone.id}: release ${milestone.release} is not a vX.Y.Z tag`);
 }
 
 export function parseVision(text: string): Vision {

@@ -3,5 +3,8 @@ import { docsLoader } from '@astrojs/starlight/loaders';
 import { docsSchema } from '@astrojs/starlight/schema';
 
 export const collections = {
-  docs: defineCollection({ loader: docsLoader({ generateId: ({ entry }) => entry.replace(/\.md$/, '') }), schema: docsSchema() }),
+  docs: defineCollection({
+    loader: docsLoader({ generateId: ({ entry }) => entry.replace(/\.md$/, '') }),
+    schema: docsSchema(),
+  }),
 };

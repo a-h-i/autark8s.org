@@ -22,9 +22,19 @@ export type Annotation = {
 export const annotations: Annotation[] = [
   { path: 'autark8s.yaml', note: "the project's settings", layer: 'declare' },
   { path: 'accounts/', note: 'provider credentials, SOPS-encrypted', layer: 'host' },
-  { path: 'ansible/inventory/', note: 'host settings, encrypted', layer: 'host', forHosts: { path: 'host_vars/<host>.sops.yaml' } },
+  {
+    path: 'ansible/inventory/',
+    note: 'host settings, encrypted',
+    layer: 'host',
+    forHosts: { path: 'host_vars/<host>.sops.yaml' },
+  },
   { path: 'tofu/clusters/', note: "each cluster's VMs and DNS", layer: 'node', perCluster: [{ path: '<cluster>/' }] },
-  { path: 'talos/', note: 'machine config patches per cluster', layer: 'node', perCluster: [{ path: '<cluster>/patches/' }] },
+  {
+    path: 'talos/',
+    note: 'machine config patches per cluster',
+    layer: 'node',
+    perCluster: [{ path: '<cluster>/patches/' }],
+  },
   {
     path: 'kubernetes/',
     note: 'what Flux applies per cluster',
@@ -47,7 +57,8 @@ export function annotatedPaths(clusters: string[], hosts: string[]): string[] {
   for (const dir of annotations) {
     paths.push(dir.path);
     for (const host of hosts) if (dir.forHosts) paths.push(derivedPath(dir, dir.forHosts, undefined, host));
-    for (const cluster of clusters) for (const derived of dir.perCluster ?? []) paths.push(derivedPath(dir, derived, cluster));
+    for (const cluster of clusters)
+      for (const derived of dir.perCluster ?? []) paths.push(derivedPath(dir, derived, cluster));
   }
   return paths;
 }
