@@ -166,3 +166,12 @@ test('without JavaScript every tab shows under its label', async ({ browser }) =
   await expect(page.locator('.tabs-panel').last()).toBeVisible();
   await context.close();
 });
+
+test('a tab group in a list item stays inside it, with its code block rendered', async ({ page }) => {
+  await page.goto('/docs/latest/runbooks/new-app/');
+  const items = page.locator('ol > li');
+  await expect(items).toHaveCount(2);
+  await expect(items.first().locator('[data-tabs]')).toHaveCount(1);
+  await expect(items.first().getByRole('tabpanel', { name: 'Homebrew' }).locator('.expressive-code')).toBeVisible();
+  await expect(items.nth(1)).toContainText('autark8s init');
+});

@@ -83,3 +83,18 @@ test('a label with nothing after it fails at the label', () => {
   expect(error.line).toBe(8);
   expect(error.message).toContain('tab "B" has no content');
 });
+
+test('a group inside a list item carries its marker indentation and the bodies keep theirs', () => {
+  const out = tabGroups('1. Install:\n\n   <!-- tabs -->\n   **A**\n\n   ```sh\n   a\n   ```\n\n   **B**\n\n   b\n   <!-- /tabs -->\n\n2. Run.\n');
+  const lines = out.split('\n');
+  expect(lines.filter((line) => line !== '' && !line.startsWith('   ') && !/^\d\. /.test(line))).toEqual([]);
+  expect(lines).toContain('   <div class="tabs" data-tabs>');
+  expect(lines).toContain('   </div>');
+  expect(lines).toContain('   ```sh');
+  expect(out).toEndWith('   </div>\n\n2. Run.\n');
+});
+
+test('a label inside an indented code block is not a tab', () => {
+  const out = tabGroups('- item\n\n  <!-- tabs -->\n  **A**\n\n  ```md\n\n  **not a tab**\n\n  ```\n  <!-- /tabs -->\n');
+  expect(out.match(/role="tab"/g)).toHaveLength(1);
+});

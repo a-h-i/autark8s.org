@@ -1,6 +1,6 @@
 const OPEN = '<!-- tabs -->';
 const CLOSE = '<!-- /tabs -->';
-const FENCE = /^(```|~~~)/;
+const FENCE = /^\s*(```|~~~)/;
 const LABEL = /^\*\*([^*]+)\*\*(?:\s+\([^)]*\))?$/;
 
 export class TabsError extends Error {
@@ -28,18 +28,19 @@ function parseTabs(inner: string[], first: number): Tab[] {
   return tabs;
 }
 
-function render(tabs: Tab[], group: number): string {
+// The group's own lines carry the opening marker's indentation; the tabs' bodies keep theirs.
+function render(tabs: Tab[], group: number, indent: string): string {
   const id = (n: number, part: string) => `tabs-${group}-${n}-${part}`;
   const list = tabs.map((tab, n) => `<button type="button" role="tab" id="${id(n, 'tab')}" aria-controls="${id(n, 'panel')}">${escape(tab.label)}</button>`);
-  const panels = tabs.map((tab, n) => [
-    `<section class="tabs-panel" role="tabpanel" id="${id(n, 'panel')}" aria-labelledby="${id(n, 'tab')}">`,
-    `<p class="tabs-label">${escape(tab.label)}</p>`,
+  const panels = tabs.flatMap((tab, n) => [
+    `${indent}<section class="tabs-panel" role="tabpanel" id="${id(n, 'panel')}" aria-labelledby="${id(n, 'tab')}">`,
+    `${indent}<p class="tabs-label">${escape(tab.label)}</p>`,
     '',
     ...tab.body,
     '',
-    '</section>',
-  ].join('\n'));
-  return [`<div class="tabs" data-tabs>`, `<div class="tabs-list" role="tablist" hidden>${list.join('')}</div>`, ...panels, '</div>'].join('\n');
+    `${indent}</section>`,
+  ]);
+  return [`${indent}<div class="tabs" data-tabs>`, `${indent}<div class="tabs-list" role="tablist" hidden>${list.join('')}</div>`, ...panels, `${indent}</div>`].join('\n');
 }
 
 // Replaces each `<!-- tabs -->` group with tablist and panel HTML around the tabs' own Markdown; throws a TabsError on a malformed group.
@@ -63,7 +64,7 @@ export function tabGroups(markdown: string): string {
     if (!tabs.length) throw new TabsError(i + 1, 'tab group has no tab label (a paragraph that is only a bold label)');
     const empty = tabs.find((tab) => tab.body.every(blank));
     if (empty) throw new TabsError(empty.line, `tab "${empty.label}" has no content`);
-    out.push(render(tabs, ++group));
+    out.push(render(tabs, ++group, /^\s*/.exec(lines[i])![0]));
     i = end;
   }
   return out.join('\n');

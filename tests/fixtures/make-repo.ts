@@ -66,6 +66,24 @@ Download the archive and put \`bin/autark8s\` on your \`PATH\`.
 <!-- /tabs -->
 `;
 
+const STEPS = `
+1. Install the CLI:
+
+   <!-- tabs -->
+   **Homebrew**
+
+   \`\`\`sh
+   brew install autark8s
+   \`\`\`
+
+   **Archive**
+
+   Unpack it onto your \`PATH\`.
+   <!-- /tabs -->
+
+2. Run \`autark8s init\`.
+`;
+
 function newApp(link: string): string {
   return `# New app\n\nSee [the procedures](${link}) and [layout](../../design/layout.md#names).\n`;
 }
@@ -103,7 +121,7 @@ export function makeRepo(dir: string, options: RepoOptions = {}): void {
   commit(dir, 'v0.1.1');
 
   rmSync(join(dir, 'docs/runbooks/old.md'));
-  put(dir, 'docs/runbooks/new-app.md', newApp(link('v0.2.0')));
+  put(dir, 'docs/runbooks/new-app.md', newApp(link('v0.2.0')) + STEPS);
   cpSync(join(import.meta.dir, 'stack'), dir, { recursive: true });
   put(dir, 'web-docs/nav.yaml', NAV);
   put(dir, 'web-docs/why.md', WHY);
