@@ -6,7 +6,7 @@ const base = `
 initiatives:
   - { id: a, name: From one to two, short: A, role: R, text: T, hinge: true }
 traits:
-  - { id: t1, kind: strength, today: true, name: N, short: S, text: X }
+  - { id: t1, kind: strength, name: N, short: S, text: X }
 items:
   - { id: i1, name: N, short: S, summary: Y, initiative: a, why: W, issue: 1, effects: { t1: { e: more } } }
 milestones:
