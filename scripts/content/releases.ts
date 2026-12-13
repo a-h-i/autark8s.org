@@ -1,27 +1,28 @@
-import { basename } from 'node:path';
+const RELEASE_NOTE = /^docs\/releases\/(v(\d+\.\d+)\.\d+)\.md$/;
 
-export type ReleaseFile = { path: string; order: number };
-
-const RELEASE = /^docs\/releases\/(v\d+\.\d+)\.(\d+)\.md$/;
-const UPGRADE = /^docs\/releases\/upgrading-from-(v\d+\.\d+)\.md$/;
-
-// A minor's release notes, newest patch first, then the guide upgrading into it from the previous minor.
-export function releaseFilesFor(minor: string, files: string[], minors: string[]): ReleaseFile[] {
-  const releases: { path: string; patch: number }[] = [];
-  let guide: string | undefined;
-  for (const path of files) {
-    const release = RELEASE.exec(path);
-    if (release && release[1] === minor) releases.push({ path, patch: Number(release[2]) });
-    const upgrade = UPGRADE.exec(path);
-    if (upgrade && minors[minors.indexOf(upgrade[1]) - 1] === minor) guide = path;
-  }
-  releases.sort((a, b) => b.patch - a.patch);
-  const paths = releases.map((release) => release.path);
-  if (guide) paths.push(guide);
-  return paths.map((path, index) => ({ path, order: index + 1 }));
+// The tag a release-notes file is for, or null when the path is not one.
+export function releaseTagOf(path: string): string | null {
+  return RELEASE_NOTE.exec(path)?.[1] ?? null;
 }
 
-// The route of a release note or upgrade guide inside its minor.
-export function releaseRoute(path: string): string {
-  return `releases/${basename(path, '.md')}`.toLowerCase();
+export const releaseUrl = (tag: string): string => `https://github.com/a-h-i/autark8s/releases/tag/${tag}`;
+
+// The docs releases pages a minor's tree once rendered, sent to /releases/ and to each release on GitHub; a live route keeps its page.
+export function releaseRedirects(
+  prefixes: string[],
+  minor: string,
+  files: string[],
+  live: Set<string>,
+): Record<string, string> {
+  const targets: Record<string, string> = { releases: '/releases/' };
+  for (const path of files) {
+    const match = RELEASE_NOTE.exec(path);
+    if (match && `v${match[2]}` === minor) targets[`releases/${match[1]}`] = releaseUrl(match[1]);
+  }
+  const redirects: Record<string, string> = {};
+  for (const [route, target] of Object.entries(targets)) {
+    if (live.has(route)) continue;
+    for (const prefix of prefixes) redirects[`${prefix}/${route}/`] = target;
+  }
+  return redirects;
 }

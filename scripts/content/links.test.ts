@@ -8,14 +8,13 @@ const ctx: LinkContext = {
     ['docs/procedures/README.md', 'procedures'],
     ['docs/procedures/install-a-host.md', 'procedures/install-a-host'],
     ['docs/getting-started.md', 'quickstart'],
-    ['docs/releases/v0.1.2.md', 'releases/v0.1.2'],
+    ['docs/releases/v0.1.2.md', ''],
+    ['docs/releases/next.md', ''],
     ['docs/runbook-writing-guide.md', ''],
     ['tests/scripts/check.bats', ''],
     ['tests/scripts/helpers/a.bash', ''],
   ]),
-  releaseMinor: (p) => (p === 'docs/releases/v0.1.2.md' ? 'v0.1' : null),
-  routesByMinor: new Map([['v0.1', new Set(['releases/v0.1.2'])]]),
-  slotOf: (minor) => (minor === 'v0.2' ? 'latest' : minor),
+  slot: 'latest',
 };
 
 test.each([
@@ -26,7 +25,8 @@ test.each([
   ['../../tests/scripts/check.bats', 'https://github.com/a-h-i/autark8s/blob/v0.2.1/tests/scripts/check.bats'],
   ['../runbook-writing-guide.md', 'https://github.com/a-h-i/autark8s/blob/v0.2.1/docs/runbook-writing-guide.md'],
   ['../../tests/scripts/', 'https://github.com/a-h-i/autark8s/tree/v0.2.1/tests/scripts'],
-  ['../releases/v0.1.2.md', '/docs/v0.1/releases/v0.1.2/'],
+  ['../releases/v0.1.2.md', 'https://github.com/a-h-i/autark8s/releases/tag/v0.1.2'],
+  ['../releases/next.md', 'https://github.com/a-h-i/autark8s/blob/v0.2.1/docs/releases/next.md'],
   ['https://talos.dev/x', 'https://talos.dev/x'],
   ['mailto:a@b.c', 'mailto:a@b.c'],
   ['#local', '#local'],

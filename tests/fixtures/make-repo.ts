@@ -141,9 +141,8 @@ export function makeRepo(dir: string, options: RepoOptions = {}): void {
   cpSync(join(import.meta.dir, 'stack'), dir, { recursive: true });
   put(dir, 'web-docs/nav.yaml', NAV);
   put(dir, 'web-docs/why.md', WHY);
-  put(dir, 'docs/releases/v0.2.0.md', '# v0.2.0\n\nUpgrade with [the guide](upgrading-from-v0.1.md).\n');
+  put(dir, 'docs/releases/v0.2.0.md', '# v0.2.0\n\nAdded things.\n');
   put(dir, 'docs/releases/v0.2.1.md', '# v0.2.1\n\nFixes.\n');
-  put(dir, 'docs/releases/upgrading-from-v0.1.md', '# Upgrading from v0.1\n\nSee [v0.2.0](v0.2.0.md).\n');
   commit(dir, 'v0.2.0');
 
   put(dir, 'docs/getting-started.md', '# Getting started\n\nRelease candidate.\n');

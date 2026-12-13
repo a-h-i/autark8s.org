@@ -2,7 +2,7 @@
 
 The website of [autark8s](https://github.com/a-h-i/autark8s), served at <https://autark8s.org>.
 
-The site is built with Astro and Starlight. It holds a landing page and the documentation. The documentation is not stored here. The build reads it from the tags of the autark8s repository and renders one version per minor release.
+The site is built with Astro and Starlight. It holds a landing page, the vision, the release history and the documentation. The documentation is not stored here. The build reads it from the tags of the autark8s repository and renders one version per minor release.
 
 ## Run it locally
 
@@ -20,12 +20,17 @@ bun run dev
 
 ## Environment variables
 
-| Variable                | Meaning                                                                                                                                                                                                                          |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AUTARK8S_REPO`         | Repository to read the documentation from. A path or a URL. Defaults to the autark8s repository on GitHub. A mirror is cached in `.content-cache/`.                                                                              |
-| `GH_TOKEN`              | Optional. Token for the GitHub API calls `bun run content` makes to read the state of the issues and milestones named in `src/data/vision.yaml`. Unauthenticated calls work but are rate limited. A failed call fails the build. |
-| `AUTARK8S_VISION_STATE` | Path to a JSON file of issue and milestone states, read in place of the GitHub API. The e2e run sets it.                                                                                                                         |
-| `AUTARK8S_REFS`         | Comma-separated refs to build. `main` builds a `dev` version from the main branch. When unset, the build uses the newest patch tag `vX.Y.Z` of each minor and fails if there is none.                                            |
+| Variable                | Meaning                                                                                                                                                                                                                                                     |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AUTARK8S_REPO`         | Repository to read the documentation from. A path or a URL. Defaults to the autark8s repository on GitHub. A mirror is cached in `.content-cache/`.                                                                                                         |
+| `GH_TOKEN`              | Optional. Token for the GitHub API calls `bun run content` makes to read the published releases and the state of the issues and milestones named in `src/data/vision.yaml`. Unauthenticated calls work but are rate limited. A failed call fails the build. |
+| `AUTARK8S_RELEASES`     | Path to a JSON file in the shape of the GitHub releases API, read in place of it. The e2e run sets it.                                                                                                                                                      |
+| `AUTARK8S_VISION_STATE` | Path to a JSON file of issue and milestone states, read in place of the GitHub API. The e2e run sets it.                                                                                                                                                    |
+| `AUTARK8S_REFS`         | Comma-separated refs to build. `main` builds a `dev` version from the main branch. When unset, the build uses the newest patch tag `vX.Y.Z` of each minor and fails if there is none.                                                                       |
+
+## The releases page
+
+`/releases/` lists the published `vX.Y.Z` releases of autark8s, highest version first, each linking to its GitHub release, whose description holds the notes. The content step reads them from the GitHub API and writes `src/generated/releases.json`. Drafts and prereleases are left out. The old `/docs/*/releases/` URLs redirect to `/releases/`, and a release's old notes page to its GitHub release.
 
 ## The vision page
 

@@ -174,15 +174,27 @@ test('the header links go straight to the latest version, never through a redire
     .getByRole('link', { name: 'Releases' })
     .getAttribute('href');
   expect(docs).toMatch(/^\/docs\/latest\/[^/]+\/$/);
-  expect(releases).toBe('/docs/latest/releases/');
+  expect(releases).toBe('/releases/');
 });
 
-test('the Releases link is the current one on the latest releases page', async ({ page }) => {
+test('the Releases link is the current one on the releases page', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Releases' }).click();
   const nav = page.getByRole('navigation', { name: 'Primary' });
   await expect(nav.getByRole('link', { name: 'Releases' })).toHaveAttribute('aria-current', 'page');
   await expect(nav.getByRole('link', { name: 'Docs' })).not.toHaveAttribute('aria-current', 'page');
+});
+
+test('the releases page lists the published releases newest first, each linking to its GitHub release', async ({
+  page,
+}) => {
+  await page.goto('/releases/');
+  const rows = page.locator('.r-list a');
+  await expect(rows.locator('.r-tag')).toHaveText(['v0.2.1', 'v0.2.0', 'v0.1.1']);
+  await expect(rows.first()).toHaveAttribute('href', 'https://github.com/a-h-i/autark8s/releases/tag/v0.2.1');
+  await expect(rows.first().locator('.r-badge')).toHaveText('Latest');
+  await expect(rows.nth(1).locator('.r-badge')).toHaveCount(0);
+  await expect(rows.first().locator('time')).toHaveText('2026-12-11');
 });
 
 test('the repository panel links to the reference project at the release it shows', async ({ page }) => {

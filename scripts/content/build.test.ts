@@ -31,7 +31,6 @@ interface FrontMatter {
   title: string;
   banner: { content: string };
   head: { attrs: { href: string } }[];
-  sidebar: { order: number };
 }
 const frontMatter = (md: string) => parse(md.split('---\n')[1]) as FrontMatter;
 
@@ -65,11 +64,6 @@ test('writes one set per minor with banner and canonical', async () => {
   expect(same.banner.content).toContain('<a href="/docs/latest/runbooks/new-app/">v0.2</a>');
   expect(same.head[0].attrs.href).toBe(`${site}/docs/latest/runbooks/new-app/`);
 
-  const oldIndex = frontMatter(await text(`${out}/v0.1/releases/index.md`));
-  expect(oldIndex.banner.content).toContain('<a href="/docs/latest/releases/">v0.2</a>');
-  expect(oldIndex.head[0].attrs.href).toBe(`${site}/docs/latest/releases/`);
-  expect(frontMatter(await text(`${out}/latest/releases/index.md`)).banner).toBeUndefined();
-
   const latest = frontMatter(await text(`${out}/latest/runbooks/new-app.md`));
   expect(latest.banner).toBeUndefined();
   expect(latest.head[0].attrs.href).toBe(`${site}/docs/latest/runbooks/new-app/`);
@@ -88,24 +82,21 @@ test('renders sections, README as index, and rewrites links', async () => {
   expect(await Bun.file(`${out}/latest/architecture/assets/index.md`).exists()).toBe(false);
 });
 
-test('a minor renders only its own release notes, with a generated index', async () => {
+test('renders no releases pages, and sends their old URLs to the releases page and GitHub', async () => {
   const r = await buildContent({ repo, out, generated, site });
-  const index = await text(`${out}/latest/releases/index.md`);
-  expect(frontMatter(index).title).toBe('Releases');
-  expect(index.indexOf('v0.2.1')).toBeLessThan(index.indexOf('v0.2.0'));
-  expect(index).toContain('(/docs/latest/releases/v0.2.0/)');
-  expect(frontMatter(await text(`${out}/latest/releases/v0.2.1.md`)).sidebar.order).toBe(1);
-  expect(frontMatter(await text(`${out}/latest/releases/upgrading-from-v0.1.md`)).sidebar.order).toBe(3);
-  expect(await text(`${out}/v0.1/releases/index.md`)).toContain('No releases are published for v0.1 yet.');
-  expect(await Bun.file(`${out}/v0.1/releases/v0.2.0.md`).exists()).toBe(false);
+  expect(await Bun.file(`${out}/latest/releases/index.md`).exists()).toBe(false);
+  expect(await Bun.file(`${out}/latest/releases/v0.2.0.md`).exists()).toBe(false);
 
   const versions = await readJson<VersionsJson>(`${generated}/versions.json`);
   expect(versions.versions).toEqual(r.versions.map((version, i) => ({ ...version, slot: ['latest', 'v0.1'][i] })));
-  expect(versions.routes.latest).toContain('releases/v0.2.0');
-  expect(versions.routes['v0.1']).not.toContain('releases/v0.2.0');
+  expect(versions.routes.latest.some((route) => route.startsWith('releases'))).toBe(false);
   const redirects = await readJson<Record<string, string>>(`${generated}/redirects.json`);
   expect(redirects['/docs/']).toBe('/docs/latest/quickstart/');
   expect(redirects['/docs/runbooks/new-app/']).toBe('/docs/latest/runbooks/new-app/');
+  expect(redirects['/docs/latest/releases/']).toBe('/releases/');
+  expect(redirects['/docs/v0.1/releases/']).toBe('/releases/');
+  expect(redirects['/docs/latest/releases/v0.2.1/']).toBe('https://github.com/a-h-i/autark8s/releases/tag/v0.2.1');
+  expect(redirects['/docs/releases/v0.2.0/']).toBe('https://github.com/a-h-i/autark8s/releases/tag/v0.2.0');
 });
 
 test('an unresolved link warns on an older minor', async () => {
@@ -186,15 +177,7 @@ test('v0.1 keeps its default routes and v0.2 follows its nav', async () => {
   const r = await buildContent({ repo, out, generated, site });
   const versions = await readJson<VersionsJson>(`${generated}/versions.json`);
   expect(versions.routes['v0.1']).toEqual(
-    [
-      'quickstart',
-      'runbooks',
-      'runbooks/new-app',
-      'runbooks/old',
-      'procedures',
-      'architecture/layout',
-      'releases',
-    ].sort(),
+    ['quickstart', 'runbooks', 'runbooks/new-app', 'runbooks/old', 'procedures', 'architecture/layout'].sort(),
   );
   expect(versions.routes.latest).toContain('architecture/more/why');
   expect(versions.routes.latest).not.toContain('architecture/assets');
@@ -256,15 +239,9 @@ test('an older minor whose nav lists no pages warns and uses the default layout'
   expect((await readJson<VersionsJson>(`${generated}/versions.json`)).routes['v0.1']).toContain('runbooks/new-app');
 });
 
-test('the releases index sorts before its notes', async () => {
-  await buildContent({ repo, out, generated, site });
-  expect(frontMatter(await text(`${out}/latest/releases/index.md`)).sidebar.order).toBe(0);
-});
-
 test('AUTARK8S_REFS=main builds a dev set', async () => {
   const r = await buildContent({ repo, refs: ['main'], out, generated, site });
   expect(r.versions).toEqual([{ minor: 'dev', tag: 'main', latest: true }]);
-  expect(await text(`${out}/latest/releases/index.md`)).toContain('No releases are published for dev yet.');
   expect(await text(`${out}/latest/procedures.md`)).toContain('Nothing yet in dev.');
 });
 

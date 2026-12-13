@@ -161,7 +161,6 @@ export function resolveNav(nav: Nav, files: string[], titleOf: (path: string) =>
   const taken = new Set<string>();
   const byRoute = new Map<string, string>();
   const excluded = nav.exclude.map((pattern) => new Bun.Glob(pattern));
-  const reserved = (route: string) => route === 'releases' || route.startsWith('releases/');
   const link = (page: NavPage): SidebarItem => ({ label: page.label, link: `/docs/${slot}/${page.route}/` });
 
   const addPage = (path: string, container: string, set: Partial<PageEntry> = {}): SidebarItem[] => {
@@ -180,10 +179,6 @@ export function resolveNav(nav: Nav, files: string[], titleOf: (path: string) =>
       : name === 'readme'
         ? container
         : joinRoute(container, name);
-    if (reserved(route)) {
-      errors.push(`route ${route} of ${path} is reserved for the releases`);
-      return [];
-    }
     const other = byRoute.get(route);
     if (other !== undefined) {
       errors.push(`route ${route} is used by both ${other} and ${path}`);
@@ -231,7 +226,6 @@ export function resolveNav(nav: Nav, files: string[], titleOf: (path: string) =>
   for (const page of pages) {
     for (const was of page.was) {
       if (byRoute.has(was)) errors.push(`was ${was} on ${page.path} is a live route`);
-      else if (reserved(was)) errors.push(`was ${was} on ${page.path} is reserved for the releases`);
       else if (wasOf.has(was)) errors.push(`was ${was} is on both ${wasOf.get(was)} and ${page.path}`);
       else {
         wasOf.set(was, page.path);

@@ -124,19 +124,6 @@ sections:
     expect(r.errors).toEqual(['was o is on both a.md and b.md']);
   });
 
-  test('releases routes are reserved', () => {
-    const r = run(
-      'index: a.md\nsections:\n  - label: S\n    pages:\n      - { page: a.md, route: releases }\n      - { page: b.md, was: [releases/x] }\n      - { page: c.md, route: releases/y }\n',
-      ['a.md', 'b.md', 'c.md'],
-    );
-    expect(r.errors).toEqual([
-      'route releases of a.md is reserved for the releases',
-      'route releases/y of c.md is reserved for the releases',
-      'was releases/x on b.md is reserved for the releases',
-      'index a.md is not a listed page',
-    ]);
-  });
-
   test('a glob never picks an excluded file', () => {
     const r = run('index: a.md\nsections:\n  - label: S\n    pages: [{ glob: "*.md" }]\nexclude: [b.md]\n', [
       'a.md',

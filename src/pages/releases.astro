@@ -1,0 +1,40 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import '../styles/releases.css';
+import releases from '../generated/releases.json';
+---
+
+<MarketingLayout
+  title="Releases"
+  description="Every published autark8s release, newest first, each linking to its notes on GitHub."
+>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Releases</p>
+      <h1>Release history.</h1>
+      <p class="lede">Every published release, newest first. Each opens its notes on GitHub.</p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      {releases.length === 0 ? (
+        <p class="r-empty">No releases are published yet.</p>
+      ) : (
+        <ol class="r-list">
+          {releases.map((release) => (
+            <li>
+              <a class="r-row" href={release.url} data-latest={release.latest}>
+                <span class="r-tag">{release.tag}</span>
+                {release.latest && <span class="r-badge">Latest</span>}
+                <time class="r-date" datetime={release.published}>
+                  {release.published}
+                </time>
+              </a>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  </section>
+</MarketingLayout>
