@@ -6,7 +6,7 @@ name: renovate
 # RENOVATE_APP_PRIVATE_KEY. Without the variable the job is skipped.
 on:
   schedule:
-    - cron: "43 5 * * *"
+    - cron: '43 5 * * *'
   workflow_dispatch:
   issues:
     types: [edited]

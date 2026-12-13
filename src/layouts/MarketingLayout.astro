@@ -29,8 +29,12 @@ const { title, description = 'Several production clusters on as many servers as 
     <script is:inline set:html={themeScript} />
   </head>
   <body class="mk">
-    <header class="mk-header"><SiteNav /></header>
-    <main id="main"><slot /></main>
+    <header class="mk-header">
+      <SiteNav />
+    </header>
+    <main id="main">
+      <slot />
+    </main>
     <SiteFooter />
   </body>
 </html>

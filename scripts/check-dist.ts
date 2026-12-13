@@ -18,7 +18,10 @@ const attributes = (tag: string): Map<string, string> => {
 };
 
 const srcsetUrls = (srcset: string): string[] =>
-  srcset.split(',').map((candidate) => candidate.trim().split(/\s+/)[0]).filter(Boolean);
+  srcset
+    .split(',')
+    .map((candidate) => candidate.trim().split(/\s+/)[0])
+    .filter(Boolean);
 
 const cssUrls = (css: string): string[] => [
   ...[...css.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s]*))\s*\)/gi)].map((m) => m[1] ?? m[2] ?? m[3]),

@@ -57,15 +57,24 @@
 
 /* Display type on headings; Starlight's own heading anchors keep working */
 .sl-markdown-content :is(h1, h2, h3, h4),
-[data-page-title], h1#_top {
+[data-page-title],
+h1#_top {
   font-family: var(--font-display);
   letter-spacing: -0.02em;
 }
-h1#_top { letter-spacing: var(--tracking-display); font-weight: 700; }
-.sl-markdown-content :not(pre) > code { font-family: var(--font-mono); }
+h1#_top {
+  letter-spacing: var(--tracking-display);
+  font-weight: 700;
+}
+.sl-markdown-content :not(pre) > code {
+  font-family: var(--font-mono);
+}
 
-.sl-markdown-content a:not(.sl-anchor-link):not(.sl-link-button) { text-underline-offset: 0.2em; }
+.sl-markdown-content a:not(.sl-anchor-link):not(.sl-link-button) {
+  text-underline-offset: 0.2em;
+}
 
 /* Page header band sits flush with the nav */
-.page .header { background: var(--bg-canvas); }
-
+.page .header {
+  background: var(--bg-canvas);
+}

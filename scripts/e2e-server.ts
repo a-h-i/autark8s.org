@@ -10,12 +10,22 @@ makeRepo(repo);
 const visionState = join(dirname(repo), 'vision-state.json');
 writeFileSync(visionState, JSON.stringify(visionStateFixture()));
 
-for (const command of [['bun', 'run', 'content'], ['bun', 'run', 'build']]) {
-  const result = Bun.spawnSync(command, { env: { ...process.env, AUTARK8S_REPO: repo, AUTARK8S_VISION_STATE: visionState }, stdout: 'inherit', stderr: 'inherit' });
+for (const command of [
+  ['bun', 'run', 'content'],
+  ['bun', 'run', 'build'],
+]) {
+  const result = Bun.spawnSync(command, {
+    env: { ...process.env, AUTARK8S_REPO: repo, AUTARK8S_VISION_STATE: visionState },
+    stdout: 'inherit',
+    stderr: 'inherit',
+  });
   if (result.exitCode !== 0) process.exit(result.exitCode);
 }
 
-const preview = Bun.spawn(['node_modules/.bin/astro', 'preview', '--ignore-lock', '--port', port, '--host', '127.0.0.1'], { stdout: 'inherit', stderr: 'inherit' });
+const preview = Bun.spawn(
+  ['node_modules/.bin/astro', 'preview', '--ignore-lock', '--port', port, '--host', '127.0.0.1'],
+  { stdout: 'inherit', stderr: 'inherit' },
+);
 process.on('SIGTERM', () => preview.kill());
 process.on('SIGINT', () => preview.kill());
 process.exit(await preview.exited);

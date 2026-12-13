@@ -17,9 +17,9 @@ storage:
 hardware:
   memory_mib: 64245
   uplink:
-    mac: "00:00:5e:00:53:02"
+    mac: '00:00:5e:00:53:02'
   drives:
     - id: nvme-EXAMPLE_NVME_1TB_S0000003
       capacity_gib: 953
       type: nvme
-      model: "EXAMPLE NVME 1TB"
+      model: 'EXAMPLE NVME 1TB'

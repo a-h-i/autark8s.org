@@ -16,7 +16,11 @@ const options = versions.map(({ minor, slot, latest }) => {
 {current && (
   <form class="vp" data-version-picker>
     <select aria-label="Version" name="to">
-      {options.map((o) => <option value={o.href} selected={o.slot === current}>{o.label}</option>)}
+      {options.map((o) => (
+        <option value={o.href} selected={o.slot === current}>
+          {o.label}
+        </option>
+      ))}
     </select>
     <button type="submit">Go</button>
   </form>
@@ -30,8 +34,12 @@ const options = versions.map(({ minor, slot, latest }) => {
 </script>
 
 <style>
-  .vp { display: inline-flex; gap: var(--space-1); }
-  .vp select, .vp button {
+  .vp {
+    display: inline-flex;
+    gap: var(--space-1);
+  }
+  .vp select,
+  .vp button {
     font: inherit;
     font-size: var(--text-sm);
     color: var(--text-secondary);
@@ -41,6 +49,13 @@ const options = versions.map(({ minor, slot, latest }) => {
     padding: var(--space-2) var(--space-3);
     cursor: pointer;
   }
-  .vp select:hover, .vp button:hover { color: var(--text-primary); }
-  .vp select:focus-visible, .vp button:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+  .vp select:hover,
+  .vp button:hover {
+    color: var(--text-primary);
+  }
+  .vp select:focus-visible,
+  .vp button:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
 </style>

@@ -27,25 +27,37 @@ test('the legend selects a cluster by keyboard', async ({ page }) => {
 test('no tree note is clipped at 1440px', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  const clipped = await page.locator('.tree-note').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
+  const clipped = await page
+    .locator('.tree-note')
+    .evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
   expect(clipped).toEqual([]);
 });
 
 async function finalSizes(page: import('@playwright/test').Page) {
-  return page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-animated-size]')].map((outer) => {
-    const inner = outer.firstElementChild!;
-    const border = outer.offsetHeight - outer.clientHeight;
-    return { outer: Math.round(outer.getBoundingClientRect().height), inner: Math.round(inner.getBoundingClientRect().height + border), style: outer.style.height };
-  }));
+  return page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('[data-animated-size]')].map((outer) => {
+      const inner = outer.firstElementChild!;
+      const border = outer.offsetHeight - outer.clientHeight;
+      return {
+        outer: Math.round(outer.getBoundingClientRect().height),
+        inner: Math.round(inner.getBoundingClientRect().height + border),
+        style: outer.style.height,
+      };
+    }),
+  );
 }
 
 test('animated regions settle to their content height and release to auto', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('treeitem', { name: 'host-1.yaml' }).click();
   await page.getByRole('treeitem', { name: 'ingress.yaml' }).click();
-  await expect.poll(async () => (await finalSizes(page)).every((r) => r.style === '' && r.outer === r.inner)).toBe(true);
+  await expect
+    .poll(async () => (await finalSizes(page)).every((r) => r.style === '' && r.outer === r.inner))
+    .toBe(true);
   await page.getByRole('treeitem', { name: 'host-1.yaml' }).click();
-  await expect.poll(async () => (await finalSizes(page)).every((r) => r.style === '' && r.outer === r.inner)).toBe(true);
+  await expect
+    .poll(async () => (await finalSizes(page)).every((r) => r.style === '' && r.outer === r.inner))
+    .toBe(true);
 });
 
 test('reduced motion resizes without a transition', async ({ browser }) => {
@@ -55,7 +67,13 @@ test('reduced motion resizes without a transition', async ({ browser }) => {
   await page.evaluate(() => {
     const w = window as unknown as { transitions: number };
     w.transitions = 0;
-    document.addEventListener('transitionstart', (e) => { if ((e as TransitionEvent).propertyName === 'height') w.transitions++; }, true);
+    document.addEventListener(
+      'transitionstart',
+      (e) => {
+        if (e.propertyName === 'height') w.transitions++;
+      },
+      true,
+    );
   });
   await page.getByRole('treeitem', { name: 'ingress.yaml' }).click();
   await expect(page.locator('.repo-file-head')).toHaveText('topology/vswitches/ingress.yaml');
@@ -114,7 +132,9 @@ test('the stack strip starts fully lit until the visitor selects something', asy
 test('four hosts lay out as two rows of two', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  const tops = await page.locator('.hosts > .host').evaluateAll((hosts) => hosts.map((h) => Math.round(h.getBoundingClientRect().top)));
+  const tops = await page
+    .locator('.hosts > .host')
+    .evaluateAll((hosts) => hosts.map((h) => Math.round(h.getBoundingClientRect().top)));
   expect(tops).toHaveLength(4);
   expect(new Set(tops).size).toBe(2);
   expect(tops.filter((t) => t === tops[0])).toHaveLength(2);
@@ -145,8 +165,14 @@ test('the CLI terminal stacks below the hero buttons on a phone, without overflo
 
 test('the header links go straight to the latest version, never through a redirect page', async ({ page }) => {
   await page.goto('/');
-  const docs = await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Docs' }).getAttribute('href');
-  const releases = await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Releases' }).getAttribute('href');
+  const docs = await page
+    .getByRole('navigation', { name: 'Primary' })
+    .getByRole('link', { name: 'Docs' })
+    .getAttribute('href');
+  const releases = await page
+    .getByRole('navigation', { name: 'Primary' })
+    .getByRole('link', { name: 'Releases' })
+    .getAttribute('href');
   expect(docs).toMatch(/^\/docs\/latest\/[^/]+\/$/);
   expect(releases).toBe('/docs/latest/releases/');
 });

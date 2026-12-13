@@ -4,8 +4,12 @@ import { inSection, paginate } from '../src/pagination';
 const link = (href: string) => ({ href, label: 'x' });
 
 test('a link to another page of the same version stays', () => {
-  expect(inSection('/docs/v0.1/runbooks/new-app/', link('/docs/v0.1/quickstart/'))?.href).toBe('/docs/v0.1/quickstart/');
-  expect(inSection('/docs/latest/quickstart/', link('/docs/latest/runbooks/new-app/'))?.href).toBe('/docs/latest/runbooks/new-app/');
+  expect(inSection('/docs/v0.1/runbooks/new-app/', link('/docs/v0.1/quickstart/'))?.href).toBe(
+    '/docs/v0.1/quickstart/',
+  );
+  expect(inSection('/docs/latest/quickstart/', link('/docs/latest/runbooks/new-app/'))?.href).toBe(
+    '/docs/latest/runbooks/new-app/',
+  );
 });
 
 test('a link to another version is dropped', () => {
@@ -23,12 +27,16 @@ test('the last documentation page does not link on to the release notes', () => 
 });
 
 test('the release notes of one version link to each other', () => {
-  expect(inSection('/docs/latest/releases/', link('/docs/latest/releases/v0-1-2/'))?.href).toBe('/docs/latest/releases/v0-1-2/');
+  expect(inSection('/docs/latest/releases/', link('/docs/latest/releases/v0-1-2/'))?.href).toBe(
+    '/docs/latest/releases/v0-1-2/',
+  );
   expect(inSection('/docs/v0.1/releases/v0-1-2/', link('/docs/v0.1/releases/'))?.href).toBe('/docs/v0.1/releases/');
 });
 
 test('a page named like the release notes elsewhere is documentation', () => {
-  expect(inSection('/docs/latest/contributing/releases/', link('/docs/latest/quickstart/'))?.href).toBe('/docs/latest/quickstart/');
+  expect(inSection('/docs/latest/contributing/releases/', link('/docs/latest/quickstart/'))?.href).toBe(
+    '/docs/latest/quickstart/',
+  );
 });
 
 test('no link stays no link', () => {
@@ -60,11 +68,16 @@ test('the upgrade guide comes before the first release of its version', () => {
 });
 
 test('a version with one release has no links on it', () => {
-  expect(hrefs(paginate('/docs/v0.0/releases/v0.0.1/', { prev: link('/docs/v0.0/releases/'), next: undefined }))).toEqual([undefined, undefined]);
+  expect(
+    hrefs(paginate('/docs/v0.0/releases/v0.0.1/', { prev: link('/docs/v0.0/releases/'), next: undefined })),
+  ).toEqual([undefined, undefined]);
 });
 
 test('a documentation page keeps the sidebar order, and stops before the release notes', () => {
   const page = '/docs/latest/runbooks/new-app/';
-  expect(hrefs(paginate(page, { prev: link('/docs/latest/quickstart/'), next: lastDocs }))).toEqual(['/docs/latest/quickstart/', lastDocs.href]);
+  expect(hrefs(paginate(page, { prev: link('/docs/latest/quickstart/'), next: lastDocs }))).toEqual([
+    '/docs/latest/quickstart/',
+    lastDocs.href,
+  ]);
   expect(hrefs(paginate(lastDocs.href, { prev: link(page), next: index }))).toEqual([page, undefined]);
 });

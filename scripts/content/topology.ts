@@ -3,12 +3,30 @@ import { parse } from 'yaml';
 
 export type TopologyFile = { path: string; text: string };
 export type Vm = { cluster: string; count: number; controlPlane: number; vcpu: number; memoryGiB: number };
-export type TopologyHost = { name: string; threads: number; memoryGiB: number; exclusiveThreads: number; storage: string; vms: Vm[] };
-export type DeclaredFile = { path: string; kind: 'host' | 'cluster' | 'vswitch'; name: string; clusters: string[]; yaml: string; html: string };
+export type TopologyHost = {
+  name: string;
+  threads: number;
+  memoryGiB: number;
+  exclusiveThreads: number;
+  storage: string;
+  vms: Vm[];
+};
+export type DeclaredFile = {
+  path: string;
+  kind: 'host' | 'cluster' | 'vswitch';
+  name: string;
+  clusters: string[];
+  yaml: string;
+  html: string;
+};
 export type Topology = { clusters: string[]; hosts: TopologyHost[]; files: DeclaredFile[] };
 
 type Node = { host: string; vcpu: number; memory_mib: number };
-type ClusterDoc = { name: string; id: number; node_pools?: Record<string, { role?: string; nodes?: Record<string, Node> }> };
+type ClusterDoc = {
+  name: string;
+  id: number;
+  node_pools?: Record<string, { role?: string; nodes?: Record<string, Node> }>;
+};
 type HostDoc = {
   name: string;
   cpus?: { exclusive?: number[]; shared?: number[] };
@@ -36,7 +54,9 @@ function storageLine(host: HostDoc): string {
     const label = DRIVE_LABEL[drive.type ?? ''] ?? drive.type ?? 'disk';
     counts.set(label, (counts.get(label) ?? 0) + 1);
   }
-  const drives = [...counts].map(([label, n]) => `${NUMBER_WORD[n] ?? n} ${label} drive${n > 1 ? 's' : ''}`).join(' and ');
+  const drives = [...counts]
+    .map(([label, n]) => `${NUMBER_WORD[n] ?? n} ${label} drive${n > 1 ? 's' : ''}`)
+    .join(' and ');
   const groups = Object.entries(host.storage?.volume_groups ?? {});
   const encrypted = host.storage?.system?.encrypted || groups.some(([, g]) => g.encrypted);
   const names = groups.map(([name]) => name);
@@ -47,21 +67,36 @@ function storageLine(host: HostDoc): string {
 function vmsOn(host: string, clusters: ClusterDoc[]): Vm[] {
   const vms: Vm[] = [];
   for (const cluster of clusters) {
-    const placed = Object.values(cluster.node_pools ?? {}).flatMap((pool) => Object.values(pool.nodes ?? {}).filter((node) => node.host === host).map((node) => ({ node, role: pool.role })));
+    const placed = Object.values(cluster.node_pools ?? {}).flatMap((pool) =>
+      Object.values(pool.nodes ?? {})
+        .filter((node) => node.host === host)
+        .map((node) => ({ node, role: pool.role })),
+    );
     if (!placed.length) continue;
     const nodes = placed.map((p) => p.node);
     const mib = nodes.reduce((sum, node) => sum + node.memory_mib, 0);
     const controlPlane = placed.filter((p) => p.role === 'controlplane').length;
-    vms.push({ cluster: cluster.name, count: nodes.length, controlPlane, vcpu: nodes.reduce((sum, node) => sum + node.vcpu, 0), memoryGiB: Math.round(mib / 1024) });
+    vms.push({
+      cluster: cluster.name,
+      count: nodes.length,
+      controlPlane,
+      vcpu: nodes.reduce((sum, node) => sum + node.vcpu, 0),
+      memoryGiB: Math.round(mib / 1024),
+    });
   }
   return vms;
 }
 
 const parseAll = <T>(files: TopologyFile[]) => files.map((file) => ({ file, doc: parse(file.text) as T }));
 
-export const highlightYaml = (text: string) => codeToHtml(text, { lang: 'yaml', themes: { dark: 'github-dark', light: 'github-light' }, defaultColor: false });
+export const highlightYaml = (text: string) =>
+  codeToHtml(text, { lang: 'yaml', themes: { dark: 'github-dark', light: 'github-light' }, defaultColor: false });
 
-export async function summariseTopology(hostFiles: TopologyFile[], clusterFiles: TopologyFile[], vswitchFiles: TopologyFile[]): Promise<Topology> {
+export async function summariseTopology(
+  hostFiles: TopologyFile[],
+  clusterFiles: TopologyFile[],
+  vswitchFiles: TopologyFile[],
+): Promise<Topology> {
   const clusters = parseAll<ClusterDoc>(clusterFiles).sort((a, b) => a.doc.id - b.doc.id);
   const clusterDocs = clusters.map((c) => c.doc);
   const order = clusterDocs.map((c) => c.name);
@@ -82,8 +117,20 @@ export async function summariseTopology(hostFiles: TopologyFile[], clusterFiles:
   const clustersOn = (host: string) => summaries.find((h) => h.name === host)!.vms.map((vm) => vm.cluster);
 
   const files: Omit<DeclaredFile, 'html'>[] = [
-    ...hosts.map(({ file, doc }) => ({ path: file.path, kind: 'host' as const, name: doc.name, clusters: clustersOn(doc.name), yaml: trimYaml(file.text) })),
-    ...clusters.map(({ file, doc }) => ({ path: file.path, kind: 'cluster' as const, name: doc.name, clusters: [doc.name], yaml: trimYaml(file.text) })),
+    ...hosts.map(({ file, doc }) => ({
+      path: file.path,
+      kind: 'host' as const,
+      name: doc.name,
+      clusters: clustersOn(doc.name),
+      yaml: trimYaml(file.text),
+    })),
+    ...clusters.map(({ file, doc }) => ({
+      path: file.path,
+      kind: 'cluster' as const,
+      name: doc.name,
+      clusters: [doc.name],
+      yaml: trimYaml(file.text),
+    })),
     ...parseAll<VswitchDoc>(vswitchFiles).map(({ file, doc }) => ({
       path: file.path,
       kind: 'vswitch' as const,
@@ -92,5 +139,9 @@ export async function summariseTopology(hostFiles: TopologyFile[], clusterFiles:
       yaml: trimYaml(file.text),
     })),
   ];
-  return { clusters: order, hosts: summaries, files: await Promise.all(files.map(async (file) => ({ ...file, html: await highlightYaml(file.yaml) }))) };
+  return {
+    clusters: order,
+    hosts: summaries,
+    files: await Promise.all(files.map(async (file) => ({ ...file, html: await highlightYaml(file.yaml) }))),
+  };
 }

@@ -34,7 +34,8 @@ function litIds(stack: Extract<Stack, { absent: false }>, selected: DeclaredFile
 export default function StackStrip({ stack, selected }: { stack: Stack; selected: DeclaredFile | null }) {
   if (stack.absent) return null;
   const ids = litIds(stack, selected);
-  const isLit = (chip: Chip) => !ids || (chip.ids.length ? chip.ids.some((id) => ids.has(id)) : selected?.kind !== 'vswitch');
+  const isLit = (chip: Chip) =>
+    !ids || (chip.ids.length ? chip.ids.some((id) => ids.has(id)) : selected?.kind !== 'vswitch');
   return (
     <div className="stack">
       <p className="topo-title">What it runs</p>
