@@ -1,13 +1,12 @@
 import { posix } from 'node:path';
+import { releaseTagOf, releaseUrl } from './releases';
 import type { Version } from './versions';
 
 export type LinkContext = {
   version: Version;
   fromRepoPath: string;
   routes: Map<string, string>;
-  releaseMinor: (repoPath: string) => string | null;
-  routesByMinor: Map<string, Set<string>>;
-  slotOf: (minor: string) => string;
+  slot: string;
 };
 
 type Rewritten = { href: string } | { unresolved: string };
@@ -49,13 +48,10 @@ export function rewriteLink(href: string, ctx: LinkContext): Rewritten {
       : { unresolved: href };
   }
   if (route === '') {
-    return { href: `${GITHUB}/blob/${ctx.version.tag}/${path}${anchor}` };
+    const tag = releaseTagOf(path);
+    return { href: tag ? releaseUrl(tag) : `${GITHUB}/blob/${ctx.version.tag}/${path}${anchor}` };
   }
-  const minor = ctx.releaseMinor(path) ?? ctx.version.minor;
-  if (minor !== ctx.version.minor && ctx.routesByMinor.get(minor)?.has(route) === false) {
-    return { unresolved: href };
-  }
-  return { href: pageUrl(ctx.slotOf(minor), route, anchor) };
+  return { href: pageUrl(ctx.slot, route, anchor) };
 }
 
 // Same-length copy with code span contents blanked, so link syntax inside them is not matched.

@@ -11,10 +11,7 @@ const generated = (name, fallback) =>
 const { versions, sidebar } = generated('versions.json', { versions: [], sidebar: {} });
 const redirects = generated('redirects.json', {});
 
-const sidebarFor = ({ slot }) => ({
-  label: slot,
-  items: [...(sidebar[slot] ?? []), { label: 'Releases', items: [{ autogenerate: { directory: `docs/${slot}/releases` } }] }],
-});
+const sidebarFor = ({ slot }) => ({ label: slot, items: sidebar[slot] ?? [] });
 
 const brandFont = (name, cssVariable, file, weight, fallback) => ({
   provider: fontProviders.local(),

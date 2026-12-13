@@ -1,6 +1,6 @@
 import { stringify } from 'yaml';
 
-export type PageMeta = { banner?: string; canonical?: string; order?: number };
+export type PageMeta = { banner?: string; canonical?: string };
 
 const FENCE = /^(```|~~~)/;
 const H1 = /^# (.*)$/;
@@ -44,6 +44,5 @@ export function toPage(markdown: string, fm: PageMeta): string {
   if (fm.canonical !== undefined) {
     data.head = [{ tag: 'link', attrs: { rel: 'canonical', href: fm.canonical } }];
   }
-  if (fm.order !== undefined) data.sidebar = { order: fm.order };
   return `---\n${stringify(data)}---\n${body.join('\n')}`;
 }

@@ -61,30 +61,18 @@ test('pagination never leaves a minor from its last page', async ({ page }) => {
   for (const href of links) expect(href.startsWith('/docs/latest/')).toBe(true);
 });
 
-test('the release notes have no link back to the documentation, and the documentation none on to them', async ({ page }) => {
+test('the old releases pages send readers to the releases page and to GitHub', async ({ page }) => {
   await page.goto('/docs/latest/releases/');
-  await expect(page.locator('.pagination-links a[rel="prev"]')).toHaveCount(0);
-  await page.goto('/docs/latest/quickstart/');
-  const hrefs = await page.locator('#starlight__sidebar a').evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
-  const lastDocs = hrefs.filter((href) => !href.startsWith('/docs/latest/releases/')).at(-1)!;
-  await page.goto(lastDocs);
-  await expect(page.locator('.pagination-links a[rel="next"]')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/releases\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Release history.');
+  const response = await page.request.get('/docs/latest/releases/v0.2.0/');
+  expect(await response.text()).toContain('https://github.com/a-h-i/autark8s/releases/tag/v0.2.0');
 });
 
-test('release notes link from older to newer, and their index has no link', async ({ page }) => {
-  const link = (rel: string) => page.locator(`.pagination-links a[rel="${rel}"]`);
-  await page.goto('/docs/latest/releases/');
-  await expect(link('prev')).toHaveCount(0);
-  await expect(link('next')).toHaveCount(0);
-  await page.goto('/docs/latest/releases/v0.2.0/');
-  await expect(link('prev')).toHaveAttribute('href', '/docs/latest/releases/upgrading-from-v0.1/');
-  await expect(link('next')).toHaveAttribute('href', '/docs/latest/releases/v0.2.1/');
-  await page.goto('/docs/latest/releases/v0.2.1/');
-  await expect(link('prev')).toHaveAttribute('href', '/docs/latest/releases/v0.2.0/');
-  await expect(link('next')).toHaveCount(0);
-  await page.goto('/docs/latest/releases/upgrading-from-v0.1/');
-  await expect(link('prev')).toHaveCount(0);
-  await expect(link('next')).toHaveAttribute('href', '/docs/latest/releases/v0.2.0/');
+test('the sidebar has no releases group', async ({ page }) => {
+  await page.goto('/docs/latest/quickstart/');
+  const hrefs = await page.locator('#starlight__sidebar a').evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
+  expect(hrefs.some((href) => href.includes('/releases/'))).toBe(false);
 });
 
 test('the latest sidebar uses the nav labels', async ({ page }) => {

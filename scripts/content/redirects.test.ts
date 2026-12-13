@@ -7,14 +7,13 @@ const versions = [
 ];
 const index = { latest: 'quickstart', 'v0.1': 'intro' };
 const routes = {
-  latest: ['quickstart', 'runbooks', 'runbooks/new-app', 'releases'],
+  latest: ['quickstart', 'runbooks', 'runbooks/new-app'],
   'v0.1': ['intro', 'runbooks/old'],
 };
 
 test('sends unversioned routes to the latest pages', () => {
   const redirects = redirectsFor(versions, routes, index, {});
   expect(redirects['/docs/runbooks/new-app/']).toBe('/docs/latest/runbooks/new-app/');
-  expect(redirects['/docs/releases/']).toBe('/docs/latest/releases/');
   expect(redirects['/docs/runbooks/old/']).toBeUndefined();
 });
 
@@ -22,7 +21,6 @@ test('sends the latest minor by version number to the latest pages', () => {
   const redirects = redirectsFor(versions, routes, index, {});
   expect(redirects['/docs/v0.2/']).toBe('/docs/latest/quickstart/');
   expect(redirects['/docs/v0.2/runbooks/new-app/']).toBe('/docs/latest/runbooks/new-app/');
-  expect(redirects['/docs/v0.2/releases/']).toBe('/docs/latest/releases/');
 });
 
 test('sends the docs index and each version index to its index page', () => {

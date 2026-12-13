@@ -1,0 +1,20 @@
+/* The releases page. Only tokens, no literal colours. */
+
+.r-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.r-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.r-row:hover { border-color: var(--border-strong); }
+.r-row[data-latest='true'] { border-color: var(--accent-border); background: var(--accent-surface); }
+.r-tag { font: 600 var(--text-lg) var(--font-mono); }
+.r-badge { font: 500 var(--text-xs) var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-primary); }
+.r-date { margin-left: auto; font: 500 var(--text-sm) var(--font-mono); color: var(--text-muted); }
+.r-empty { color: var(--text-secondary); }
