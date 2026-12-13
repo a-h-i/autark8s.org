@@ -36,6 +36,7 @@ bun run dev
 - `bun run test` runs the unit tests.
 - `bun run e2e` runs the browser tests with Playwright. They build a fixture repository into the same output folders, so run the real `content` and `build` afterwards.
 - `bun run check:dist` checks the built site in `dist/`.
+- `mise run lint-workflows` lints the GitHub workflows with actionlint and zizmor, at the versions pinned in `mise.toml`. After changing a version there, run `mise lock` and commit `mise.lock`.
 
 ## Deployment
 
