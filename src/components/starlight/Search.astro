@@ -2,6 +2,10 @@
 import { Icon } from '@astrojs/starlight/components';
 import project from 'virtual:starlight/project-context';
 
+interface Props {
+	class?: string;
+}
+
 const pagefindTranslations = {
 	placeholder: Astro.locals.t('search.label'),
 	...Object.fromEntries(

@@ -55,7 +55,7 @@ test('reduced motion resizes without a transition', async ({ browser }) => {
   await page.evaluate(() => {
     const w = window as unknown as { transitions: number };
     w.transitions = 0;
-    document.addEventListener('transitionstart', (e) => { if ((e as TransitionEvent).propertyName === 'height') w.transitions++; }, true);
+    document.addEventListener('transitionstart', (e) => { if (e.propertyName === 'height') w.transitions++; }, true);
   });
   await page.getByRole('treeitem', { name: 'ingress.yaml' }).click();
   await expect(page.locator('.repo-file-head')).toHaveText('topology/vswitches/ingress.yaml');

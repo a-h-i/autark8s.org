@@ -32,15 +32,15 @@ export type StateFixture = { issues: Record<string, IssueState>; milestones: Rec
 
 export function fixtureSource(fixture: StateFixture): StateSource {
   return {
-    async issue(number) {
+    issue(number) {
       const state = fixture.issues[number];
-      if (!state) throw new Error(`fixture has no issue ${number}`);
-      return state;
+      if (!state) return Promise.reject(new Error(`fixture has no issue ${number}`));
+      return Promise.resolve(state);
     },
-    async milestone(number) {
+    milestone(number) {
       const state = fixture.milestones[number];
-      if (!state) throw new Error(`fixture has no milestone ${number}`);
-      return state;
+      if (!state) return Promise.reject(new Error(`fixture has no milestone ${number}`));
+      return Promise.resolve(state);
     },
   };
 }

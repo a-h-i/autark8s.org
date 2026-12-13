@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { fixtureSource, githubSource, type StateSource } from './github';
+import { fixtureSource, githubSource, type StateFixture, type StateSource } from './github';
 import { parseVision, splitName, type Effect, type Trait } from './schema';
 
 export type MilestoneStatus = 'shipped' | 'next' | 'after';
@@ -79,7 +79,7 @@ export async function buildVision(yamlText: string, source: StateSource): Promis
 
 if (import.meta.main) {
   const fixture = process.env.AUTARK8S_VISION_STATE;
-  const source = fixture ? fixtureSource(JSON.parse(readFileSync(fixture, 'utf8'))) : githubSource();
+  const source = fixture ? fixtureSource(JSON.parse(readFileSync(fixture, 'utf8')) as StateFixture) : githubSource();
   const data = await buildVision(readFileSync('src/data/vision.yaml', 'utf8'), source);
   const out = 'src/generated/vision.json';
   mkdirSync(dirname(out), { recursive: true });

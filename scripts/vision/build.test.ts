@@ -66,11 +66,11 @@ test('a closed GitHub milestone is shipped', async () => {
 });
 
 test('a failed fetch fails the build', async () => {
-  const failing = { issue: async () => { throw new Error('GitHub issues/1: 500'); }, milestone: async () => ({ state: 'open' }) };
+  const failing = { issue: () => Promise.reject(new Error('GitHub issues/1: 500')), milestone: () => Promise.resolve({ state: 'open' }) };
   await expect(buildVision(yaml, failing)).rejects.toThrow('GitHub issues/1: 500');
 });
 
 test('an invalid file fails before any fetch', async () => {
-  const never = { issue: async () => { throw new Error('fetched'); }, milestone: async () => ({ state: 'open' }) };
+  const never = { issue: () => Promise.reject(new Error('fetched')), milestone: () => Promise.resolve({ state: 'open' }) };
   await expect(buildVision(yaml.replace('initiative: b', 'initiative: zzz'), never)).rejects.toThrow('unknown initiative zzz');
 });

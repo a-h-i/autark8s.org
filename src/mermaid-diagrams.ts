@@ -27,7 +27,7 @@ export const mermaidDiagrams = (ctx: { source: string; fileURL: URL | undefined 
     element: {
       filter: ['pre'],
       async visit(node) {
-        const source = mermaidSource(node as unknown as Pre);
+        const source = mermaidSource(node as Pre);
         if (source === undefined) return;
         renderer ??= createMermaidRenderer();
         const prefix = `mermaid-${createHash('sha256').update(source).digest('hex').slice(0, 8)}`;

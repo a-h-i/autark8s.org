@@ -48,15 +48,15 @@ test('files list hosts, clusters by id, then vswitches, with the clusters each t
   expect(byName('ci').yaml.startsWith('name: ci')).toBe(true);
 });
 
-test('trimYaml drops the comment header', async () => {
+test('trimYaml drops the comment header', () => {
   expect(trimYaml('# yaml-language-server: x\n# note\nname: ci\nid: 2\n', 24)).toBe('name: ci\nid: 2');
 });
 
-test('trimYaml cuts at the line limit and marks the cut', async () => {
+test('trimYaml cuts at the line limit and marks the cut', () => {
   expect(trimYaml('a: 1\nb: 2\nc: 3\n', 2)).toBe('a: 1\nb: 2\n…');
 });
 
-test('missing annotated paths are reported', async () => {
+test('missing annotated paths are reported', () => {
   expect(missingPaths(['ansible/', 'gone/'], (p) => p === 'ansible/')).toEqual(['gone/']);
 });
 

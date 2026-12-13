@@ -9,6 +9,9 @@
     "content": "bun scripts/content/build.ts && bun scripts/vision/build.ts",
     "test": "bun test scripts tests/smoke.test.ts tests/animated-size.test.ts tests/host-columns.test.ts tests/redirect-theme.test.ts tests/pagination.test.ts",
     "e2e": "playwright test",
+    "lint": "astro sync && eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "check:dist": "bun scripts/check-dist.ts"
   },
   "dependencies": {
@@ -25,8 +28,16 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.2",
+    "@types/bun": "^1.4.5",
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "prettier": "^3.10.2",
+    "prettier-plugin-astro": "^1.1.2",
     "shiki": "4.6.0",
+    "typescript": "^6",
+    "typescript-eslint": "^8.75.0",
     "yaml": "^2.9.1"
   }
 }

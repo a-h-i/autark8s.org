@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, expect, test } from 'bun:test';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parse } from 'yaml';
@@ -27,7 +27,26 @@ beforeEach(() => {
 });
 
 const text = (path: string) => Bun.file(path).text();
-const frontMatter = (md: string) => parse(md.split('---\n')[1]) as Record<string, any>;
+interface FrontMatter {
+  title: string;
+  banner: { content: string };
+  head: { attrs: { href: string } }[];
+  sidebar: { order: number };
+}
+const frontMatter = (md: string) => parse(md.split('---\n')[1]) as FrontMatter;
+
+interface SidebarEntry {
+  label: string;
+  link?: string;
+  items?: SidebarEntry[];
+}
+interface VersionsJson {
+  versions: unknown[];
+  routes: Record<string, string[]>;
+  index: Record<string, string>;
+  sidebar: Record<string, SidebarEntry[]>;
+}
+const readJson = async <T>(path: string) => JSON.parse(await text(path)) as T;
 
 test('lists tags', async () => {
   expect(await listTags(repo)).toContain('v0.3.0-rc.1');
@@ -78,11 +97,11 @@ test('a minor renders only its own release notes, with a generated index', async
   expect(await text(`${out}/v0.1/releases/index.md`)).toContain('No releases are published for v0.1 yet.');
   expect(await Bun.file(`${out}/v0.1/releases/v0.2.0.md`).exists()).toBe(false);
 
-  const versions = JSON.parse(await text(`${generated}/versions.json`));
+  const versions = await readJson<VersionsJson>(`${generated}/versions.json`);
   expect(versions.versions).toEqual(r.versions.map((version, i) => ({ ...version, slot: ['latest', 'v0.1'][i] })));
   expect(versions.routes.latest).toContain('releases/v0.2.0');
   expect(versions.routes['v0.1']).not.toContain('releases/v0.2.0');
-  const redirects = JSON.parse(await text(`${generated}/redirects.json`));
+  const redirects = await readJson<Record<string, string>>(`${generated}/redirects.json`);
   expect(redirects['/docs/']).toBe('/docs/latest/quickstart/');
   expect(redirects['/docs/runbooks/new-app/']).toBe('/docs/latest/runbooks/new-app/');
 });
@@ -134,12 +153,12 @@ test('a latest minor whose nav index is not a listed page fails naming the minor
 
 test('v0.1 keeps its default routes and v0.2 follows its nav', async () => {
   const r = await buildContent({ repo, out, generated, site });
-  const versions = JSON.parse(await text(`${generated}/versions.json`));
+  const versions = await readJson<VersionsJson>(`${generated}/versions.json`);
   expect(versions.routes['v0.1']).toEqual(['quickstart', 'runbooks', 'runbooks/new-app', 'runbooks/old', 'procedures', 'architecture/layout', 'releases'].sort());
   expect(versions.routes.latest).toContain('architecture/more/why');
   expect(versions.routes.latest).not.toContain('architecture/assets');
   expect(versions.index).toEqual({ latest: 'quickstart', 'v0.1': 'quickstart' });
-  const labels = (items: any[]): string[] => items.flatMap((i) => (i.items ? [i.label, ...labels(i.items)] : [i.label]));
+  const labels = (items: SidebarEntry[]): string[] => items.flatMap((i) => (i.items ? [i.label, ...labels(i.items)] : [i.label]));
   expect(labels(versions.sidebar.latest)).toEqual(['Quickstart', 'Runbooks', 'Runbooks', 'Add an app', 'Procedures', 'Procedures', 'Architecture', 'Layout', 'More', 'Why this exists']);
   expect(versions.sidebar.latest[3].items[0]).toEqual({ label: 'Layout', link: '/docs/latest/architecture/layout/' });
   expect(r.warnings).toEqual([]);
@@ -148,7 +167,7 @@ test('v0.1 keeps its default routes and v0.2 follows its nav', async () => {
 test('web-only pages render and a was: route redirects', async () => {
   await buildContent({ repo, out, generated, site });
   expect(await text(`${out}/latest/architecture/more/why.md`)).toContain('(/docs/latest/architecture/layout/)');
-  const redirects = JSON.parse(await text(`${generated}/redirects.json`));
+  const redirects = await readJson<Record<string, string>>(`${generated}/redirects.json`);
   expect(redirects['/docs/v0.2/runbooks/old-name/']).toBe('/docs/latest/runbooks/new-app/');
   expect(redirects['/docs/runbooks/old-name/']).toBe('/docs/latest/runbooks/new-app/');
 });
@@ -167,7 +186,7 @@ test('an older minor whose nav lists no pages warns and uses the default layout'
   Bun.spawnSync(['sh', '-c', `git checkout -q v0.1.1 && mkdir web-docs && printf 'index: docs/getting-started.md\\nsections: []\\n' > web-docs/nav.yaml && git add -A && git -c user.name=t -c user.email=t@t commit -qm x && git tag -f v0.1.1 && git checkout -q main`], { cwd: bare });
   const r = await buildContent({ repo: bare, out, generated, site });
   expect(r.warnings).toContain('v0.1 nav: lists no pages, using the default layout');
-  expect(JSON.parse(await text(`${generated}/versions.json`)).routes['v0.1']).toContain('runbooks/new-app');
+  expect((await readJson<VersionsJson>(`${generated}/versions.json`)).routes['v0.1']).toContain('runbooks/new-app');
 });
 
 test('the releases index sorts before its notes', async () => {
@@ -203,8 +222,8 @@ test('a ref that is neither a release tag nor main throws', async () => {
 
 test('writes the latest tag topology and checks the annotated paths', async () => {
   await buildContent({ repo, out, generated, site, annotated: () => ['topology/', 'topology/hosts/'] });
-  const topology = JSON.parse(await text(`${generated}/topology.json`));
-  expect(topology.hosts.map((h: { name: string }) => h.name)).toEqual(['host-1', 'host-2', 'host-3', 'host-4']);
+  const topology = await readJson<{ hosts: { name: string }[] }>(`${generated}/topology.json`);
+  expect(topology.hosts.map((h) => h.name)).toEqual(['host-1', 'host-2', 'host-3', 'host-4']);
 });
 
 test('fails when an annotated path is missing from the latest tag', async () => {
@@ -218,7 +237,7 @@ test('a path that exists only at the repo root is not in the project', async () 
 test('writes the latest tag stack and copies its logos', async () => {
   const logos = join(root, `logos-${Date.now()}`);
   await buildContent({ repo, out, generated, logos, site });
-  const stack = JSON.parse(await text(`${generated}/stack.json`));
+  const stack = await readJson<{ absent: boolean; clusters: Record<string, string[]> }>(`${generated}/stack.json`);
   expect(stack.absent).toBe(false);
   expect(stack.clusters.ci).toContain('arc-runners');
   expect(await Bun.file(join(logos, 'cilium/icon-color.svg')).exists()).toBe(true);
