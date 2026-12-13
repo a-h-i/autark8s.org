@@ -126,7 +126,7 @@ test('the CLI terminal sits beside the hero headline on a wide screen', async ({
   const terminal = page.getByRole('figure', { name: /autark8s CLI/ });
   await expect(terminal).toContainText('$ autark8s init infra');
   await expect(terminal).toContainText('created topology/hosts/epyc-7502.yaml');
-  await expect(terminal).toContainText('experimental');
+  await expect(terminal).toContainText('--read-hardware');
   const head = await page.locator('.hero h1').boundingBox();
   const term = await terminal.boundingBox();
   expect(term!.x).toBeGreaterThan(head!.x + head!.width);
