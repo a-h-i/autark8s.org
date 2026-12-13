@@ -25,7 +25,6 @@ traits:
   - {
       id: s-day-two,
       kind: strength,
-      today: true,
       name: Stays with you after the first setup,
       short: Day two covered,
       text: 'What comes after the install is written down: changes, upgrades, faults.',
@@ -33,7 +32,6 @@ traits:
   - {
       id: s-docs,
       kind: strength,
-      today: true,
       name: In-depth documentation and design,
       short: Documented design,
       text: 'Design pages, research notes, runbooks and procedures.',
@@ -41,7 +39,6 @@ traits:
   - {
       id: s-multi-cluster,
       kind: strength,
-      today: true,
       name: Multi-cluster from day one,
       short: Multi-cluster,
       text: Several isolated clusters across shared hosts.,
@@ -49,7 +46,6 @@ traits:
   - {
       id: s-no-mgmt,
       kind: strength,
-      today: true,
       name: No management cluster,
       short: No management cluster,
       text: 'Nothing extra to run, pay for or lose. The tools run from a workstation.',
@@ -57,7 +53,6 @@ traits:
   - {
       id: s-not-scripts,
       kind: strength,
-      today: true,
       name: More than a collection of scripts,
       short: More than scripts,
       text: 'One design from the server to the app, checked and tested as a whole.',
@@ -65,7 +60,6 @@ traits:
   - {
       id: s-practices,
       kind: strength,
-      today: true,
       name: Good standards and practices,
       short: Good practices,
       text: 'Observability, encryption and the like, built in.',
@@ -73,7 +67,6 @@ traits:
   - {
       id: s-production,
       kind: strength,
-      today: true,
       name: Production tested,
       short: Production tested,
       text: The important parts run in production.,
@@ -81,7 +74,6 @@ traits:
   - {
       id: s-reference,
       kind: strength,
-      today: true,
       name: Good as a reference standard,
       short: Reference standard,
       text: 'Worth reading and borrowing from, even without adopting it.',
@@ -89,7 +81,6 @@ traits:
   - {
       id: s-security,
       kind: strength,
-      today: true,
       name: Secure by default,
       short: Secure by default,
       text: A good security posture without extra work.,
@@ -97,7 +88,6 @@ traits:
   - {
       id: n-anywhere,
       kind: strength,
-      today: false,
       name: Runs on any server SSH reaches,
       short: Any server over SSH,
       text: No provider's installer or API needed.,
@@ -105,7 +95,6 @@ traits:
   - {
       id: n-beginner,
       kind: strength,
-      today: false,
       name: Beginner friendly,
       short: Beginner friendly,
       text: 'A goal, not true yet: someone new to this stack can adopt it without esoteric knowledge.',
@@ -113,7 +102,6 @@ traits:
   - {
       id: n-inference,
       kind: strength,
-      today: false,
       name: Private inference on your own hardware,
       short: Private inference,
       text: 'Models served from your own GPUs, for people whose concern is where the data goes, not the token bill.',
@@ -121,7 +109,6 @@ traits:
   - {
       id: n-mixed,
       kind: strength,
-      today: false,
       name: 'VMs, bare metal and cloud nodes in one cluster',
       short: Mixed node kinds,
       text: Including cloud nodes that extend a data plane quickly.,
@@ -129,7 +116,6 @@ traits:
   - {
       id: n-offline,
       kind: strength,
-      today: false,
       name: Can run with no outside service,
       short: Outside services optional,
       text: 'DNS, object storage, sign-in, the Git host, registries and mirrors can each be your own, when you choose.',
@@ -137,7 +123,6 @@ traits:
   - {
       id: n-open,
       kind: strength,
-      today: false,
       name: A project others can find and join,
       short: Open to others,
       text: 'An identity, a site, and a stated way to contribute and report.',
@@ -145,7 +130,6 @@ traits:
   - {
       id: n-runbooks,
       kind: strength,
-      today: false,
       name: Battle-tested runbooks and procedures,
       short: Battle-tested runbooks,
       text: 'A goal, not true yet: every runbook and procedure has been run as written, on real hosts and clusters.',
@@ -153,7 +137,6 @@ traits:
   - {
       id: n-sandbox,
       kind: strength,
-      today: false,
       name: Try it locally before renting anything,
       short: Local trial,
       text: 'Evaluate on a laptop, in VMs.',
@@ -161,7 +144,6 @@ traits:
   - {
       id: n-versions,
       kind: strength,
-      today: false,
       name: 'Updates arrive as versions, not merges',
       short: Versioned updates,
       text: 'Take a release, read what changed, move on.',
@@ -169,7 +151,6 @@ traits:
   - {
       id: d-cognitive,
       kind: drawback,
-      today: true,
       name: High cognitive load,
       short: Cognitive load,
       text: 'A small team may not know Cilium, Talos, AlmaLinux, Ansible and Linux administration.',
@@ -177,15 +158,13 @@ traits:
   - {
       id: d-fork,
       kind: drawback,
-      today: true,
       name: Fork and diverge,
       short: Fork and diverge,
-      text: 'Adopting means copying many files, and updates from upstream can conflict.',
+      text: 'Adopting meant copying many files, and updates could conflict. Releases and the CLI ended that.',
     }
   - {
       id: d-local-storage,
       kind: drawback,
-      today: true,
       name: Storage is local to a node,
       short: Node-local storage,
       text: "A volume lives on one host's drives. Nothing replicates it, and no volume can be shared between nodes.",
@@ -193,7 +172,6 @@ traits:
   - {
       id: d-one-provider,
       kind: drawback,
-      today: true,
       name: Leans on one provider,
       short: One provider,
       text: 'Installing a server and the private switch between hosts were written for Hetzner.',
@@ -201,7 +179,6 @@ traits:
   - {
       id: d-ops-cost,
       kind: drawback,
-      today: true,
       name: Looks like a lot of operations work,
       short: Perceived ops cost,
       text: A team may judge the engineering hours to outweigh the savings.,
@@ -209,7 +186,6 @@ traits:
   - {
       id: x-matrix,
       kind: drawback,
-      today: false,
       name: A wider test matrix,
       short: Wider test matrix,
       text: 'Firmware, providers and node kinds multiply what has to be proven.',
@@ -217,7 +193,6 @@ traits:
   - {
       id: x-promises,
       kind: drawback,
-      today: false,
       name: Compatibility promises,
       short: Compatibility promises,
       text: "Versions, formats and inputs that others depend on can't change freely.",
@@ -225,7 +200,6 @@ traits:
   - {
       id: x-surface,
       kind: drawback,
-      today: false,
       name: More to maintain,
       short: More to maintain,
       text: 'A collection, a CLI, a desktop app and a site each need releases and upkeep.',
@@ -242,7 +216,6 @@ items:
     effects:
       d-one-provider: { e: less, why: "The install no longer needs Hetzner's installer or API." }
       n-anywhere: { e: add }
-      s-production: { e: less, why: Until one real server has gone through the new install. }
       s-security: { e: more, why: 'Every host key on the way is checked, and the passphrase stays in memory.' }
       x-matrix: { e: add, why: 'BIOS and UEFI, one drive and a mirror, the system it starts from.' }
   - id: open-choices
@@ -264,7 +237,11 @@ items:
     initiative: anywhere
     why: "An adopter on their own machines can't add, recreate or retire a host while the documented path assumes Robot."
     issue: 133
-    effects: {}
+    effects:
+      d-one-provider: { e: less, why: "The runbooks no longer need Hetzner's Robot to reset a machine." }
+      n-anywhere: { e: more, why: 'A host is added, recreated and retired the same way anywhere.' }
+      s-day-two: { e: more, why: Recreating and retiring a host are written for any machine. }
+      x-matrix: { e: more, why: "Each provider's rescue system is one more way in to prove." }
   - id: mesh
     name: A mesh between hosts
     short: Host mesh
@@ -447,7 +424,11 @@ items:
     initiative: trust
     why: 'Security: hosts that enforce SELinux, with each collector confined, are part of what makes the platform safe to trust with real workloads.'
     issue: 142
-    effects: {}
+    effects:
+      d-cognitive: { e: more, why: A denial to read when a host blocks something. }
+      s-practices: { e: more }
+      s-security: { e: more, why: 'Hosts enforce SELinux, and each collector is confined.' }
+      x-surface: { e: more, why: 'Policy modules and a package repository to build, sign and keep up.' }
   - id: chaos
     name: Chaos engineering in the tests
     short: Chaos tests
@@ -484,7 +465,11 @@ items:
     initiative: trust
     why: A figure an adopter can rely on before buying anything, and a cheap way to check it.
     issue: 141
-    effects: {}
+    effects:
+      d-ops-cost: { e: less, why: The smallest setup is known before buying anything. }
+      n-beginner: { e: more, why: 'A cheap, known way to try it.' }
+      x-matrix: { e: more, why: A test keeps the figure true on each release. }
+      x-promises: { e: more, why: A published figure has to stay true. }
   - id: tested
     name: Everything tested before outside adoption
     short: Everything tested

@@ -184,6 +184,10 @@
   white-space: nowrap;
   border-right: 1px solid var(--border-strong);
 }
+.v-grid-shipped {
+  margin-left: var(--space-2);
+  color: var(--accent-primary);
+}
 .v-corner {
   position: sticky;
   left: 0;

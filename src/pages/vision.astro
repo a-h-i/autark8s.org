@@ -16,11 +16,9 @@ const hinge = vision.initiatives.find((initiative) => initiative.hinge)!;
 const SYMBOL = { add: '+', more: '↑', less: '↓' } as const;
 const WORD = { add: 'adds', more: 'strengthens or worsens', less: 'weakens or eases' } as const;
 const columns = [
-  { label: 'Strengths today', kind: 'strength', today: true },
-  { label: 'Strengths added', kind: 'strength', today: false },
-  { label: 'Drawbacks today', kind: 'drawback', today: true },
-  { label: 'Drawbacks added', kind: 'drawback', today: false },
-].map((group) => ({ ...group, traits: vision.traits.filter((t) => t.kind === group.kind && t.today === group.today) }));
+  { label: 'Strengths', kind: 'strength' },
+  { label: 'Drawbacks', kind: 'drawback' },
+].map((group) => ({ ...group, traits: vision.traits.filter((t) => t.kind === group.kind) }));
 const effectOf = (itemId: string, traitId: string) =>
   (vision.effects as Record<string, Record<string, { e: keyof typeof SYMBOL; why?: string }>>)[itemId]?.[traitId];
 ---
@@ -129,7 +127,7 @@ const effectOf = (itemId: string, traitId: string) =>
         <h2>What each change does to the project.</h2>
         <p>
           <b>+</b> adds one, <b>↑</b> strengthens a strength or worsens a drawback, <b>↓</b> does the reverse. Hover a
-          mark for the reason.
+          mark for the reason. A row marked shipped has happened; the others are planned.
         </p>
       </div>
       <div class="v-scroll" tabindex="0" role="region" aria-label="Strengths and drawbacks by item">
@@ -161,7 +159,10 @@ const effectOf = (itemId: string, traitId: string) =>
           <tbody>
             {vision.items.map((item) => (
               <tr>
-                <th scope="row">{item.short}</th>
+                <th scope="row">
+                  {item.short}
+                  {item.shipped && <span class="v-badge v-grid-shipped">shipped</span>}
+                </th>
                 {columns.flatMap((group) =>
                   group.traits.map((trait) => {
                     const effect = effectOf(item.id, trait.id);

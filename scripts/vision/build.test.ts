@@ -7,7 +7,7 @@ initiatives:
   - { id: a, name: From one to two, short: A, role: R, text: T, hinge: true }
   - { id: b, name: From three to four, short: B, role: R, text: T }
 traits:
-  - { id: t1, kind: strength, today: true, name: N, short: S, text: X }
+  - { id: t1, kind: strength, name: N, short: S, text: X }
 items:
   - { id: done, name: N, short: S, summary: Y, initiative: a, why: W, issue: 1, effects: {} }
   - { id: dropped, name: N, short: S, summary: Y, initiative: a, why: W, issue: 2, effects: {} }

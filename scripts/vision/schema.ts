@@ -5,7 +5,6 @@ export type Initiative = { id: string; name: string; short: string; role: string
 export type Trait = {
   id: string;
   kind: 'strength' | 'drawback';
-  today: boolean;
   name: string;
   short: string;
   text: string;
