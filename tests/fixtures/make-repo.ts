@@ -52,6 +52,18 @@ flowchart TD
   check{"Known key?"} -- no --> refuse["Refuse the server"]:::refuse
   check -- yes --> install["Install"]:::stop
 \`\`\`
+
+<!-- tabs -->
+**mise** (default)
+
+\`\`\`sh
+mise use -g github:a-h-i/autark8s
+\`\`\`
+
+**Release archive**
+
+Download the archive and put \`bin/autark8s\` on your \`PATH\`.
+<!-- /tabs -->
 `;
 
 function newApp(link: string): string {

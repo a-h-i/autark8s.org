@@ -5,6 +5,7 @@ import { annotatedPaths } from '../../src/data/repo-tree';
 import { exportTree, listTags, run } from './git';
 import { rewriteLinks, type LinkContext } from './links';
 import { titleOf, toPage } from './page';
+import { tabGroups, TabsError } from './tabs';
 import { defaultNav, parseNav, resolveNav, type Nav, type ResolvedNav, type SidebarItem } from './nav';
 import { redirectsFor } from './redirects';
 import { releaseFilesFor, releaseRoute } from './releases';
@@ -70,6 +71,19 @@ async function readNav(dir: string, files: string[], minor: string, problems: st
   }
 }
 
+// A malformed tab group fails the build in the latest minor; an older minor warns and keeps the markers as plain text.
+function withTabs(source: string, where: string, problems: string[], latest: boolean): string {
+  try {
+    return tabGroups(source);
+  } catch (error) {
+    if (!(error instanceof TabsError)) throw error;
+    const message = `${where}:${error.line}: ${error.message}`;
+    if (latest) throw new Error(message);
+    problems.push(message);
+    return source;
+  }
+}
+
 const filePath = (page: Page): string => `${page.route}.md`;
 
 function write(path: string, text: string): void {
@@ -130,7 +144,8 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
       const { minor } = set.version;
       const releaseLinks: { text: string; route: string; order: number }[] = [];
       for (const page of set.pages) {
-        const source = readFileSync(join(set.dir, page.path), 'utf8').replaceAll(TAG_MARKER, tagOf(set.version));
+        const raw = readFileSync(join(set.dir, page.path), 'utf8').replaceAll(TAG_MARKER, tagOf(set.version));
+        const source = withTabs(raw, `${minor} ${page.path}`, warnings, set.version.latest);
         const title = titleOf(source);
         if (!title) throw new Error(`${minor} ${page.path}: page has no # heading`);
         const ctx: LinkContext = {

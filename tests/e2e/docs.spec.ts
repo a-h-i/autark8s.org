@@ -137,3 +137,32 @@ test('the picker marks the latest version on a latest page', async ({ page }) =>
   await page.goto('/docs/latest/runbooks/new-app/');
   await expect(page.getByLabel('Version').locator('option:checked')).toHaveText('v0.2 (latest)');
 });
+
+test('a tab group shows one panel and switches by click and arrow keys', async ({ page }) => {
+  await page.goto('/docs/latest/architecture/more/why/');
+  const tabs = page.getByRole('tab');
+  await expect(tabs).toHaveText(['mise', 'Release archive']);
+  await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
+  const mise = page.getByRole('tabpanel', { name: 'mise' });
+  const archive = page.getByRole('tabpanel', { name: 'Release archive' });
+  await expect(mise.locator('.expressive-code')).toBeVisible();
+  await expect(archive).toBeHidden();
+  await tabs.nth(1).click();
+  await expect(archive).toBeVisible();
+  await expect(mise).toBeHidden();
+  await tabs.nth(1).press('ArrowLeft');
+  await expect(tabs.first()).toBeFocused();
+  await expect(mise).toBeVisible();
+});
+
+test('without JavaScript every tab shows under its label', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto('/docs/latest/architecture/more/why/');
+  await expect(page.getByRole('tablist')).toBeHidden();
+  await expect(page.locator('.tabs-label')).toHaveText(['mise', 'Release archive']);
+  await expect(page.locator('.tabs-panel')).toHaveCount(2);
+  await expect(page.locator('.tabs-panel').first()).toBeVisible();
+  await expect(page.locator('.tabs-panel').last()).toBeVisible();
+  await context.close();
+});
