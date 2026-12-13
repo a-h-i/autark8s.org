@@ -408,7 +408,7 @@ items:
   - id: first-downstream
     name: A production setup as the first downstream
     short: First downstream
-    summary: 'autark8s was extracted from a private setup that runs in production. That setup now takes its updates from autark8s releases, as any adopter does.'
+    summary: 'autark8s was first built for a private setup that runs in production. That setup now takes its updates from autark8s releases, as any adopter does.'
     initiative: trust
     why: 'A real setup takes its updates from autark8s, so what ships is what runs in production.'
     release: v0.0.2
