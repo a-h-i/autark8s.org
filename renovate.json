@@ -1,0 +1,24 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "minimumReleaseAge": "3 days",
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
+  "osvVulnerabilityAlerts": true,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The Renovate version the renovate workflow runs",
+      "managerFilePatterns": ["/^\\.github/workflows/renovate\\.yaml$/"],
+      "matchStrings": ["renovate-version: (?<currentValue>\\S+)"],
+      "depNameTemplate": "renovate",
+      "datasourceTemplate": "npm"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "playwright and @playwright/test are one version: the browsers installed come from playwright",
+      "matchDepNames": ["playwright", "@playwright/test"],
+      "groupName": "playwright"
+    }
+  ]
+}
