@@ -11,9 +11,16 @@ type NavEntry = PageEntry | GlobEntry | GroupEntry;
 type NavSection = { label: string; route?: string; index?: string; pages: NavEntry[] };
 export type Nav = { index: string; sections: NavSection[]; exclude: string[] };
 
-export type ResolvedNav = { pages: NavPage[]; index: NavPage; sidebar: SidebarItem[]; redirects: Record<string, string>; errors: string[] };
+export type ResolvedNav = {
+  pages: NavPage[];
+  index: NavPage;
+  sidebar: SidebarItem[];
+  redirects: Record<string, string>;
+  errors: string[];
+};
 
-const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 function fail(where: string, message: string): never {
   throw new Error(`nav.yaml ${where}: ${message}`);
@@ -42,7 +49,12 @@ function parseEntry(value: unknown, where: string): NavEntry {
   if (!isObject(value)) return fail(where, 'expected a path or a mapping');
   if ('group' in value) {
     checkKeys(value, ['group', 'route', 'index', 'pages'], where);
-    return { group: text(value.group, `${where}.group`), route: optionalText(value.route, `${where}.route`), index: optionalText(value.index, `${where}.index`), pages: parseEntries(value.pages, `${where}.pages`) };
+    return {
+      group: text(value.group, `${where}.group`),
+      route: optionalText(value.route, `${where}.route`),
+      index: optionalText(value.index, `${where}.index`),
+      pages: parseEntries(value.pages, `${where}.pages`),
+    };
   }
   if ('glob' in value) {
     checkKeys(value, ['glob'], where);
@@ -97,22 +109,41 @@ function humanise(name: string): string {
 // The layout used for a tag without web-docs/nav.yaml, given every file at the tag.
 export function defaultNav(files: string[]): Nav {
   const has = (path: string) => files.includes(path);
-  const folders = [...new Set(files.filter((f) => /^design\/(?!assets\/)[^/]+\/.+\.md$/.test(f)).map((f) => f.split('/')[1]))].sort();
+  const folders = [
+    ...new Set(files.filter((f) => /^design\/(?!assets\/)[^/]+\/.+\.md$/.test(f)).map((f) => f.split('/')[1])),
+  ].sort();
   const folder = (name: string): NavSection | null => {
     const prefix = `docs/${name}/`;
-    if (!files.some((f) => f.startsWith(prefix) && f.endsWith('.md') && !f.slice(prefix.length).includes('/'))) return null;
-    return { label: humanise(name), route: name, index: has(`${prefix}README.md`) ? `${prefix}README.md` : undefined, pages: [{ glob: `${prefix}*.md` }] };
+    if (!files.some((f) => f.startsWith(prefix) && f.endsWith('.md') && !f.slice(prefix.length).includes('/')))
+      return null;
+    return {
+      label: humanise(name),
+      route: name,
+      index: has(`${prefix}README.md`) ? `${prefix}README.md` : undefined,
+      pages: [{ glob: `${prefix}*.md` }],
+    };
   };
-  const architecture: NavSection | null = files.some((f) => /^design\/[^/]+\.md$/.test(f)) || folders.length
-    ? {
-        label: 'Architecture',
-        route: 'architecture',
-        index: has('design/README.md') ? 'design/README.md' : undefined,
-        pages: [{ glob: 'design/*.md' }, ...folders.map((name) => ({ group: humanise(name), route: name.toLowerCase(), index: has(`design/${name}/README.md`) ? `design/${name}/README.md` : undefined, pages: [{ glob: `design/${name}/*.md` }] }))],
-      }
-    : null;
+  const architecture: NavSection | null =
+    files.some((f) => /^design\/[^/]+\.md$/.test(f)) || folders.length
+      ? {
+          label: 'Architecture',
+          route: 'architecture',
+          index: has('design/README.md') ? 'design/README.md' : undefined,
+          pages: [
+            { glob: 'design/*.md' },
+            ...folders.map((name) => ({
+              group: humanise(name),
+              route: name.toLowerCase(),
+              index: has(`design/${name}/README.md`) ? `design/${name}/README.md` : undefined,
+              pages: [{ glob: `design/${name}/*.md` }],
+            })),
+          ],
+        }
+      : null;
   const sections = [
-    has('docs/getting-started.md') ? { label: 'Quickstart', pages: [{ page: 'docs/getting-started.md', route: 'quickstart' }] } : null,
+    has('docs/getting-started.md')
+      ? { label: 'Quickstart', pages: [{ page: 'docs/getting-started.md', route: 'quickstart' }] }
+      : null,
     folder('runbooks'),
     folder('procedures'),
     folder('troubleshooting'),
@@ -144,7 +175,11 @@ export function resolveNav(nav: Nav, files: string[], titleOf: (path: string) =>
       return [];
     }
     const name = posix.basename(path, '.md').toLowerCase();
-    const route = set.route ? joinRoute(container, set.route) : name === 'readme' ? container : joinRoute(container, name);
+    const route = set.route
+      ? joinRoute(container, set.route)
+      : name === 'readme'
+        ? container
+        : joinRoute(container, name);
     if (reserved(route)) {
       errors.push(`route ${route} of ${path} is reserved for the releases`);
       return [];
@@ -171,16 +206,24 @@ export function resolveNav(nav: Nav, files: string[], titleOf: (path: string) =>
           .flatMap((file) => addPage(file, container));
       }
       const route = joinRoute(container, entry.route);
-      const items = [...(entry.index ? addPage(entry.index, container, { route: entry.route }) : []), ...addEntries(entry.pages, route)];
+      const items = [
+        ...(entry.index ? addPage(entry.index, container, { route: entry.route }) : []),
+        ...addEntries(entry.pages, route),
+      ];
       return items.length ? [{ label: entry.group, items }] : [];
     });
 
   const sidebar = nav.sections.flatMap((section): SidebarItem[] => {
     const route = section.route ?? '';
     if (section.index && !section.route) errors.push(`section ${section.label} has an index but no route`);
-    const items = [...(section.index ? addPage(section.index, '', { route: section.route }) : []), ...addEntries(section.pages, route)];
+    const items = [
+      ...(section.index ? addPage(section.index, '', { route: section.route }) : []),
+      ...addEntries(section.pages, route),
+    ];
     if (!items.length) return [];
-    return items.length === 1 && !section.route && 'link' in items[0] ? [{ label: section.label, link: items[0].link }] : [{ label: section.label, items }];
+    return items.length === 1 && !section.route && 'link' in items[0]
+      ? [{ label: section.label, link: items[0].link }]
+      : [{ label: section.label, items }];
   });
 
   const redirects: Record<string, string> = {};

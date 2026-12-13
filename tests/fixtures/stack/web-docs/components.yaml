@@ -9,7 +9,8 @@ fixed:
   node:
     - { label: Talos Linux, logo: talos/logo.svg }
 logos:
-  topolvm/logo.svg: { backing: light, crop: { x: 28, y: 23.3, w: 104, h: 104, image_width: 419.72, image_height: 158.11 } }
+  topolvm/logo.svg:
+    { backing: light, crop: { x: 28, y: 23.3, w: 104, h: 104, image_width: 419.72, image_height: 158.11 } }
 components:
   lgtm: { label: LGTM stack, layer: apps, logo: grafana/icon.svg }
   forgejo: { label: Forgejo, layer: apps }

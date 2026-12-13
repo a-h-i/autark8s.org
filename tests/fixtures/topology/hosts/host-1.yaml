@@ -18,13 +18,13 @@ storage:
 hardware:
   memory_mib: 128636
   uplink:
-    mac: "00:00:5e:00:53:01"
+    mac: '00:00:5e:00:53:01'
   drives:
     - id: nvme-EXAMPLE_NVME_960GB_S0000001
       capacity_gib: 894
       type: nvme
-      model: "EXAMPLE NVME 960GB"
+      model: 'EXAMPLE NVME 960GB'
     - id: nvme-EXAMPLE_NVME_960GB_S0000002
       capacity_gib: 894
       type: nvme
-      model: "EXAMPLE NVME 960GB"
+      model: 'EXAMPLE NVME 960GB'

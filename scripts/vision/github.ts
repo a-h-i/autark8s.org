@@ -8,7 +8,10 @@ export type StateSource = {
 const REPO = 'a-h-i/autark8s';
 
 async function get(path: string, token: string | undefined): Promise<Record<string, unknown>> {
-  const headers: Record<string, string> = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+  const headers: Record<string, string> = {
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+  };
   if (token) headers.Authorization = `Bearer ${token}`;
   const response = await fetch(`https://api.github.com/repos/${REPO}/${path}`, { headers });
   if (!response.ok) throw new Error(`GitHub ${path}: ${response.status} ${response.statusText}`);

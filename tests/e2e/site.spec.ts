@@ -37,6 +37,8 @@ test('no third-party requests at runtime', async ({ page, baseURL }) => {
   await page.waitForLoadState('networkidle');
 
   expect(urls.length).toBeGreaterThan(0);
-  const foreign = urls.filter((url) => !url.startsWith('data:') && !url.startsWith('blob:') && new URL(url).origin !== origin);
+  const foreign = urls.filter(
+    (url) => !url.startsWith('data:') && !url.startsWith('blob:') && new URL(url).origin !== origin,
+  );
   expect(foreign).toEqual([]);
 });

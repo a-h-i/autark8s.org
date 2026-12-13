@@ -82,7 +82,9 @@ test('renders sections, README as index, and rewrites links', async () => {
   expect(page).toContain('(/docs/latest/architecture/layout/#names)');
   expect(await text(`${out}/latest/runbooks.md`)).toContain('(/docs/latest/runbooks/new-app/)');
   expect(await text(`${out}/latest/quickstart.md`)).toContain('(/docs/latest/runbooks/)');
-  expect(await text(`${out}/latest/architecture/layout.md`)).toContain('https://github.com/a-h-i/autark8s/blob/v0.2.0/topology/README.md');
+  expect(await text(`${out}/latest/architecture/layout.md`)).toContain(
+    'https://github.com/a-h-i/autark8s/blob/v0.2.0/topology/README.md',
+  );
   expect(await Bun.file(`${out}/latest/architecture/assets/index.md`).exists()).toBe(false);
 });
 
@@ -112,25 +114,45 @@ test('an unresolved link warns on an older minor', async () => {
 });
 
 test('an unresolved link fails on the latest minor', async () => {
-  await expect(buildContent({ repo: brokenLatest, out, generated, site })).rejects.toThrow('v0.2 runbooks/new-app: ../procedures/gone.md');
+  await expect(buildContent({ repo: brokenLatest, out, generated, site })).rejects.toThrow(
+    'v0.2 runbooks/new-app: ../procedures/gone.md',
+  );
 });
 
 test('a page without a heading fails naming the minor and path', async () => {
   const repoNoTitle = join(root, 'no-title');
   makeRepo(repoNoTitle);
-  Bun.spawnSync(['sh', '-c', `printf 'no heading\\n' > docs/procedures/README.md && git add -A && git -c user.name=t -c user.email=t@t commit -qm x && git tag -f v0.2.0`], { cwd: repoNoTitle });
-  await expect(buildContent({ repo: repoNoTitle, out, generated, site })).rejects.toThrow('v0.2 docs/procedures/README.md');
+  Bun.spawnSync(
+    [
+      'sh',
+      '-c',
+      `printf 'no heading\\n' > docs/procedures/README.md && git add -A && git -c user.name=t -c user.email=t@t commit -qm x && git tag -f v0.2.0`,
+    ],
+    { cwd: repoNoTitle },
+  );
+  await expect(buildContent({ repo: repoNoTitle, out, generated, site })).rejects.toThrow(
+    'v0.2 docs/procedures/README.md',
+  );
 });
 
 const withBrokenTabs = (name: string, tag: string) => {
   const dir = join(root, name);
   makeRepo(dir);
-  Bun.spawnSync(['sh', '-c', `printf '# Procedures\\n\\n<!-- tabs -->\\n**A**\\n\\nbody\\n' > docs/procedures/README.md && git add -A && git -c user.name=t -c user.email=t@t commit -qm x && git tag -f ${tag}`], { cwd: dir });
+  Bun.spawnSync(
+    [
+      'sh',
+      '-c',
+      `printf '# Procedures\\n\\n<!-- tabs -->\\n**A**\\n\\nbody\\n' > docs/procedures/README.md && git add -A && git -c user.name=t -c user.email=t@t commit -qm x && git tag -f ${tag}`,
+    ],
+    { cwd: dir },
+  );
   return dir;
 };
 
 test('a malformed tab group fails on the latest minor naming the file and line', async () => {
-  await expect(buildContent({ repo: withBrokenTabs('tabs-latest', 'v0.2.0'), out, generated, site })).rejects.toThrow('v0.2 docs/procedures/README.md:3: <!-- tabs --> has no closing <!-- /tabs -->');
+  await expect(buildContent({ repo: withBrokenTabs('tabs-latest', 'v0.2.0'), out, generated, site })).rejects.toThrow(
+    'v0.2 docs/procedures/README.md:3: <!-- tabs --> has no closing <!-- /tabs -->',
+  );
 });
 
 test('a malformed tab group warns on an older minor and the page keeps its text', async () => {
@@ -147,19 +169,50 @@ test('a tab group is rendered into the page', async () => {
 test('a latest minor whose nav index is not a listed page fails naming the minor', async () => {
   const repoNoQuickstart = join(root, 'no-quickstart');
   makeRepo(repoNoQuickstart);
-  Bun.spawnSync(['sh', '-c', `git rm -q docs/getting-started.md && git -c user.name=t -c user.email=t@t commit -qm x && git tag -f v0.2.0`], { cwd: repoNoQuickstart });
-  await expect(buildContent({ repo: repoNoQuickstart, out, generated, site })).rejects.toThrow('v0.2 nav: index docs/getting-started.md is not a listed page');
+  Bun.spawnSync(
+    [
+      'sh',
+      '-c',
+      `git rm -q docs/getting-started.md && git -c user.name=t -c user.email=t@t commit -qm x && git tag -f v0.2.0`,
+    ],
+    { cwd: repoNoQuickstart },
+  );
+  await expect(buildContent({ repo: repoNoQuickstart, out, generated, site })).rejects.toThrow(
+    'v0.2 nav: index docs/getting-started.md is not a listed page',
+  );
 });
 
 test('v0.1 keeps its default routes and v0.2 follows its nav', async () => {
   const r = await buildContent({ repo, out, generated, site });
   const versions = await readJson<VersionsJson>(`${generated}/versions.json`);
-  expect(versions.routes['v0.1']).toEqual(['quickstart', 'runbooks', 'runbooks/new-app', 'runbooks/old', 'procedures', 'architecture/layout', 'releases'].sort());
+  expect(versions.routes['v0.1']).toEqual(
+    [
+      'quickstart',
+      'runbooks',
+      'runbooks/new-app',
+      'runbooks/old',
+      'procedures',
+      'architecture/layout',
+      'releases',
+    ].sort(),
+  );
   expect(versions.routes.latest).toContain('architecture/more/why');
   expect(versions.routes.latest).not.toContain('architecture/assets');
   expect(versions.index).toEqual({ latest: 'quickstart', 'v0.1': 'quickstart' });
-  const labels = (items: SidebarEntry[]): string[] => items.flatMap((i) => (i.items ? [i.label, ...labels(i.items)] : [i.label]));
-  expect(labels(versions.sidebar.latest)).toEqual(['Quickstart', 'Runbooks', 'Runbooks', 'Add an app', 'Procedures', 'Procedures', 'Architecture', 'Layout', 'More', 'Why this exists']);
+  const labels = (items: SidebarEntry[]): string[] =>
+    items.flatMap((i) => (i.items ? [i.label, ...labels(i.items)] : [i.label]));
+  expect(labels(versions.sidebar.latest)).toEqual([
+    'Quickstart',
+    'Runbooks',
+    'Runbooks',
+    'Add an app',
+    'Procedures',
+    'Procedures',
+    'Architecture',
+    'Layout',
+    'More',
+    'Why this exists',
+  ]);
   expect(versions.sidebar.latest[3].items[0]).toEqual({ label: 'Layout', link: '/docs/latest/architecture/layout/' });
   expect(r.warnings).toEqual([]);
 });
@@ -175,7 +228,14 @@ test('web-only pages render and a was: route redirects', async () => {
 test('a nav error warns on an older minor', async () => {
   const bad = join(root, 'bad-old-nav');
   makeRepo(bad);
-  Bun.spawnSync(['sh', '-c', `git checkout -q v0.1.1 && printf 'sections: nope\\n' > web-docs-tmp && mkdir web-docs && mv web-docs-tmp web-docs/nav.yaml && git add -A && git -c user.name=t -c user.email=t@t commit -qm x && git tag -f v0.1.1 && git checkout -q main`], { cwd: bad });
+  Bun.spawnSync(
+    [
+      'sh',
+      '-c',
+      `git checkout -q v0.1.1 && printf 'sections: nope\\n' > web-docs-tmp && mkdir web-docs && mv web-docs-tmp web-docs/nav.yaml && git add -A && git -c user.name=t -c user.email=t@t commit -qm x && git tag -f v0.1.1 && git checkout -q main`,
+    ],
+    { cwd: bad },
+  );
   const r = await buildContent({ repo: bad, out, generated, site });
   expect(r.warnings.some((w) => w.startsWith('v0.1 nav: '))).toBe(true);
 });
@@ -183,7 +243,14 @@ test('a nav error warns on an older minor', async () => {
 test('an older minor whose nav lists no pages warns and uses the default layout', async () => {
   const bare = join(root, 'empty-old-nav');
   makeRepo(bare);
-  Bun.spawnSync(['sh', '-c', `git checkout -q v0.1.1 && mkdir web-docs && printf 'index: docs/getting-started.md\\nsections: []\\n' > web-docs/nav.yaml && git add -A && git -c user.name=t -c user.email=t@t commit -qm x && git tag -f v0.1.1 && git checkout -q main`], { cwd: bare });
+  Bun.spawnSync(
+    [
+      'sh',
+      '-c',
+      `git checkout -q v0.1.1 && mkdir web-docs && printf 'index: docs/getting-started.md\\nsections: []\\n' > web-docs/nav.yaml && git add -A && git -c user.name=t -c user.email=t@t commit -qm x && git tag -f v0.1.1 && git checkout -q main`,
+    ],
+    { cwd: bare },
+  );
   const r = await buildContent({ repo: bare, out, generated, site });
   expect(r.warnings).toContain('v0.1 nav: lists no pages, using the default layout');
   expect((await readJson<VersionsJson>(`${generated}/versions.json`)).routes['v0.1']).toContain('runbooks/new-app');
@@ -207,7 +274,9 @@ test('main beside tags is a dev set that is not latest', async () => {
     { minor: 'v0.2', tag: 'v0.2.0', latest: true },
     { minor: 'dev', tag: 'main', latest: false },
   ]);
-  expect(frontMatter(await text(`${out}/dev/quickstart.md`)).banner.content).toContain("You're reading dev; the latest is");
+  expect(frontMatter(await text(`${out}/dev/quickstart.md`)).banner.content).toContain(
+    "You're reading dev; the latest is",
+  );
 });
 
 test('a page reads the release tag of its set in place of the marker, and on main the latest release', async () => {
@@ -217,7 +286,9 @@ test('a page reads the release tag of its set in place of the marker, and on mai
 });
 
 test('a ref that is neither a release tag nor main throws', async () => {
-  await expect(buildContent({ repo, refs: ['v0.2.0', 'feature-x'], out, generated, site })).rejects.toThrow('feature-x');
+  await expect(buildContent({ repo, refs: ['v0.2.0', 'feature-x'], out, generated, site })).rejects.toThrow(
+    'feature-x',
+  );
 });
 
 test('writes the latest tag topology and checks the annotated paths', async () => {
@@ -227,11 +298,15 @@ test('writes the latest tag topology and checks the annotated paths', async () =
 });
 
 test('fails when an annotated path is missing from the latest tag', async () => {
-  await expect(buildContent({ repo, out, generated, site, annotated: () => ['topology/', 'gone/'] })).rejects.toThrow('gone/');
+  await expect(buildContent({ repo, out, generated, site, annotated: () => ['topology/', 'gone/'] })).rejects.toThrow(
+    'gone/',
+  );
 });
 
 test('a path that exists only at the repo root is not in the project', async () => {
-  await expect(buildContent({ repo, out, generated, site, annotated: () => ['topology/', 'docs/'] })).rejects.toThrow('docs/');
+  await expect(buildContent({ repo, out, generated, site, annotated: () => ['topology/', 'docs/'] })).rejects.toThrow(
+    'docs/',
+  );
 });
 
 test('writes the latest tag stack and copies its logos', async () => {

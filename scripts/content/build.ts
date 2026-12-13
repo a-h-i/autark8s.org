@@ -14,7 +14,15 @@ import { copyLogos, readStack } from './stack';
 import { writeSecurityTxt } from './security';
 import { LATEST, selectVersions, slotOf, type Version } from './versions';
 
-export type BuildOptions = { repo: string; refs?: string[]; out: string; generated: string; logos?: string; site: string; annotated?: (clusters: string[], hosts: string[]) => string[] };
+export type BuildOptions = {
+  repo: string;
+  refs?: string[];
+  out: string;
+  generated: string;
+  logos?: string;
+  site: string;
+  annotated?: (clusters: string[], hosts: string[]) => string[];
+};
 export type BuildResult = { versions: Version[]; warnings: string[] };
 
 type Page = { path: string; route: string; order?: number };
@@ -30,7 +38,8 @@ const UPGRADE_FILE = /^docs\/releases\/upgrading-from-(v\d+\.\d+)\.md$/;
 async function chooseVersions(repo: string, refs?: string[]): Promise<Version[]> {
   if (!refs) return selectVersions(await listTags(repo));
   for (const ref of refs) {
-    if (ref !== DEV_REF && !RELEASE_TAG.test(ref)) throw new Error(`AUTARK8S_REFS entry is neither a vX.Y.Z tag nor main: ${ref}`);
+    if (ref !== DEV_REF && !RELEASE_TAG.test(ref))
+      throw new Error(`AUTARK8S_REFS entry is neither a vX.Y.Z tag nor main: ${ref}`);
   }
   const released = selectVersions(refs);
   if (!refs.includes(DEV_REF)) return released;
@@ -44,7 +53,11 @@ async function listFiles(dir: string): Promise<string[]> {
 }
 
 function planPages(version: Version, files: string[], minors: string[], nav: ResolvedNav): Page[] {
-  const releases = releaseFilesFor(version.minor, files, minors).map((file) => ({ path: file.path, route: releaseRoute(file.path), order: file.order }));
+  const releases = releaseFilesFor(version.minor, files, minors).map((file) => ({
+    path: file.path,
+    route: releaseRoute(file.path),
+    order: file.order,
+  }));
   return [...nav.pages.map(({ path, route }) => ({ path, route })), ...releases];
 }
 
@@ -57,7 +70,8 @@ function releaseMinorOf(path: string, minors: string[]): string | null {
 
 function routeMap(files: string[], pages: Page[]): Map<string, string> {
   const routes = new Map(pages.map((page) => [page.path, page.route]));
-  const rendered = (path: string) => (path.startsWith('docs/releases/') && path.endsWith('.md') ? releaseRoute(path) : '');
+  const rendered = (path: string) =>
+    path.startsWith('docs/releases/') && path.endsWith('.md') ? releaseRoute(path) : '';
   return new Map(files.map((path) => [path, routes.get(path) ?? rendered(path)]));
 }
 
@@ -108,7 +122,8 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
   const minors = versions.filter((v) => v.minor !== 'dev').map((v) => v.minor);
   const latest = versions.find((v) => v.latest);
   if (!latest) throw new Error('no versions to build');
-  const tagOf = (version: Version) => (version.minor !== 'dev' ? version.tag : latest.minor !== 'dev' ? latest.tag : 'dev');
+  const tagOf = (version: Version) =>
+    version.minor !== 'dev' ? version.tag : latest.minor !== 'dev' ? latest.tag : 'dev';
   const slots = new Map(versions.map((version) => [version.minor, slotOf(version)]));
   const slot = (minor: string) => slots.get(minor) ?? minor;
   const temp = mkdtempSync(join(tmpdir(), 'autark8s-content-'));
@@ -122,7 +137,8 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
       const dir = join(temp, minor);
       await exportTree(repo, version.tag, dir);
       const files = await listFiles(dir);
-      const resolve = (nav: Nav) => resolveNav(nav, files, (path) => titleOf(readFileSync(join(dir, path), 'utf8')), slot(minor));
+      const resolve = (nav: Nav) =>
+        resolveNav(nav, files, (path) => titleOf(readFileSync(join(dir, path), 'utf8')), slot(minor));
       let nav = resolve(readNav(dir, files, minor, problems));
       problems.push(...nav.errors.map((message) => `${minor} nav: ${message}`));
       if (!nav.pages.length && !version.latest) {
@@ -134,7 +150,9 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
       sets.push({ version, dir, pages, routes: routeMap(files, pages), nav });
     }
     if (errors.length) throw new Error(`nav errors in the latest minor:\n${errors.join('\n')}`);
-    const routesByMinor = new Map(sets.map((set) => [set.version.minor, new Set([...set.pages.map((p) => p.route), 'releases'])]));
+    const routesByMinor = new Map(
+      sets.map((set) => [set.version.minor, new Set([...set.pages.map((p) => p.route), 'releases'])]),
+    );
     const latestSet = sets.find((set) => set.version.latest)!;
     const latestRoutes = routesByMinor.get(latest.minor)!;
     const indexes = Object.fromEntries(sets.map((set) => [set.version.minor, set.nav.index.route]));
@@ -157,21 +175,28 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
           slotOf: slot,
         };
         const rewritten = rewriteLinks(source, ctx);
-        for (const href of rewritten.unresolved) (set.version.latest ? errors : warnings).push(`${minor} ${page.route}: ${href}`);
+        for (const href of rewritten.unresolved)
+          (set.version.latest ? errors : warnings).push(`${minor} ${page.route}: ${href}`);
 
         const inLatest = latestRoutes.has(page.route);
         const own = `${site}/docs/${slot(minor)}/${page.route}/`;
         write(
           join(out, slot(minor), filePath(page)),
           toPage(rewritten.markdown, {
-            banner: set.version.latest ? undefined : bannerFor(minor, latest.minor, inLatest ? page.route : indexes[latest.minor]),
+            banner: set.version.latest
+              ? undefined
+              : bannerFor(minor, latest.minor, inLatest ? page.route : indexes[latest.minor]),
             canonical: inLatest ? `${site}/docs/${LATEST}/${page.route}/` : own,
             order: page.order,
           }),
         );
         if (page.order !== undefined) {
           const upgrade = UPGRADE_FILE.test(page.path);
-          releaseLinks.push({ text: upgrade ? title : basename(page.path, '.md'), route: page.route, order: page.order });
+          releaseLinks.push({
+            text: upgrade ? title : basename(page.path, '.md'),
+            route: page.route,
+            order: page.order,
+          });
         }
       }
       releaseLinks.sort((a, b) => a.order - b.order);
@@ -189,20 +214,38 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
 
     mkdirSync(generated, { recursive: true });
     const routes = Object.fromEntries([...routesByMinor].map(([minor, set]) => [slot(minor), [...set].sort()]));
-    const sidebar: Record<string, SidebarItem[]> = Object.fromEntries(sets.map((set) => [slotOf(set.version), set.nav.sidebar]));
+    const sidebar: Record<string, SidebarItem[]> = Object.fromEntries(
+      sets.map((set) => [slotOf(set.version), set.nav.sidebar]),
+    );
     const index = Object.fromEntries(Object.entries(indexes).map(([minor, route]) => [slot(minor), route]));
     const unversioned = Object.fromEntries(
       latestSet.nav.pages.flatMap((page) =>
-        page.was.flatMap((was) => [`/docs/${was}/`, `/docs/${latest.minor}/${was}/`].map((from) => [from, `/docs/${LATEST}/${page.route}/`])),
+        page.was.flatMap((was) =>
+          [`/docs/${was}/`, `/docs/${latest.minor}/${was}/`].map((from) => [from, `/docs/${LATEST}/${page.route}/`]),
+        ),
       ),
     );
-    const renames = Object.fromEntries([...sets.flatMap((set) => Object.entries(set.nav.redirects)), ...Object.entries(unversioned)]);
-    writeFileSync(join(generated, 'versions.json'), `${JSON.stringify({ versions: versions.map((version) => ({ ...version, slot: slotOf(version) })), routes, sidebar, index }, null, 2)}\n`);
-    writeFileSync(join(generated, 'redirects.json'), `${JSON.stringify(redirectsFor(versions, routes, index, renames), null, 2)}\n`);
+    const renames = Object.fromEntries([
+      ...sets.flatMap((set) => Object.entries(set.nav.redirects)),
+      ...Object.entries(unversioned),
+    ]);
+    writeFileSync(
+      join(generated, 'versions.json'),
+      `${JSON.stringify({ versions: versions.map((version) => ({ ...version, slot: slotOf(version) })), routes, sidebar, index }, null, 2)}\n`,
+    );
+    writeFileSync(
+      join(generated, 'redirects.json'),
+      `${JSON.stringify(redirectsFor(versions, routes, index, renames), null, 2)}\n`,
+    );
     const stack = readStack(latestSet.dir);
     writeFileSync(join(generated, 'stack.json'), `${JSON.stringify(stack, null, 2)}\n`);
     if (options.logos) copyLogos(latestSet.dir, stack, options.logos);
-    if (options.annotated) await writeTopology(sets.find((set) => set.version.latest)!, generated, options.annotated);
+    if (options.annotated)
+      await writeTopology(
+        sets.find((set) => set.version.latest)!,
+        generated,
+        options.annotated,
+      );
     return { versions, warnings };
   } finally {
     rmSync(temp, { recursive: true, force: true });
@@ -217,15 +260,30 @@ async function readTopologyDir(root: string, dir: string): Promise<TopologyFile[
   return names.map((name) => ({ path: `topology/${dir}/${name}`, text: readFileSync(join(folder, name), 'utf8') }));
 }
 
-async function writeTopology(set: VersionSet, generated: string, annotated: (clusters: string[], hosts: string[]) => string[]): Promise<void> {
-  const topology = await summariseTopology(await readTopologyDir(set.dir, 'hosts'), await readTopologyDir(set.dir, 'clusters'), await readTopologyDir(set.dir, 'vswitches'));
+async function writeTopology(
+  set: VersionSet,
+  generated: string,
+  annotated: (clusters: string[], hosts: string[]) => string[],
+): Promise<void> {
+  const topology = await summariseTopology(
+    await readTopologyDir(set.dir, 'hosts'),
+    await readTopologyDir(set.dir, 'clusters'),
+    await readTopologyDir(set.dir, 'vswitches'),
+  );
   const files = await listFiles(set.dir);
   const exists = (path: string) => {
     const full = `${PROJECT_ROOT}/${path}`;
     return files.some((file) => file === full || file.startsWith(full.endsWith('/') ? full : `${full}/`));
   };
-  const missing = missingPaths(annotated(topology.clusters, topology.hosts.map((host) => host.name)), exists);
-  if (missing.length) throw new Error(`${set.version.tag}: annotated paths missing from the tree:\n${missing.join('\n')}`);
+  const missing = missingPaths(
+    annotated(
+      topology.clusters,
+      topology.hosts.map((host) => host.name),
+    ),
+    exists,
+  );
+  if (missing.length)
+    throw new Error(`${set.version.tag}: annotated paths missing from the tree:\n${missing.join('\n')}`);
   writeFileSync(join(generated, 'topology.json'), `${JSON.stringify(topology, null, 2)}\n`);
 }
 
@@ -244,7 +302,10 @@ async function cachedClone(url: string): Promise<string> {
 
 if (import.meta.main) {
   const source = process.env.AUTARK8S_REPO ?? 'https://github.com/a-h-i/autark8s.git';
-  const listed = (process.env.AUTARK8S_REFS ?? '').split(',').map((ref) => ref.trim()).filter(Boolean);
+  const listed = (process.env.AUTARK8S_REFS ?? '')
+    .split(',')
+    .map((ref) => ref.trim())
+    .filter(Boolean);
   const refs = listed.length ? listed : undefined;
   const repo = existsSync(source) ? source : await cachedClone(source);
   const { versions, warnings } = await buildContent({

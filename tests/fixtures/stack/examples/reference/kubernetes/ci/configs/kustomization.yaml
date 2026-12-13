@@ -3,4 +3,3 @@ kind: Kustomization
 resources:
   - ../../autark8s/configs/actions-runner-controller
 components:
-

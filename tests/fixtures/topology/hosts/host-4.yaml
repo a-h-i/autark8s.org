@@ -17,9 +17,9 @@ storage:
 hardware:
   memory_mib: 64245
   uplink:
-    mac: "00:00:5e:00:53:04"
+    mac: '00:00:5e:00:53:04'
   drives:
     - id: ata-EXAMPLE_SSD_960GB_S0000005
       capacity_gib: 894
       type: ssd
-      model: "EXAMPLE SSD 960GB"
+      model: 'EXAMPLE SSD 960GB'

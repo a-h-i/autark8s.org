@@ -13,7 +13,10 @@ test('an item opens to its why and links its issue', async ({ page }) => {
   const item = page.locator('.v-item', { hasText: 'Completion and help' });
   await item.locator('summary').click();
   await expect(item.getByText('the same help, version and completion everywhere')).toBeVisible();
-  await expect(item.getByRole('link', { name: '#129' })).toHaveAttribute('href', 'https://github.com/a-h-i/autark8s/issues/129');
+  await expect(item.getByRole('link', { name: '#129' })).toHaveAttribute(
+    'href',
+    'https://github.com/a-h-i/autark8s/issues/129',
+  );
 });
 
 test('an issue closed as completed is shipped and an open one is not', async ({ page }) => {

@@ -28,7 +28,11 @@ test('each label becomes a tab and the first tab list holds both', () => {
 });
 
 test('a tab keeps its Markdown, code blocks included, and a label inside a code block is not a tab', () => {
-  const out = tabGroups(group('**mise**\n\nRun:\n\n```sh\nmise use -g x\n\n**not a tab**\n\n```\n\n- one\n- two\n\n**Archive**\n\nPlain.\n'));
+  const out = tabGroups(
+    group(
+      '**mise**\n\nRun:\n\n```sh\nmise use -g x\n\n**not a tab**\n\n```\n\n- one\n- two\n\n**Archive**\n\nPlain.\n',
+    ),
+  );
   expect(out).toContain('```sh\nmise use -g x\n\n**not a tab**\n\n```');
   expect(out).toContain('- one\n- two');
   expect(out.match(/role="tab"/g)).toHaveLength(2);
@@ -41,7 +45,9 @@ test('a bold paragraph with other text stays content', () => {
 });
 
 test('panels and tabs point at each other, with ids that differ per group', () => {
-  const out = tabGroups(`<!-- tabs -->\n**A**\n\na\n<!-- /tabs -->\n\ntext\n\n<!-- tabs -->\n**B**\n\nb\n<!-- /tabs -->\n`);
+  const out = tabGroups(
+    `<!-- tabs -->\n**A**\n\na\n<!-- /tabs -->\n\ntext\n\n<!-- tabs -->\n**B**\n\nb\n<!-- /tabs -->\n`,
+  );
   expect(out.match(/data-tabs/g)).toHaveLength(2);
   expect(out).toContain('id="tabs-1-0-tab" aria-controls="tabs-1-0-panel"');
   expect(out).toContain('id="tabs-2-0-panel" aria-labelledby="tabs-2-0-tab"');
@@ -85,7 +91,9 @@ test('a label with nothing after it fails at the label', () => {
 });
 
 test('a group inside a list item carries its marker indentation and the bodies keep theirs', () => {
-  const out = tabGroups('1. Install:\n\n   <!-- tabs -->\n   **A**\n\n   ```sh\n   a\n   ```\n\n   **B**\n\n   b\n   <!-- /tabs -->\n\n2. Run.\n');
+  const out = tabGroups(
+    '1. Install:\n\n   <!-- tabs -->\n   **A**\n\n   ```sh\n   a\n   ```\n\n   **B**\n\n   b\n   <!-- /tabs -->\n\n2. Run.\n',
+  );
   const lines = out.split('\n');
   expect(lines.filter((line) => line !== '' && !line.startsWith('   ') && !/^\d\. /.test(line))).toEqual([]);
   expect(lines).toContain('   <div class="tabs" data-tabs>');
@@ -95,6 +103,8 @@ test('a group inside a list item carries its marker indentation and the bodies k
 });
 
 test('a label inside an indented code block is not a tab', () => {
-  const out = tabGroups('- item\n\n  <!-- tabs -->\n  **A**\n\n  ```md\n\n  **not a tab**\n\n  ```\n  <!-- /tabs -->\n');
+  const out = tabGroups(
+    '- item\n\n  <!-- tabs -->\n  **A**\n\n  ```md\n\n  **not a tab**\n\n  ```\n  <!-- /tabs -->\n',
+  );
   expect(out.match(/role="tab"/g)).toHaveLength(1);
 });

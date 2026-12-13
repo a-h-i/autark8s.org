@@ -5,4 +5,3 @@ resources:
   - ../../autark8s/controllers/topolvm
   - ../../autark8s/controllers/actions-runner-controller
 components:
-

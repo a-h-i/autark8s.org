@@ -18,6 +18,12 @@ export const terminalLines: TerminalLine[] = [
   { kind: 'continuation', text: '  --read-hardware' },
   { kind: 'output', text: 'created topology/hosts/epyc-7502.yaml' },
   { kind: 'hint', text: 'next, once the file describes the host:' },
-  { kind: 'hint', text: '  autark8s-host-luks-init: gives the host its disk passphrase, in ansible/inventory/host_vars/epyc-7502.sops.yaml' },
-  { kind: 'hint', text: '  add ansible/inventory/group_vars/hosts.sops.yaml once, for every host: alloy_ingest_password' },
+  {
+    kind: 'hint',
+    text: '  autark8s-host-luks-init: gives the host its disk passphrase, in ansible/inventory/host_vars/epyc-7502.sops.yaml',
+  },
+  {
+    kind: 'hint',
+    text: '  add ansible/inventory/group_vars/hosts.sops.yaml once, for every host: alloy_ingest_password',
+  },
 ];

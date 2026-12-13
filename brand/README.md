@@ -7,19 +7,19 @@ specimen: it shows every asset at the sizes it is used, on both surfaces. It is
 
 ## Files
 
-| File | What it is |
-|---|---|
-| `wordmark-dark.svg` | `autark8s`, outlined, neutral `#F4F4F5` with the 8 in `#E07A38`. |
-| `wordmark-light.svg` | Same on paper: `#18181B` with the 8 in `#C2410C`. |
-| `wordmark-mono.svg` | Single colour, `currentColor`, for print, CLI and badges. Use it as a CSS mask. |
-| `favicon.svg` | The 8 alone on an obsidian tile (`--bg-elevated`), copper glyph; 64 units with a 12% inset. One favicon for light and dark browser chrome. |
-| `app-tile.svg` | 512 unit launcher tile, obsidian, with the full wordmark. |
-| `app-tile-light.svg` | 512 unit launcher tile, paper, with the full wordmark. |
-| `tokens.css` | Colour, type, space, shape, focus and motion custom properties, dark and light. The single source of the tokens. |
-| `fonts.css` | `@font-face` declarations for the three self-hosted families. |
-| `fonts/` | Space Grotesk, Inter and JetBrains Mono as latin WOFF2, each with its OFL licence. |
+| File                      | What it is                                                                                                                                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wordmark-dark.svg`       | `autark8s`, outlined, neutral `#F4F4F5` with the 8 in `#E07A38`.                                                                                                                |
+| `wordmark-light.svg`      | Same on paper: `#18181B` with the 8 in `#C2410C`.                                                                                                                               |
+| `wordmark-mono.svg`       | Single colour, `currentColor`, for print, CLI and badges. Use it as a CSS mask.                                                                                                 |
+| `favicon.svg`             | The 8 alone on an obsidian tile (`--bg-elevated`), copper glyph; 64 units with a 12% inset. One favicon for light and dark browser chrome.                                      |
+| `app-tile.svg`            | 512 unit launcher tile, obsidian, with the full wordmark.                                                                                                                       |
+| `app-tile-light.svg`      | 512 unit launcher tile, paper, with the full wordmark.                                                                                                                          |
+| `tokens.css`              | Colour, type, space, shape, focus and motion custom properties, dark and light. The single source of the tokens.                                                                |
+| `fonts.css`               | `@font-face` declarations for the three self-hosted families.                                                                                                                   |
+| `fonts/`                  | Space Grotesk, Inter and JetBrains Mono as latin WOFF2, each with its OFL licence.                                                                                              |
 | `tools/build-wordmark.py` | Regenerates the outlined assets from `fonts/space-grotesk.woff2`. Needs `fonttools` and `brotli`: `uv run --with fonttools --with brotli python brand/tools/build-wordmark.py`. |
-| `index.html` | The specimen page. |
+| `index.html`              | The specimen page.                                                                                                                                                              |
 
 ## The wordmark
 

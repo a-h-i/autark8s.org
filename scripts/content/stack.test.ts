@@ -50,22 +50,50 @@ test('a .yaml or .yml entry gives no id', () => {
 
 test('a cluster reads resources, components and the Flux Kustomization components', () => {
   expect(clusterIds(join(kubernetes, 'observability'), 'observability')).toEqual([
-    'alloy', 'cilium', 'envoy-gateway', 'external-dns', 'gateway', 'gateway-api-crds', 'image-automation', 'lb-ipam', 'lgtm', 'platform-monitoring',
+    'alloy',
+    'cilium',
+    'envoy-gateway',
+    'external-dns',
+    'gateway',
+    'gateway-api-crds',
+    'image-automation',
+    'lb-ipam',
+    'lgtm',
+    'platform-monitoring',
   ]);
-  expect(clusterIds(join(kubernetes, 'ci'), 'ci')).toEqual(['actions-runner-controller', 'arc-runners', 'cilium', 'image-automation', 'topolvm']);
+  expect(clusterIds(join(kubernetes, 'ci'), 'ci')).toEqual([
+    'actions-runner-controller',
+    'arc-runners',
+    'cilium',
+    'image-automation',
+    'topolvm',
+  ]);
 });
 
 test('the stack has the per-cluster id sets, layers in catalogue order and the plumbing', () => {
   const stack = readStack(fixture);
   if (stack.absent) throw new Error('expected a stack');
-  expect(stack.clusters['example-forgejo']).toEqual(['alloy', 'cilium', 'envoy-gateway', 'forgejo', 'gateway', 'lb-ipam']);
+  expect(stack.clusters['example-forgejo']).toEqual([
+    'alloy',
+    'cilium',
+    'envoy-gateway',
+    'forgejo',
+    'gateway',
+    'lb-ipam',
+  ]);
   expect(stack.layers.map((l) => l.id)).toEqual(['apps', 'services', 'node', 'host']);
   expect(stack.layers[0].chips).toEqual([
     { label: 'LGTM stack', ids: ['lgtm'], logo: 'grafana/icon.svg' },
     { label: 'Forgejo', ids: ['forgejo'] },
     { label: 'CI runners', ids: ['arc-runners', 'actions-runner-controller'] },
   ]);
-  expect(stack.layers[1].chips.map((c) => c.label)).toEqual(['Cilium', 'Envoy Gateway', 'external-dns', 'TopoLVM', 'Alloy']);
+  expect(stack.layers[1].chips.map((c) => c.label)).toEqual([
+    'Cilium',
+    'Envoy Gateway',
+    'external-dns',
+    'TopoLVM',
+    'Alloy',
+  ]);
   expect(stack.layers[3].chips).toEqual([{ label: 'AlmaLinux', ids: [] }]);
   expect(stack.also.map((c) => c.label)).toEqual(['load-balancer IPs', 'image automation', 'platform monitoring']);
   expect(stack.slot).toEqual({ layer: 'apps', label: 'Your workloads' });
@@ -74,7 +102,14 @@ test('the stack has the per-cluster id sets, layers in catalogue order and the p
 test('only the logos in use are kept, with their draw options', () => {
   const stack = readStack(fixture);
   if (stack.absent) throw new Error('expected a stack');
-  expect(Object.keys(stack.logos)).toEqual(['cilium/icon-color.svg', 'envoy/icon-color.svg', 'flux/icon-color.svg', 'grafana/icon.svg', 'talos/logo.svg', 'topolvm/logo.svg']);
+  expect(Object.keys(stack.logos)).toEqual([
+    'cilium/icon-color.svg',
+    'envoy/icon-color.svg',
+    'flux/icon-color.svg',
+    'grafana/icon.svg',
+    'talos/logo.svg',
+    'topolvm/logo.svg',
+  ]);
   expect(stack.logos['topolvm/logo.svg']).toMatchObject({ backing: 'light', crop: { w: 104 } });
 });
 
@@ -134,7 +169,11 @@ test('a bad spec.components entry fails naming the entry and the file', () => {
   for (const entry of ['flux-system/', 'flux-system/a?ref=1']) {
     const root = copyFixture();
     try {
-      put(root, 'examples/reference/kubernetes/ci/ci.autark8s.yaml', `kind: Kustomization\nspec:\n  components:\n    - ${entry}\n`);
+      put(
+        root,
+        'examples/reference/kubernetes/ci/ci.autark8s.yaml',
+        `kind: Kustomization\nspec:\n  components:\n    - ${entry}\n`,
+      );
       expect(() => readStack(root)).toThrow(`ci.autark8s.yaml: cannot derive a component id from ${entry}`);
     } finally {
       rmSync(root, { recursive: true, force: true });
@@ -155,7 +194,11 @@ test('a kustomization error names its file', () => {
 test('a cluster directory whose Flux file is misnamed fails', () => {
   const root = copyFixture();
   try {
-    Bun.spawnSync(['mv', join(root, 'examples/reference/kubernetes/ci/ci.autark8s.yaml'), join(root, 'examples/reference/kubernetes/ci/other.autark8s.yaml')]);
+    Bun.spawnSync([
+      'mv',
+      join(root, 'examples/reference/kubernetes/ci/ci.autark8s.yaml'),
+      join(root, 'examples/reference/kubernetes/ci/other.autark8s.yaml'),
+    ]);
     expect(() => readStack(root)).toThrow('ci.autark8s.yaml');
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -165,7 +208,11 @@ test('a cluster directory whose Flux file is misnamed fails', () => {
 test('a tree from a release that said name and apps_slot reads the same', () => {
   const root = copyFixture();
   try {
-    put(root, 'web-docs/components.yaml', readFileSync(join(root, 'web-docs/components.yaml'), 'utf8').replaceAll('tool: { label: ', 'tool: { name: '));
+    put(
+      root,
+      'web-docs/components.yaml',
+      readFileSync(join(root, 'web-docs/components.yaml'), 'utf8').replaceAll('tool: { label: ', 'tool: { name: '),
+    );
     put(root, 'scripts/diagrams/diagrams.yaml', 'layers:\n  apps_slot: Your own apps\n  also_prefix: "Also:"\n');
     const stack = readStack(root);
     if (stack.absent) throw new Error('expected a stack');
