@@ -103,6 +103,28 @@ test('a page without a heading fails naming the minor and path', async () => {
   await expect(buildContent({ repo: repoNoTitle, out, generated, site })).rejects.toThrow('v0.2 docs/procedures/README.md');
 });
 
+const withBrokenTabs = (name: string, tag: string) => {
+  const dir = join(root, name);
+  makeRepo(dir);
+  Bun.spawnSync(['sh', '-c', `printf '# Procedures\\n\\n<!-- tabs -->\\n**A**\\n\\nbody\\n' > docs/procedures/README.md && git add -A && git -c user.name=t -c user.email=t@t commit -qm x && git tag -f ${tag}`], { cwd: dir });
+  return dir;
+};
+
+test('a malformed tab group fails on the latest minor naming the file and line', async () => {
+  await expect(buildContent({ repo: withBrokenTabs('tabs-latest', 'v0.2.0'), out, generated, site })).rejects.toThrow('v0.2 docs/procedures/README.md:3: <!-- tabs --> has no closing <!-- /tabs -->');
+});
+
+test('a malformed tab group warns on an older minor and the page keeps its text', async () => {
+  const r = await buildContent({ repo: withBrokenTabs('tabs-old', 'v0.1.1'), out, generated, site });
+  expect(r.warnings).toContain('v0.1 docs/procedures/README.md:3: <!-- tabs --> has no closing <!-- /tabs -->');
+  expect(await text(`${out}/v0.1/procedures.md`)).toContain('<!-- tabs -->');
+});
+
+test('a tab group is rendered into the page', async () => {
+  await buildContent({ repo, out, generated, site });
+  expect(await text(`${out}/latest/architecture/more/why.md`)).toContain('data-tabs');
+});
+
 test('a latest minor whose nav index is not a listed page fails naming the minor', async () => {
   const repoNoQuickstart = join(root, 'no-quickstart');
   makeRepo(repoNoQuickstart);
