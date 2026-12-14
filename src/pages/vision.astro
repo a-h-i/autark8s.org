@@ -25,15 +25,15 @@ const effectOf = (itemId: string, traitId: string) =>
 
 <MarketingLayout
   title="Vision"
-  description="Where autark8s is going: three initiatives on one hinge, the milestones that carry them, and what each change does to the project's strengths and drawbacks."
+  description="Where autark8s is going, from cheaper to sovereign on any machine you control, the milestones that carry it there, and what each change does to the project's strengths and drawbacks."
 >
   <section class="hero">
     <div class="wrap">
       <p class="eyebrow">Vision</p>
       <h1>Where autark8s is going.</h1>
       <p class="lede">
-        Three shifts, resting on one. What is shipped is read from GitHub when the site builds; status and iteration
-        live on the <a href="https://github.com/users/a-h-i/projects/2">roadmap project</a>.
+        autark8s began as a cheaper way to run Kubernetes. It is becoming a sovereign one, on any machine you control,
+        with no extra work for the person who runs it.
       </p>
     </div>
   </section>
@@ -42,7 +42,7 @@ const effectOf = (itemId: string, traitId: string) =>
     <div class="wrap">
       <div class="band-head">
         <p class="eyebrow">The initiatives</p>
-        <h2>Three shifts, standing on one.</h2>
+        <h2>Three shifts, and the one they rest on.</h2>
       </div>
       <div class="v-blocks">
         {blocks.map((initiative) => (
@@ -94,6 +94,9 @@ const effectOf = (itemId: string, traitId: string) =>
       <div class="band-head">
         <p class="eyebrow">The milestones</p>
         <h2>In order: shipped, next, after.</h2>
+        <p>
+          Status and iteration live on the <a href="https://github.com/users/a-h-i/projects/2">roadmap project</a>.
+        </p>
       </div>
       <ol class="v-milestones">
         {vision.milestones.map((milestone) => (
