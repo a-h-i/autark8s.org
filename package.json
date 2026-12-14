@@ -15,7 +15,7 @@
     "check:dist": "bun scripts/check-dist.ts"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "^0.4.10",
+    "@astrojs/markdown-satteri": "^0.5.0",
     "@astrojs/react": "^7.1.9",
     "@astrojs/starlight": "^0.43.2",
     "@types/react": "^19.3.3",
