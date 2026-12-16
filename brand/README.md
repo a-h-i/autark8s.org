@@ -21,6 +21,24 @@ specimen: it shows every asset at the sizes it is used, on both surfaces. It is
 | `tools/build-wordmark.py` | Regenerates the outlined assets from `fonts/space-grotesk.woff2`. Needs `fonttools` and `brotli`: `uv run --with fonttools --with brotli python brand/tools/build-wordmark.py`. |
 | `index.html`              | The specimen page.                                                                                                                                                              |
 
+## The package
+
+This folder is the npm package [`@autark8s/brand`](https://www.npmjs.com/package/@autark8s/brand).
+Installing it needs no token. The package adds two files to the folder:
+
+- `tokens.json`: the tokens of `tokens.css` for programs that don't read CSS. `dark` and
+  `light` each hold every token, named without the leading dashes
+  (`{"dark": {"accent-primary": "#e07a38", …}, "light": {…}}`). A value is the CSS text,
+  so `focus-ring` still refers to other tokens with `var()`.
+- `LICENSE`: MPL-2.0, for everything but the fonts, which are under the OFL files beside them.
+
+A change to any file here needs a new `version` in `package.json`; CI fails without it, and
+merging to `main` publishes it:
+
+- **Major:** a file or token is removed or renamed.
+- **Minor:** a file or token is added, or the identity changes: a colour, a font, the wordmark.
+- **Patch:** anything else, such as formatting or this README.
+
 ## The wordmark
 
 Space Grotesk Bold (wght 700) at 100 units, tracking −0.03em, outlined to paths so

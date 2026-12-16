@@ -1,0 +1,54 @@
+name: Brand
+# Packs brand/ as @autark8s/brand. A push to main publishes the version in
+# brand/package.json when npm doesn't have it; a run fails when npm has that version
+# with other contents. npm trusts this file's name and the environment npm, so
+# publishing holds no token.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.pack.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - id: pack
+        run: bun scripts/brand/package.ts dist-brand
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: brand
+          path: dist-brand/*.tgz
+          if-no-files-found: error
+
+  publish:
+    needs: pack
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.pack.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    concurrency:
+      group: brand-publish
+      cancel-in-progress: false
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/@autark8s/brand
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: brand
+      # Its npm publishes with the job's identity token, which needs npm 11.5.1 or later.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+          package-manager-cache: false
+      - run: npm publish ./*.tgz --access public

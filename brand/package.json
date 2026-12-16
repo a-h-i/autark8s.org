@@ -1,0 +1,12 @@
+{
+  "name": "@autark8s/brand",
+  "version": "1.0.0",
+  "description": "The autark8s identity: design tokens, fonts, wordmark and icons",
+  "license": "MPL-2.0 AND OFL-1.1",
+  "homepage": "https://github.com/a-h-i/autark8s.org/tree/main/brand#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/a-h-i/autark8s.org.git",
+    "directory": "brand"
+  }
+}
