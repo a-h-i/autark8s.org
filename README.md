@@ -49,3 +49,13 @@ bun run dev
 ## Deployment
 
 A GitHub Actions workflow builds the site on every pull request, on every push to `main`, on a manual run, daily, and when autark8s publishes a release. Runs build the newest patch tag `vX.Y.Z` of each minor among the tags with a published GitHub release (not a draft, not a prerelease), or the `main` documentation when there is none. A tag without a published release is never built. Pull requests never deploy. The site is deployed to GitHub Pages from `main` once autark8s has a published release.
+
+## The brand package
+
+`brand/` is published to npm as [`@autark8s/brand`](https://www.npmjs.com/package/@autark8s/brand) by `.github/workflows/brand.yml`, when a push to `main` carries a version in `brand/package.json` that npm doesn't have. `brand/README.md` says what the package holds and how to choose the version. `bun scripts/brand/package.ts` packs it into `dist-brand/` and compares it with the published version.
+
+npm trusts the workflow (trusted publishing), so there is no npm token. The trusted publisher is set on the package's npm settings page: repository `a-h-i/autark8s.org`, workflow `brand.yml`, environment `npm`.
+
+## Licence
+
+[MPL-2.0](LICENSE). The fonts in `brand/fonts/` are under the SIL Open Font License 1.1, in the `OFL-*.txt` files beside them.
