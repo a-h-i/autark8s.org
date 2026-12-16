@@ -12,11 +12,17 @@ on:
 permissions:
   contents: read
 
+# The next run on main compares with npm only after this one's version is listed there.
+concurrency:
+  group: brand-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   pack:
     runs-on: ubuntu-latest
     outputs:
       publish: ${{ steps.pack.outputs.publish }}
+      version: ${{ steps.pack.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,9 +42,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       id-token: write
-    concurrency:
-      group: brand-publish
-      cancel-in-progress: false
     environment:
       name: npm
       url: https://www.npmjs.com/package/@autark8s/brand
@@ -52,3 +55,13 @@ jobs:
           node-version: 26.15.0
           package-manager-cache: false
       - run: npm publish ./*.tgz --access public
+      - name: Wait until npm lists the version
+        env:
+          VERSION: ${{ needs.pack.outputs.version }}
+        run: |
+          for _ in {1..60}; do
+            if curl -fsS -o /dev/null "https://registry.npmjs.org/@autark8s/brand/$VERSION"; then exit 0; fi
+            sleep 10
+          done
+          echo "::error::npm accepted $VERSION but does not list it after 10 minutes"
+          exit 1
