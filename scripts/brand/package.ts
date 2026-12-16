@@ -84,5 +84,6 @@ if (import.meta.main) {
     process.exit(1);
   }
   console.log(published ? `${name}@${version} is published` : `${name}@${version} is not published yet: ${tarball}`);
-  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `publish=${!published}\n`);
+  if (process.env.GITHUB_OUTPUT)
+    appendFileSync(process.env.GITHUB_OUTPUT, `publish=${!published}\nversion=${version}\n`);
 }
