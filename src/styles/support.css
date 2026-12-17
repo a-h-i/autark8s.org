@@ -1,0 +1,64 @@
+/* The support page. Only tokens, no literal colours. */
+
+.s-tiers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--space-3);
+}
+.s-tier {
+  padding: var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.s-price {
+  margin: 0;
+  font: 600 var(--text-lg) var(--font-mono);
+  color: var(--text-primary);
+}
+.s-price span {
+  font: 500 var(--text-sm) var(--font-mono);
+  color: var(--text-muted);
+}
+.s-thanks {
+  margin: var(--space-2) 0 0;
+  color: var(--text-secondary);
+}
+.s-action {
+  margin: var(--space-8) 0 0;
+}
+.s-scroll {
+  overflow-x: auto;
+}
+.s-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.s-table th,
+.s-table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+.s-table thead th {
+  font: 500 var(--text-xs) var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.s-table tbody th {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.s-table td {
+  color: var(--text-secondary);
+}
+.s-note {
+  max-width: 46rem;
+  margin: var(--space-6) 0 0;
+  color: var(--text-secondary);
+}

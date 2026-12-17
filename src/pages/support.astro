@@ -1,0 +1,112 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import '../styles/support.css';
+
+const SPONSOR = 'https://github.com/sponsors/amarelo-performativo';
+const MILESTONE = 'https://github.com/a-h-i/autark8s/milestone/3';
+const tiers = [
+  { price: '$5', period: 'a month', thanks: 'A Sponsor badge on your GitHub profile.' },
+  { price: '$25', period: 'a month', thanks: 'Your name or logo in the autark8s README.' },
+  { price: '$100', period: 'a month', thanks: 'Your name or logo on autark8s.org.' },
+  { price: '$50', period: 'once', thanks: "Thanks in the next release's notes." },
+];
+const servers = [
+  {
+    what: 'Bare-metal servers at a provider with no private switch',
+    count: '3',
+    why: 'One install, then a two-host cluster over the mesh, then three control planes and a host lost on purpose.',
+  },
+  {
+    what: 'Bare-metal servers at each further provider',
+    count: '1 to 2',
+    why: "That provider's install path and network.",
+  },
+];
+---
+
+<MarketingLayout
+  title="Support"
+  description="How to support autark8s: sponsor the maintainer's time through GitHub, or lend the bare-metal servers the next milestone is tested on."
+>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Support</p>
+      <h1>Help autark8s get there.</h1>
+      <p class="lede">
+        autark8s is free and open source, with no paid features. One person maintains it. Two things move it faster:
+        sponsorship, which pays for time, and servers, which let it be proven on real hardware.
+      </p>
+    </div>
+  </section>
+
+  <section class="band" id="sponsor">
+    <div class="wrap">
+      <div class="band-head">
+        <p class="eyebrow">Sponsor</p>
+        <h2>Pay for time on the project.</h2>
+        <p>
+          Sponsorship goes through GitHub Sponsors to Amarelo Performativo, the company of Ahmed Ismail, who maintains
+          autark8s.
+        </p>
+      </div>
+      <ul class="s-tiers">
+        {tiers.map((tier) => (
+          <li class="s-tier">
+            <p class="s-price">
+              {tier.price} <span>{tier.period}</span>
+            </p>
+            <p class="s-thanks">{tier.thanks}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="s-action">
+        <a class="btn btn-primary" href={SPONSOR}>
+          Sponsor on GitHub
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <section class="band" id="hardware">
+    <div class="wrap">
+      <div class="band-head">
+        <p class="eyebrow">Hardware</p>
+        <h2>Lend the servers it is tested on.</h2>
+        <p>
+          The next milestone on <a href="/vision/">the vision</a> is{' '}
+          <a href={MILESTONE}>one cluster across providers</a>. It needs a lab of real servers: VMs can't show real
+          firmware, real drives, a provider's rescue system or a network the platform doesn't own.
+        </p>
+      </div>
+      <div class="s-scroll">
+        <table class="s-table">
+          <thead>
+            <tr>
+              <th scope="col">What</th>
+              <th scope="col">How many</th>
+              <th scope="col">What for</th>
+            </tr>
+          </thead>
+          <tbody>
+            {servers.map((row) => (
+              <tr>
+                <th scope="row">{row.what}</th>
+                <td>{row.count}</td>
+                <td>{row.why}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="s-note">
+        Each server needs an x86-64-v3 processor, 32 GiB of memory or more, two drives, KVM, a rescue system and one
+        public IPv4 address. Servers in kind are as good as money.
+      </p>
+      <p class="s-action">
+        <a class="btn btn-secondary" href="mailto:hello@autark8s.org">
+          Write to hello@autark8s.org
+        </a>
+      </p>
+    </div>
+  </section>
+</MarketingLayout>
