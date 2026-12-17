@@ -2,7 +2,7 @@
 
 The website of [autark8s](https://github.com/a-h-i/autark8s), served at <https://autark8s.org>.
 
-The site is built with Astro and Starlight. It holds a landing page, the vision, the release history and the documentation. The documentation is not stored here. The build reads it from the tags of the autark8s repository and renders one version per minor release.
+The site is built with Astro and Starlight. It holds a landing page, the vision, the release history, a support page and the documentation. The documentation is not stored here. The build reads it from the tags of the autark8s repository and renders one version per minor release.
 
 ## Run it locally
 
