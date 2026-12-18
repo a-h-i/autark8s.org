@@ -62,14 +62,25 @@ function inFile<T>(file: string, read: () => T): T {
   }
 }
 
+// The folder of the kustomization that `autark8s cluster sync` writes; its resources count as the cluster's own.
+const GENERATED = 'generated';
+
+function readKustomization(dir: string, path: string): { resources: string[]; components: string[] } {
+  const kustomization = (parse(readFileSync(join(dir, path, 'kustomization.yaml'), 'utf8')) ?? {}) as {
+    resources?: unknown;
+    components?: unknown;
+  };
+  return { resources: list(kustomization.resources), components: list(kustomization.components) };
+}
+
 function kustomizationIds(dir: string, kind: string): string[] {
   const file = `${basename(dir)}/${kind}/kustomization.yaml`;
   return inFile(file, () => {
-    const kustomization = (parse(readFileSync(join(dir, kind, 'kustomization.yaml'), 'utf8')) ?? {}) as {
-      resources?: unknown;
-      components?: unknown;
-    };
-    return [...list(kustomization.resources), ...list(kustomization.components)].map(idOf).filter(Boolean);
+    const { resources, components } = readKustomization(dir, kind);
+    const entries = [...resources, ...components].flatMap((entry) =>
+      entry === GENERATED ? readKustomization(dir, join(kind, GENERATED)).resources : [entry],
+    );
+    return entries.map(idOf).filter(Boolean);
   });
 }
 

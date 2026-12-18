@@ -70,6 +70,23 @@ test('a cluster reads resources, components and the Flux Kustomization component
   ]);
 });
 
+test("a generated folder counts its resources as the cluster's own components", () => {
+  const root = copyFixture();
+  try {
+    const ci = join(root, 'examples/reference/kubernetes/ci');
+    put(root, 'examples/reference/kubernetes/ci/configs/kustomization.yaml', 'resources:\n  - generated\n');
+    put(
+      root,
+      'examples/reference/kubernetes/ci/configs/generated/kustomization.yaml',
+      'resources:\n  - ../../../autark8s/configs/lb-ipam\n  - storage-classes.yaml\n',
+    );
+    expect(clusterIds(ci, 'ci')).toContain('lb-ipam');
+    expect(clusterIds(ci, 'ci')).not.toContain('generated');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('the stack has the per-cluster id sets, layers in catalogue order and the plumbing', () => {
   const stack = readStack(fixture);
   if (stack.absent) throw new Error('expected a stack');
