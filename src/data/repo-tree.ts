@@ -42,6 +42,7 @@ export const annotations: Annotation[] = [
     perCluster: [
       { path: '<cluster>/cluster-vars.yaml', note: 'rendered' },
       { path: '<cluster>/lb-pools.yaml', note: 'rendered', vswitch: true },
+      { path: '<cluster>/controllers/generated/', note: 'rendered' },
       { path: '<cluster>/apps/', note: 'the apps it runs', layer: 'apps' },
     ],
   },
