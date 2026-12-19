@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { parseVision } from '../../scripts/vision/schema';
 import type { StateFixture } from '../../scripts/vision/github';
 
-export const COMPLETED_ISSUE = 128;
+export const COMPLETED_ISSUE = 130;
 
 // Every issue and milestone the vision file names is open, except one issue closed as completed.
 export function visionStateFixture(): StateFixture {

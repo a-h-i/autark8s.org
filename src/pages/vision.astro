@@ -106,7 +106,7 @@ const effectOf = (itemId: string, traitId: string) =>
             <p>{milestone.outcome}</p>
             <p class="v-ref">
               {milestone.milestone !== null && (
-                <a href={`${REPO}/milestone/${milestone.milestone}`}>GitHub milestone {milestone.milestone}</a>
+                <a href={`${REPO}/milestone/${milestone.milestone}`}>{milestone.id.toUpperCase()} on GitHub</a>
               )}
               {milestone.release !== null && (
                 <a href={`${REPO}/releases/tag/${milestone.release}`}>shipped in {milestone.release}</a>
