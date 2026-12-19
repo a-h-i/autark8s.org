@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1200, initial-scale=1" />
+    <title>autark8s social card</title>
+    <style>
+      @font-face {
+        font-family: 'Space Grotesk';
+        src: url('../brand/fonts/space-grotesk.woff2') format('woff2');
+        font-weight: 300 700;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: 'Inter';
+        src: url('../brand/fonts/inter.woff2') format('woff2');
+        font-weight: 100 900;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: 'JetBrains Mono';
+        src: url('../brand/fonts/jetbrains-mono.woff2') format('woff2');
+        font-weight: 400 800;
+        font-style: normal;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: #090b0e;
+        color: #f4f4f5;
+        font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .card {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        padding: 64px 72px 56px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background:
+          radial-gradient(640px 480px at 100% 0%, rgba(224, 122, 56, 0.16), transparent 70%),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, transparent 100%), #090b0e;
+        border: 1px solid #22262e;
+      }
+
+      .top-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(90deg, #e07a38 0%, rgba(224, 122, 56, 0.15) 75%, transparent 100%);
+      }
+
+      .mark {
+        position: absolute;
+        right: 68px;
+        top: 52px;
+        width: 160px;
+        height: 160px;
+        opacity: 0.22;
+        pointer-events: none;
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .wordmark {
+        height: 46px;
+        width: auto;
+        display: block;
+      }
+
+      .body {
+        max-width: 900px;
+        position: relative;
+        z-index: 1;
+      }
+
+      h1 {
+        font-family: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+        font-size: 76px;
+        font-weight: 700;
+        line-height: 1.03;
+        letter-spacing: -0.035em;
+        color: #f4f4f5;
+      }
+
+      h1 .accent {
+        color: #e07a38;
+      }
+
+      .subline {
+        margin-top: 26px;
+        font-size: 27px;
+        line-height: 1.38;
+        color: #a1a1aa;
+        font-weight: 400;
+        max-width: 960px;
+      }
+
+      .footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 24px;
+        border-top: 1px solid #22262e;
+      }
+
+      .domain {
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 24px;
+        font-weight: 600;
+        color: #e07a38;
+        letter-spacing: -0.01em;
+      }
+
+      .meta {
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 18px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #82828c;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="top-bar"></div>
+      <img class="mark" src="../brand/favicon.svg" alt="" />
+      <div class="header">
+        <img class="wordmark" src="../brand/wordmark-dark.svg" alt="autark8s" />
+      </div>
+      <div class="body">
+        <h1>
+          Your servers. Your cloud.
+          <span class="accent">Your rules.</span>
+        </h1>
+        <p class="subline">Production Kubernetes infrastructure on hardware you control.</p>
+      </div>
+      <div class="footer">
+        <span class="domain">autark8s.org</span>
+        <span class="meta">Open source · MPL-2.0</span>
+      </div>
+    </main>
+  </body>
+</html>
