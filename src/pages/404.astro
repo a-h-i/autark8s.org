@@ -1,0 +1,21 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+---
+
+<MarketingLayout title="Page not found" description="That page does not exist on autark8s.org." noindex>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">404</p>
+      <h1>Page not found.</h1>
+      <p class="lede">That address doesn't match a page on autark8s.org. It may have moved in a newer release.</p>
+      <div class="hero-actions" style="margin-top: var(--space-8)">
+        <a class="btn btn-primary" href="/">
+          Go home
+        </a>
+        <a class="btn btn-secondary" href="/docs/latest/quickstart/">
+          Quickstart docs
+        </a>
+      </div>
+    </div>
+  </section>
+</MarketingLayout>

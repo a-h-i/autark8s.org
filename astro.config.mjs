@@ -1,6 +1,7 @@
 import { defineConfig, fontProviders } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import react from '@astrojs/react';
+import sitemap from '@astrojs/sitemap';
 import { existsSync, readFileSync } from 'node:fs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { mermaidDiagrams } from './src/mermaid-diagrams';
@@ -33,9 +34,12 @@ export default defineConfig({
   integrations: [
     redirectTheme(),
     react(),
+    sitemap(),
     starlight({
       title: 'autark8s',
-      description: 'Several production clusters on as many servers as you want.',
+      disable404Route: true,
+      description:
+        'An open-source platform for running production Kubernetes infrastructure on hardware you control, without assembling an entire platform from scratch.',
       favicon: '/favicon.svg',
       customCss: [
         './src/styles/site.css',
