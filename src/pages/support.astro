@@ -77,13 +77,13 @@ const servers = [
         <h2>Lend the servers it is tested on.</h2>
         <p>
           {next?.milestone && (
-            <span>
+            <>
               The next milestone on <a href="/vision/">the vision</a> is{' '}
               <a href={milestoneUrl(next.milestone)}>
                 {next.id.toUpperCase()} · {next.name}
               </a>
-              .
-            </span>
+              .{' '}
+            </>
           )}
           We need a lab of real servers to test{' '}
           {lab.map(({ id, name, milestone }, i) => (

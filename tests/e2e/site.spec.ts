@@ -24,7 +24,7 @@ test('quickstart button reaches the latest quickstart', async ({ page }) => {
 });
 
 test('marketing and docs pages expose SEO and social metadata', async ({ page }) => {
-  for (const path of ['/', '/docs/v0.2/quickstart/']) {
+  for (const path of ['/', '/docs/latest/quickstart/']) {
     await page.goto(path);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /https:\/\/autark8s\.org\//);
     await expect(page.locator('link[rel="sitemap"]')).toHaveAttribute('href', '/sitemap-index.xml');
