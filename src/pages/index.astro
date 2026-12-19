@@ -1,57 +1,179 @@
 ---
 import MarketingLayout from '../layouts/MarketingLayout.astro';
-import TopologyDiagram from '../components/react/TopologyDiagram';
+import LandingFlows from '../components/react/LandingFlows';
+import flows from '../generated/flows.json';
 import topology from '../generated/topology.json';
-import stack from '../generated/stack.json';
 import { index, versions } from '../generated/versions.json';
-import Terminal from '../components/Terminal.astro';
+import type { Flows } from '../../scripts/content/flows';
 
 const start = `/docs/latest/${(index as Record<string, string>).latest}/`;
 const tag = versions.find((version) => version.latest)!.tag;
 ---
 
 <MarketingLayout
-  title="Kubernetes and a full platform on servers you control"
-  description="Kubernetes and a full platform on servers you control. No managed clusters, no cloud bill that grows with you."
+  title="Your servers. Your cloud. Your rules."
+  description="An open-source platform for running production Kubernetes infrastructure on hardware you control, without assembling an entire platform from scratch."
 >
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div>
-        <p class="eyebrow">MPL-2.0 · Bare-Metal Multi-Cluster Kubernetes</p>
-        <h1>Kubernetes and a full platform on servers you control.</h1>
-        <p class="lede">No managed clusters. No cloud bill that grows with you.</p>
-        <p class="hero-for">For teams that want to leave managed Kubernetes without building a platform team.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href={start}>
-            Quickstart
-          </a>
-          <a class="btn btn-secondary" href="https://github.com/a-h-i/autark8s">
-            GitHub
-          </a>
-        </div>
-        <p class="hero-vision">
-          <a href="/vision/">Where it is going: any machine you control, nothing leaving your premises&nbsp;→</a>
-        </p>
+  <section class="hero hero-centered">
+    <div class="wrap">
+      <p class="eyebrow eyebrow-accent">MPL-2.0 · Open-Source Sovereign Kubernetes</p>
+      <h1>
+        Your servers. Your cloud. <span class="h1-accent">Your rules.</span>
+      </h1>
+      <p class="lede">
+        An open-source platform for running production Kubernetes infrastructure on hardware you control, without
+        assembling an entire platform from scratch.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href={start}>
+          Quickstart
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/a-h-i/autark8s">
+          GitHub
+        </a>
+        <a class="btn btn-ghost" href="/vision/">
+          Read the vision →
+        </a>
       </div>
-      <Terminal />
+      <div class="hero-proof-bar">
+        <span>One Git repository you own</span>
+        <span>·</span>
+        <span>No management cluster</span>
+        <span>·</span>
+        <span>No cloud control-plane tax</span>
+        <span>·</span>
+        <span>Nothing leaves your premises</span>
+      </div>
     </div>
   </section>
 
-  <section class="band" id="topology">
+  <section class="band band-tight band-borderless" id="flows">
+    <div class="wrap">
+      <LandingFlows client:load flows={flows as Flows} topology={topology} tag={tag} />
+    </div>
+  </section>
+
+  <section class="band">
     <div class="wrap">
       <div class="band-head">
-        <p class="eyebrow">The architecture</p>
-        <h2>One cluster can fail without taking another with it.</h2>
+        <p class="eyebrow">Why autark8s</p>
+        <h2>Escape managed Kubernetes without building a platform team.</h2>
         <p>
-          Plain Linux hosts underneath. Independent Talos clusters spanning across them. Every layer from LUKS to
-          Grafana in one Git repo you own, with no management cluster in the middle.
-        </p>
-        <p>
-          Each cluster is a set of VMs on the hosts it lists. Losing a host affects only the clusters with VMs on it;
-          losing a cluster leaves the rest running.
+          Managed clouds charge more every time you grow and lock your operations to one vendor. Building bare metal by
+          hand costs months of fragile glue. autark8s gives you the whole platform as versioned, auditable releases.
         </p>
       </div>
-      <TopologyDiagram client:load topology={topology} stack={stack} tag={tag} />
+
+      <aside class="contrast-card" aria-label="How autark8s compares to managed cloud and DIY bare metal">
+        <div class="contrast-head">
+          <span>The trade-off autark8s removes</span>
+          <span class="contrast-tag">Why it exists</span>
+        </div>
+        <ul class="contrast-rows">
+          <li>
+            <span class="contrast-label">Managed cloud</span>
+            <div class="contrast-copy">
+              <strong>Fast to start, costly to outgrow.</strong>
+              <p>Per-cluster control-plane fees, egress tolls, and infrastructure whose rules belong to a vendor.</p>
+            </div>
+          </li>
+          <li>
+            <span class="contrast-label">DIY bare metal</span>
+            <div class="contrast-copy">
+              <strong>Full control, endless glue work.</strong>
+              <p>
+                Months of stitching OS installs, networking, DNS, TLS, secrets, backups, and alerts—then owning every
+                upgrade.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="contrast-label is-ours">autark8s</span>
+            <div class="contrast-copy">
+              <strong>One coherent platform, in your Git repo.</strong>
+              <p>
+                You declare hosts, clusters, and apps. Tested releases handle the plumbing. Nothing phones home, and the
+                exit stays open.
+              </p>
+            </div>
+          </li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="band-head">
+        <p class="eyebrow">What you get</p>
+        <h2>Every layer wired together, standard tools underneath.</h2>
+      </div>
+
+      <div class="outcome-grid">
+        <article class="outcome-card">
+          <h3>Encrypted hosts, any server over SSH</h3>
+          <p>Reproducible OS installs with encrypted disks, firewalls, and KVM pools—without provider lock-in.</p>
+          <div class="tech-foot">How: AlmaLinux 10 · Ansible · libvirt/KVM · LUKS · SELinux</div>
+        </article>
+        <article class="outcome-card">
+          <h3>Isolated multi-cluster Kubernetes</h3>
+          <p>
+            Separate production, CI, and observability clusters sharing bare metal with strict network isolation and no
+            management cluster.
+          </p>
+          <div class="tech-foot">How: Talos Linux · OpenTofu · Cilium · WireGuard · TopoLVM</div>
+        </article>
+        <article class="outcome-card">
+          <h3>GitOps, encrypted secrets, and swappable DNS</h3>
+          <p>
+            Declarative apps, per-cluster SOPS decryption, and TLS certificates wired to the DNS provider you choose.
+          </p>
+          <div class="tech-foot">How: Flux · SOPS + age · OpenBao · Envoy Gateway · cert-manager</div>
+        </article>
+        <article class="outcome-card">
+          <h3>Observability and databases included</h3>
+          <p>Self-hosted metrics, logs, traces, alerts, dashboards, and Postgres with automated S3 WAL backups.</p>
+          <div class="tech-foot">How: Grafana LGTM · Alloy · CloudNativePG · Barman Cloud</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="get-started">
+    <div class="wrap">
+      <div class="band-head">
+        <p class="eyebrow">Cost model &amp; get started</p>
+        <h2>Pay for servers. Keep the platform free forever.</h2>
+        <p>
+          MPL-2.0 open source, zero per-cluster fees, zero lock-in. Your bill scales with the hardware you actually
+          use—not the number of clusters, environments, or engineers touching it.
+        </p>
+      </div>
+
+      <div class="start-grid">
+        <article class="start-card is-featured">
+          <p class="eyebrow eyebrow-accent">Your first server</p>
+          <h3>Quickstart on bare metal</h3>
+          <p>
+            Go from an empty folder to an encrypted host and a Flux-managed production cluster on hardware you control.
+          </p>
+          <a class="btn btn-primary" href={start}>
+            Read the quickstart →
+          </a>
+        </article>
+
+        <article class="start-card">
+          <p class="eyebrow">Open by design</p>
+          <h3>Explore the architecture and vision</h3>
+          <p>
+            Plain Ansible, OpenTofu, Talos, and Flux manifests. Leave autark8s anytime; your clusters keep running
+            untouched.
+          </p>
+          <a class="btn btn-secondary" href="/vision/">
+            Read the vision →
+          </a>
+        </article>
+      </div>
     </div>
   </section>
 </MarketingLayout>

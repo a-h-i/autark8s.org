@@ -121,7 +121,10 @@ test('no third-party requests at runtime', async ({ page, baseURL }) => {
   page.on('request', (request) => urls.push(request.url()));
 
   await page.goto('/');
-  await page.getByRole('group', { name: 'Clusters' }).getByRole('button', { name: 'ci' }).click();
+  await page
+    .getByRole('tablist', { name: 'Day-two platform workflows' })
+    .getByRole('tab', { name: 'Lose a host' })
+    .click();
   await page.goto('/docs/v0.1/quickstart/');
   await page.locator('button[data-open-modal]').click();
   await page.locator('.pagefind-ui__search-input').fill('new app');

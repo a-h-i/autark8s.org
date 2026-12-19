@@ -63,8 +63,14 @@
   padding-inline: var(--space-6);
 }
 .band {
-  padding-block: var(--space-16) var(--space-24);
+  padding-block: var(--space-16);
   border-top: 1px solid var(--border-subtle);
+}
+.band-tight {
+  padding-block: var(--space-4) var(--space-12);
+}
+.band-borderless {
+  border-top: 0;
 }
 .band-head {
   max-width: 52rem;
@@ -87,15 +93,20 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-muted);
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--space-3);
+}
+.eyebrow-accent {
+  color: var(--accent-primary);
 }
 
 /* Buttons */
 .mk .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-6);
+  min-block-size: 2.75rem;
   border-radius: var(--radius-md);
   font: 600 var(--text-sm) var(--font-body);
   text-decoration: none;
@@ -122,52 +133,203 @@
   background: var(--bg-elevated);
   color: var(--text-primary);
 }
+.mk .btn-ghost {
+  color: var(--text-secondary);
+  padding-inline: var(--space-3);
+}
+.mk .btn-ghost:hover {
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+}
 
-/* Hero */
+/* Hero — Prototype B centered manifesto */
 .hero {
   padding-block: var(--space-16) var(--space-12);
 }
 .hero h1 {
-  font-size: clamp(var(--text-3xl), 6vw, var(--text-5xl));
+  font-size: clamp(2.5rem, 5.5vw, 4rem);
   line-height: 1.04;
   letter-spacing: var(--tracking-display);
   font-weight: 700;
-  max-width: 18ch;
+}
+.hero h1 .h1-accent {
+  color: var(--accent-primary);
+  white-space: nowrap;
 }
 .hero .lede {
   font-size: var(--text-xl);
   color: var(--text-secondary);
-  max-width: 46rem;
+  max-width: 52ch;
   margin: var(--space-6) 0 0;
   line-height: 1.5;
-}
-.hero-for {
-  font-size: var(--text-lg);
-  max-width: 36rem;
-  margin: var(--space-4) 0 var(--space-8);
 }
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-3);
 }
-.hero-vision {
-  font-size: var(--text-sm);
-  margin: var(--space-6) 0 0;
+.hero-centered {
+  padding-block: var(--space-12) var(--space-8);
+  text-align: center;
 }
-.hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: var(--space-12);
+.hero-centered h1 {
+  max-width: 22ch;
+  margin-inline: auto;
+}
+.hero-centered .lede {
+  margin-inline: auto;
+}
+.hero-centered .hero-actions {
+  justify-content: center;
+  margin-top: var(--space-8);
+}
+.hero-proof-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-6);
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border-subtle);
+  font: 500 var(--text-xs) var(--font-mono);
+  color: var(--text-muted);
+}
+
+/* Trade-off contrast card (from Prototype A) */
+.contrast-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+.contrast-head {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
+  padding: var(--space-3) var(--space-6);
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-subtle);
+  font: 500 var(--text-xs) var(--font-mono);
+  color: var(--text-muted);
 }
-.hero-grid h1 {
-  font-size: clamp(var(--text-3xl), 4vw, 3.25rem);
+.contrast-tag {
+  color: var(--accent-primary);
 }
-@media (max-width: 64rem) {
-  .hero-grid {
+.contrast-rows {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2) var(--space-6);
+}
+.contrast-rows li {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--border-subtle);
+  align-items: start;
+}
+.contrast-rows li:last-child {
+  border-bottom: 0;
+}
+.contrast-label {
+  font: 600 var(--text-xs) var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  padding-top: 0.2rem;
+}
+.contrast-label.is-ours {
+  color: var(--accent-primary);
+}
+.contrast-copy strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: var(--space-1);
+}
+.contrast-copy p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+/* Outcome cards */
+.outcome-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.outcome-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+.outcome-card h3 {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.outcome-card p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+.tech-foot {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+  font: 500 var(--text-xs) var(--font-mono);
+  color: var(--text-muted);
+}
+
+/* Get started cards */
+.start-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.start-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+}
+.start-card.is-featured {
+  border-color: var(--accent-border);
+  background: linear-gradient(180deg, var(--accent-surface), var(--bg-surface) 45%);
+}
+.start-card h3 {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+}
+.start-card p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+.start-card .btn {
+  margin-top: auto;
+}
+
+@media (max-width: 52rem) {
+  .outcome-grid,
+  .start-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-8);
+  }
+  .contrast-rows li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
   }
 }
 
@@ -177,9 +339,13 @@
     padding-inline: var(--space-4);
   }
   .band {
-    padding-block: var(--space-16);
-  }
-  .hero {
     padding-block: var(--space-12);
+  }
+  .hero-centered {
+    padding-block: var(--space-8) var(--space-6);
+  }
+  .contrast-head,
+  .contrast-rows {
+    padding-inline: var(--space-4);
   }
 }
