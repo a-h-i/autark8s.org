@@ -1,3 +1,0 @@
-layers:
-  plumbing_prefix: 'Also:'
-  slot: { layer: apps, label: Your workloads }

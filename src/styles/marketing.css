@@ -142,7 +142,7 @@
   background: var(--bg-elevated);
 }
 
-/* Hero — Prototype B centered manifesto */
+/* Centered hero */
 .hero {
   padding-block: var(--space-16) var(--space-12);
 }
@@ -196,7 +196,7 @@
   color: var(--text-muted);
 }
 
-/* Trade-off contrast card (from Prototype A) */
+/* Trade-off contrast card */
 .contrast-card {
   background: var(--bg-surface);
   border: 1px solid var(--border-strong);

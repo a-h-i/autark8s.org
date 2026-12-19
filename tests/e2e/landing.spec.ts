@@ -10,7 +10,7 @@ test('hero shows centered manifesto and flows widget above the fold at 1440px', 
   expect(box!.y).toBeLessThan(900);
 });
 
-test('switching flow tabs by click and keyboard shows real CLI output and resources', async ({ page }) => {
+test('switching flow tabs and steps shows real workflow content', async ({ page }) => {
   await page.goto('/');
   const tablist = page.getByRole('tablist', { name: 'Day-two platform workflows' });
   const addApp = tablist.getByRole('tab', { name: 'Add an app' });
@@ -21,7 +21,7 @@ test('switching flow tabs by click and keyboard shows real CLI output and resour
 
   await page.getByRole('button', { name: 'Next →' }).click();
   await expect(page.locator('.lf-file-list')).toContainText('kubernetes/production/apps/kustomization.yaml');
-  await expect(page.locator('.lf-shiki-diff span[style*="--shiki-dark"]').first()).toBeVisible();
+  await expect(page.locator('.lf-shiki-diff')).toContainText('+  - zot');
 
   await page.getByRole('button', { name: 'Next →' }).click();
   await expect(page.locator('.lf-shiki-cmd')).toContainText('git push');
@@ -30,10 +30,49 @@ test('switching flow tabs by click and keyboard shows real CLI output and resour
   await expect(page.locator('.lf-resource-table')).toContainText('HelmRelease');
   await expect(page.locator('.lf-resource-table')).toContainText('NetworkPolicy');
 
+  await addApp.click();
   await addApp.focus();
   await page.keyboard.press('ArrowRight');
   await expect(addComp).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('.lf-shiki-out')).toContainText('changed kubernetes/ci/controllers/kustomization.yaml');
+
+  await addApp.click();
+  await addApp.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('.lf-tab[aria-selected="true"]')).toHaveText('Lose a host');
+  await page.keyboard.press('Home');
+  await expect(addApp).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('End');
+  await expect(page.locator('.lf-tab[aria-selected="true"]')).toHaveText('Lose a host');
+
+  await addApp.click();
+  const stepRail = page.getByRole('tablist', { name: 'Workflow steps' });
+  const commandStep = stepRail.getByRole('tab', { name: 'One command' });
+  const repoStep = stepRail.getByRole('tab', { name: 'Your repo' });
+  const clusterStep = stepRail.getByRole('tab', { name: 'The cluster' });
+  await commandStep.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(repoStep).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('End');
+  await expect(clusterStep).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('Home');
+  await expect(commandStep).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('ArrowLeft');
+  await expect(clusterStep).toHaveAttribute('aria-selected', 'true');
+
+  await page.getByRole('tab', { name: 'Add an app' }).click();
+  await page.getByRole('button', { name: 'Next →' }).click();
+  await page.getByRole('button', { name: '← Prev' }).click();
+  await expect(page.getByRole('button', { name: 'Next →' })).toBeFocused();
+});
+
+test('flows render in the light theme', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-theme-toggle]').first().click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.getByRole('tab', { name: 'Add an app' }).click();
+  await expect(page.locator('.lf-shiki-cmd')).toContainText('autark8s cluster component add');
+  await expect(page.locator('.lf-shiki-cmd').first()).toHaveCSS('color', /rgb/);
 });
 
 test('Lose a host tab updates deterministic blast radius when clicking hosts', async ({ page }) => {

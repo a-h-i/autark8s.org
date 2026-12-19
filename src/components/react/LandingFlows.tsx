@@ -1,4 +1,4 @@
-import { useId, useState, type KeyboardEvent } from 'react';
+import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import { failureLine, pinningLine } from '../../../scripts/content/failure';
 import type { Flows, HighlightedFlow } from '../../../scripts/content/flows';
 import type { Topology } from '../../../scripts/content/topology';
@@ -44,11 +44,11 @@ function FlowStepBody({ flow, step }: { flow: HighlightedFlow; step: StepKey }) 
     return (
       <div className="lf-code-window">
         <div className="lf-code-bar">
-          <span>~/my-infra</span>
+          <span>Working tree</span>
           <span className="lf-code-tag">autark8s CLI</span>
         </div>
         <div className="lf-shiki lf-shiki-cmd" dangerouslySetInnerHTML={{ __html: flow.steps.command.cmdHtml }} />
-        {flow.steps.command.stdout && (
+        {flow.steps.command.stdoutHtml && (
           <div className="lf-shiki lf-shiki-out" dangerouslySetInnerHTML={{ __html: flow.steps.command.stdoutHtml }} />
         )}
       </div>
@@ -58,7 +58,7 @@ function FlowStepBody({ flow, step }: { flow: HighlightedFlow; step: StepKey }) 
     return (
       <div className="lf-diff-split">
         <div className="lf-file-list">
-          <p className="lf-file-head">Changed in examples/reference</p>
+          <p className="lf-file-head">Changed files</p>
           <ul>
             {flow.steps.diff.files.map((f) => (
               <li key={f.path} className={f.status === 'A' ? 'is-added' : 'is-modified'}>
@@ -84,14 +84,10 @@ function FlowStepBody({ flow, step }: { flow: HighlightedFlow; step: StepKey }) 
     return (
       <div className="lf-code-window">
         <div className="lf-code-bar">
-          <span>~/my-infra</span>
+          <span>Working tree</span>
           <span className="lf-code-tag">git push</span>
         </div>
         <div className="lf-shiki lf-shiki-cmd" dangerouslySetInnerHTML={{ __html: flow.steps.push.cmdHtml }} />
-        <p className="lf-push-note">
-          Flux watches <code>main</code> and applies <code>infra-controllers</code>, <code>infra-configs</code>, and{' '}
-          <code>apps</code> in order for <strong>{flow.cluster}</strong>.
-        </p>
       </div>
     );
   }
@@ -105,7 +101,7 @@ function FlowStepBody({ flow, step }: { flow: HighlightedFlow; step: StepKey }) 
           </span>
         ))}
       </div>
-      <div className="lf-resource-wrap">
+      <div className="lf-resource-wrap" tabIndex={0} role="region" aria-label="Reconciled resources">
         <table className="lf-resource-table">
           <thead>
             <tr>
@@ -136,7 +132,7 @@ function LoseHostPanel({ topology, tag }: { topology: Topology; tag: string }) {
   const failedHost = topology.hosts.find((h) => h.name === failedName) ?? topology.hosts[0];
   const colorVar = (cluster: string) => {
     const idx = topology.clusters.indexOf(cluster);
-    return idx === 0 ? 'var(--cluster-a)' : idx === 1 ? 'var(--cluster-b)' : 'var(--cluster-c)';
+    return `var(--cluster-${String.fromCharCode(97 + (idx % 3))})`;
   };
 
   return (
@@ -146,7 +142,7 @@ function LoseHostPanel({ topology, tag }: { topology: Topology; tag: string }) {
           Each cluster is a set of Talos VMs on the hosts it lists—no management cluster above them. Select a host to
           inspect the blast radius if it goes offline.
         </p>
-        <span className="lf-provenance">examples/reference/topology · {tag}</span>
+        <span className="lf-provenance">Generated topology · {tag}</span>
       </div>
 
       <div className="lf-host-grid" role="group" aria-label="Simulate losing a host">
@@ -215,6 +211,8 @@ export default function LandingFlows({ flows, topology, tag }: { flows: Flows; t
 
   const [tabIdx, setTabIdx] = useState(0);
   const [stepIdx, setStepIdx] = useState(0);
+  const prevStepRef = useRef<HTMLButtonElement>(null);
+  const nextStepRef = useRef<HTMLButtonElement>(null);
 
   const safeTabIdx = Math.min(tabIdx, tabs.length - 1);
   const activeTab = tabs[safeTabIdx];
@@ -247,14 +245,14 @@ export default function LandingFlows({ flows, topology, tag }: { flows: Flows; t
         })}
       </div>
 
-      <div role="tabpanel" aria-labelledby={`${baseId}-tab-${activeTab.id}`} tabIndex={0}>
+      <div role="tabpanel" aria-labelledby={`${baseId}-tab-${activeTab.id}`}>
         {activeTab.kind === 'host' ? (
           <LoseHostPanel topology={topology} tag={tag} />
         ) : (
           <div className="lf-panel-inner">
             <div className="lf-header-row">
               <p className="lf-summary">{activeTab.flow.summary}</p>
-              <span className="lf-provenance">examples/reference · {tag}</span>
+              <span className="lf-provenance">Generated flow · {tag}</span>
             </div>
 
             <div className="lf-step-rail" role="tablist" aria-label="Workflow steps">
@@ -283,13 +281,27 @@ export default function LandingFlows({ flows, topology, tag }: { flows: Flows; t
               <div className="lf-stage-head">
                 <p className="lf-stage-sentence">{activeTab.flow.steps[STEP_META[stepIdx].key].sentence}</p>
                 <div className="lf-step-nav">
-                  <button type="button" disabled={stepIdx === 0} onClick={() => setStepIdx((n) => Math.max(0, n - 1))}>
+                  <button
+                    ref={prevStepRef}
+                    type="button"
+                    disabled={stepIdx === 0}
+                    onClick={() => {
+                      const next = Math.max(0, stepIdx - 1);
+                      setStepIdx(next);
+                      if (next === 0) nextStepRef.current?.focus();
+                    }}
+                  >
                     ← Prev
                   </button>
                   <button
+                    ref={nextStepRef}
                     type="button"
                     disabled={stepIdx === STEP_META.length - 1}
-                    onClick={() => setStepIdx((n) => Math.min(STEP_META.length - 1, n + 1))}
+                    onClick={() => {
+                      const next = Math.min(STEP_META.length - 1, stepIdx + 1);
+                      setStepIdx(next);
+                      if (next === STEP_META.length - 1) prevStepRef.current?.focus();
+                    }}
                   >
                     Next →
                   </button>

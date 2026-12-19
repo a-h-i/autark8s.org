@@ -1,4 +1,4 @@
-/* Interactive Day-2 Flows widget — Option B tabs, 4-step rail, Lose a host. Tokens only. */
+/* Interactive day-two flows widget. */
 
 .lf-frame {
   background: var(--bg-surface);
@@ -51,7 +51,7 @@
   border-block-end: 3px solid var(--accent-primary);
 }
 .lf-badge {
-  font: 500 0.6875rem var(--font-mono);
+  font: 500 var(--text-xs) var(--font-mono);
   color: var(--accent-primary);
   background: var(--accent-surface);
   border: 1px solid var(--accent-border);
@@ -408,6 +408,7 @@
 .lf-vm-chip {
   font: 500 var(--text-xs) var(--font-mono);
   color: var(--text-secondary);
+  transition: opacity var(--dur-fast) var(--ease-out);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-inline-start-width: 3px;
@@ -434,12 +435,6 @@
 .lf-blast-label {
   font-weight: 600;
   color: var(--text-primary);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .lf-vm-chip {
-    transition: opacity var(--dur-fast) var(--ease-out);
-  }
 }
 
 @media (max-width: 56rem) {

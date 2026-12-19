@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { codeToHtml } from 'shiki';
 
-export type ChangedFile = { path: string; status: string };
+export type ChangedFile = { path: string; status: 'A' | 'M' };
 export type FlowComponent = { id: string; label: string; layer: string };
 export type FlowResource = { kind: string; name: string; namespace: string };
 
@@ -27,9 +27,9 @@ export type HighlightedFlow = {
   summary: string;
   cluster: string;
   steps: {
-    command: { sentence: string; cmd: string; cmdHtml: string; stdout: string; stdoutHtml: string };
-    diff: { sentence: string; files: ChangedFile[]; patch: string; patchHtml: string };
-    push: { sentence: string; cmd: string; cmdHtml: string };
+    command: { sentence: string; cmdHtml: string; stdoutHtml: string };
+    diff: { sentence: string; files: ChangedFile[]; patchHtml: string };
+    push: { sentence: string; cmdHtml: string };
     cluster: { sentence: string; components: FlowComponent[]; resources: FlowResource[] };
   };
 };
@@ -51,12 +51,18 @@ function requireString(obj: Record<string, unknown>, key: string, ctx: string): 
   return val;
 }
 
+function optionalString(value: unknown, ctx: string): string {
+  if (value === undefined) return '';
+  if (typeof value !== 'string') throw new Error(`${ctx} must be a string`);
+  return value;
+}
+
 function parseRawFlow(value: unknown, index: number): RawFlow {
   const ctx = `flows[${index}]`;
   if (!isRecord(value)) throw new Error(`${ctx} must be an object`);
   const id = requireString(value, 'id', ctx);
   const label = requireString(value, 'label', ctx);
-  const badge = typeof value.badge === 'string' ? value.badge : '';
+  const badge = optionalString(value.badge, `${ctx}.badge`);
   const summary = requireString(value, 'summary', ctx);
   const cluster = requireString(value, 'cluster', ctx);
 
@@ -79,15 +85,19 @@ function parseRawFlow(value: unknown, index: number): RawFlow {
       command: {
         sentence: requireString(command, 'sentence', `${ctx}.steps.command`),
         cmd: requireString(command, 'cmd', `${ctx}.steps.command`),
-        stdout: typeof command.stdout === 'string' ? command.stdout : '',
+        stdout: optionalString(command.stdout, `${ctx}.steps.command.stdout`),
       },
       diff: {
         sentence: requireString(diff, 'sentence', `${ctx}.steps.diff`),
         files: diff.files.map((f, i) => {
           if (!isRecord(f)) throw new Error(`${ctx}.steps.diff.files[${i}] must be an object`);
+          const status = requireString(f, 'status', `${ctx}.steps.diff.files[${i}]`);
+          if (status !== 'A' && status !== 'M') {
+            throw new Error(`${ctx}.steps.diff.files[${i}].status must be A or M`);
+          }
           return {
             path: requireString(f, 'path', `${ctx}.steps.diff.files[${i}]`),
-            status: requireString(f, 'status', `${ctx}.steps.diff.files[${i}]`),
+            status,
           };
         }),
         patch: requireString(diff, 'patch', `${ctx}.steps.diff`),
@@ -111,7 +121,7 @@ function parseRawFlow(value: unknown, index: number): RawFlow {
           return {
             kind: requireString(r, 'kind', `${ctx}.steps.cluster.resources[${i}]`),
             name: requireString(r, 'name', `${ctx}.steps.cluster.resources[${i}]`),
-            namespace: typeof r.namespace === 'string' ? r.namespace : '',
+            namespace: optionalString(r.namespace, `${ctx}.steps.cluster.resources[${i}].namespace`),
           };
         }),
       },
@@ -133,25 +143,33 @@ export async function readFlows(root: string): Promise<Flows> {
     throw new Error(`${FLOWS_PATH}: expected { version: 1, flows: [...] }`);
   }
   const rawFlows = parsed.flows.map(parseRawFlow);
+  const seenIds = new Set<string>();
+  for (const flow of rawFlows) {
+    if (flow.id === 'lose-a-host' || seenIds.has(flow.id)) {
+      throw new Error(`${FLOWS_PATH}: duplicate or reserved flow id: ${flow.id}`);
+    }
+    seenIds.add(flow.id);
+  }
   const flows: HighlightedFlow[] = await Promise.all(
     rawFlows.map(async (f) => ({
       id: f.id,
       label: f.label,
-      badge: f.badge ?? '',
+      badge: f.badge,
       summary: f.summary,
       cluster: f.cluster,
       steps: {
         command: {
-          ...f.steps.command,
           cmdHtml: await highlight(`$ ${f.steps.command.cmd}`, 'sh'),
-          stdoutHtml: await highlight(f.steps.command.stdout, 'text'),
+          sentence: f.steps.command.sentence,
+          stdoutHtml: f.steps.command.stdout ? await highlight(f.steps.command.stdout, 'text') : '',
         },
         diff: {
-          ...f.steps.diff,
+          sentence: f.steps.diff.sentence,
+          files: f.steps.diff.files,
           patchHtml: await highlight(f.steps.diff.patch, 'diff'),
         },
         push: {
-          ...f.steps.push,
+          sentence: f.steps.push.sentence,
           cmdHtml: await highlight(`$ ${f.steps.push.cmd}`, 'sh'),
         },
         cluster: f.steps.cluster,

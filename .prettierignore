@@ -9,5 +9,4 @@ src/content/docs/docs/
 .content-cache/
 playwright-report/
 test-results/
-public/stack-logos/
 public/.well-known/

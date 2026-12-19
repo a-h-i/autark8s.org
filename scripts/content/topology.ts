@@ -1,18 +1,16 @@
 import { parse } from 'yaml';
 
-export type TopologyFile = { path: string; text: string };
-export type Vm = { cluster: string; count: number; controlPlane: number; vcpu: number; memoryGiB: number };
+export type Vm = { cluster: string; count: number; controlPlane: number };
 export type TopologyHost = {
   name: string;
   threads: number;
   memoryGiB: number;
   exclusiveThreads: number;
-  storage: string;
   vms: Vm[];
 };
 export type Topology = { clusters: string[]; hosts: TopologyHost[] };
 
-type Node = { host: string; vcpu: number; memory_mib: number };
+type Node = { host: string };
 type ClusterDoc = {
   name: string;
   id: number;
@@ -21,28 +19,8 @@ type ClusterDoc = {
 type HostDoc = {
   name: string;
   cpus?: { exclusive?: number[]; shared?: number[] };
-  storage?: { volume_groups?: Record<string, { encrypted?: boolean }>; system?: { encrypted?: boolean } };
-  hardware?: { memory_mib?: number; drives?: { type?: string }[] };
+  hardware?: { memory_mib?: number };
 };
-
-const DRIVE_LABEL: Record<string, string> = { nvme: 'NVMe', ssd: 'SATA SSD', hdd: 'HDD' };
-const NUMBER_WORD = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
-
-function storageLine(host: HostDoc): string {
-  const counts = new Map<string, number>();
-  for (const drive of host.hardware?.drives ?? []) {
-    const label = DRIVE_LABEL[drive.type ?? ''] ?? drive.type ?? 'disk';
-    counts.set(label, (counts.get(label) ?? 0) + 1);
-  }
-  const drives = [...counts]
-    .map(([label, n]) => `${NUMBER_WORD[n] ?? n} ${label} drive${n > 1 ? 's' : ''}`)
-    .join(' and ');
-  const groups = Object.entries(host.storage?.volume_groups ?? {});
-  const encrypted = host.storage?.system?.encrypted || groups.some(([, g]) => g.encrypted);
-  const names = groups.map(([name]) => name);
-  const vgs = names.length ? `volume group${names.length > 1 ? 's' : ''} ${names.join(' and ')}` : '';
-  return [drives, encrypted ? 'LUKS' : '', vgs].filter(Boolean).join(', ');
-}
 
 function vmsOn(host: string, clusters: ClusterDoc[]): Vm[] {
   const vms: Vm[] = [];
@@ -50,39 +28,33 @@ function vmsOn(host: string, clusters: ClusterDoc[]): Vm[] {
     const placed = Object.values(cluster.node_pools ?? {}).flatMap((pool) =>
       Object.values(pool.nodes ?? {})
         .filter((node) => node.host === host)
-        .map((node) => ({ node, role: pool.role })),
+        .map(() => pool.role),
     );
     if (!placed.length) continue;
-    const nodes = placed.map((p) => p.node);
-    const mib = nodes.reduce((sum, node) => sum + node.memory_mib, 0);
-    const controlPlane = placed.filter((p) => p.role === 'controlplane').length;
+    const controlPlane = placed.filter((role) => role === 'controlplane').length;
     vms.push({
       cluster: cluster.name,
-      count: nodes.length,
+      count: placed.length,
       controlPlane,
-      vcpu: nodes.reduce((sum, node) => sum + node.vcpu, 0),
-      memoryGiB: Math.round(mib / 1024),
     });
   }
   return vms;
 }
 
-const parseAll = <T>(files: TopologyFile[]) => files.map((file) => ({ file, doc: parse(file.text) as T }));
+const parseAll = <T>(files: string[]) => files.map((file) => parse(file) as T);
 
-export function summariseTopology(hostFiles: TopologyFile[], clusterFiles: TopologyFile[]): Topology {
-  const clusters = parseAll<ClusterDoc>(clusterFiles).sort((a, b) => a.doc.id - b.doc.id);
-  const clusterDocs = clusters.map((c) => c.doc);
+export function summariseTopology(hostFiles: string[], clusterFiles: string[]): Topology {
+  const clusterDocs = parseAll<ClusterDoc>(clusterFiles).sort((a, b) => a.id - b.id);
   const order = clusterDocs.map((c) => c.name);
 
   const hosts = parseAll<HostDoc>(hostFiles);
-  const summaries: TopologyHost[] = hosts.map(({ doc }) => {
+  const summaries: TopologyHost[] = hosts.map((doc) => {
     const exclusive = doc.cpus?.exclusive ?? [];
     return {
       name: doc.name,
       threads: exclusive.length + (doc.cpus?.shared ?? []).length,
       memoryGiB: Math.round((doc.hardware?.memory_mib ?? 0) / 1024),
       exclusiveThreads: exclusive.length,
-      storage: storageLine(doc),
       vms: vmsOn(doc.name, clusterDocs),
     };
   });

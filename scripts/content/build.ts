@@ -9,7 +9,7 @@ import { tabGroups, TabsError } from './tabs';
 import { defaultNav, parseNav, resolveNav, type Nav, type ResolvedNav, type SidebarItem } from './nav';
 import { redirectsFor } from './redirects';
 import { releaseRedirects } from './releases';
-import { summariseTopology, type TopologyFile } from './topology';
+import { summariseTopology } from './topology';
 import { writeSecurityTxt } from './security';
 import { LATEST, selectVersions, slotOf, type Version } from './versions';
 
@@ -205,10 +205,10 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
 
 const PROJECT_ROOT = 'examples/reference';
 
-async function readTopologyDir(root: string, dir: string): Promise<TopologyFile[]> {
+async function readTopologyDir(root: string, dir: string): Promise<string[]> {
   const folder = join(root, PROJECT_ROOT, 'topology', dir);
   const names = existsSync(folder) ? (await listFiles(folder)).filter((name) => name.endsWith('.yaml')) : [];
-  return names.map((name) => ({ path: `topology/${dir}/${name}`, text: readFileSync(join(folder, name), 'utf8') }));
+  return names.map((name) => readFileSync(join(folder, name), 'utf8'));
 }
 
 async function writeTopology(set: VersionSet, generated: string): Promise<void> {
