@@ -9,7 +9,7 @@ const load = (dir: string) =>
   readdirSync(join(root, dir))
     .sort()
     .map((file) => ({ path: `topology/${dir}/${file}`, text: readFileSync(join(root, dir, file), 'utf8') }));
-const t = await summariseTopology(load('hosts'), load('clusters'), load('vswitches'));
+const t = summariseTopology(load('hosts'), load('clusters'));
 const line = (name: string) =>
   failureLine(
     t.hosts.find((h) => h.name === name)!,

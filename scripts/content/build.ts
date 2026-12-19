@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { annotatedPaths } from '../../src/data/repo-tree';
+import { readFlows } from './flows';
 import { exportTree, listTags, run } from './git';
 import { rewriteLinks, type LinkContext } from './links';
 import { titleOf, toPage } from './page';
@@ -9,8 +9,7 @@ import { tabGroups, TabsError } from './tabs';
 import { defaultNav, parseNav, resolveNav, type Nav, type ResolvedNav, type SidebarItem } from './nav';
 import { redirectsFor } from './redirects';
 import { releaseRedirects } from './releases';
-import { missingPaths, summariseTopology, type TopologyFile } from './topology';
-import { copyLogos, readStack } from './stack';
+import { summariseTopology, type TopologyFile } from './topology';
 import { writeSecurityTxt } from './security';
 import { LATEST, selectVersions, slotOf, type Version } from './versions';
 
@@ -19,9 +18,7 @@ export type BuildOptions = {
   refs?: string[];
   out: string;
   generated: string;
-  logos?: string;
   site: string;
-  annotated?: (clusters: string[], hosts: string[]) => string[];
 };
 export type BuildResult = { versions: Version[]; warnings: string[] };
 
@@ -197,15 +194,9 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
       join(generated, 'redirects.json'),
       `${JSON.stringify(redirectsFor(versions, routes, index, renames), null, 2)}\n`,
     );
-    const stack = readStack(latestSet.dir);
-    writeFileSync(join(generated, 'stack.json'), `${JSON.stringify(stack, null, 2)}\n`);
-    if (options.logos) copyLogos(latestSet.dir, stack, options.logos);
-    if (options.annotated)
-      await writeTopology(
-        sets.find((set) => set.version.latest)!,
-        generated,
-        options.annotated,
-      );
+    const flows = await readFlows(latestSet.dir);
+    writeFileSync(join(generated, 'flows.json'), `${JSON.stringify(flows, null, 2)}\n`);
+    await writeTopology(latestSet, generated);
     return { versions, warnings };
   } finally {
     rmSync(temp, { recursive: true, force: true });
@@ -220,30 +211,11 @@ async function readTopologyDir(root: string, dir: string): Promise<TopologyFile[
   return names.map((name) => ({ path: `topology/${dir}/${name}`, text: readFileSync(join(folder, name), 'utf8') }));
 }
 
-async function writeTopology(
-  set: VersionSet,
-  generated: string,
-  annotated: (clusters: string[], hosts: string[]) => string[],
-): Promise<void> {
-  const topology = await summariseTopology(
+async function writeTopology(set: VersionSet, generated: string): Promise<void> {
+  const topology = summariseTopology(
     await readTopologyDir(set.dir, 'hosts'),
     await readTopologyDir(set.dir, 'clusters'),
-    await readTopologyDir(set.dir, 'vswitches'),
   );
-  const files = await listFiles(set.dir);
-  const exists = (path: string) => {
-    const full = `${PROJECT_ROOT}/${path}`;
-    return files.some((file) => file === full || file.startsWith(full.endsWith('/') ? full : `${full}/`));
-  };
-  const missing = missingPaths(
-    annotated(
-      topology.clusters,
-      topology.hosts.map((host) => host.name),
-    ),
-    exists,
-  );
-  if (missing.length)
-    throw new Error(`${set.version.tag}: annotated paths missing from the tree:\n${missing.join('\n')}`);
   writeFileSync(join(generated, 'topology.json'), `${JSON.stringify(topology, null, 2)}\n`);
 }
 
@@ -273,9 +245,7 @@ if (import.meta.main) {
     refs,
     out: 'src/content/docs/docs',
     generated: 'src/generated',
-    logos: 'public/stack-logos',
     site: 'https://autark8s.org',
-    annotated: annotatedPaths,
   });
   await writeSecurityTxt(repo, 'public/.well-known', 'https://autark8s.org', new Date());
   for (const warning of warnings) console.warn(`warning: ${warning}`);

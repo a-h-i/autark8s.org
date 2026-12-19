@@ -1,6 +1,5 @@
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { annotatedPaths } from '../../src/data/repo-tree';
 
 const PROJECT_ROOT = 'examples/reference';
 
@@ -107,7 +106,82 @@ function commit(dir: string, tag: string): void {
   git(dir, 'tag', tag);
 }
 
-// Builds a repo (v0.1.x with the default layout, v0.2.0 with web-docs/nav.yaml and the component catalogue) with the reference project's topology, every annotated path and tags v0.1.0, v0.1.1, v0.2.0 and v0.3.0-rc.1.
+const SAMPLE_FLOWS = {
+  version: 1,
+  flows: [
+    {
+      id: 'add-an-app',
+      label: 'Add an app',
+      badge: '',
+      summary: 'Add Zot to the production cluster.',
+      cluster: 'production',
+      steps: {
+        command: {
+          sentence: 'Run one command to add Zot.',
+          cmd: 'autark8s cluster component add production app:zot',
+          stdout: 'created kubernetes/production/apps/zot/kustomization.yaml',
+        },
+        diff: {
+          sentence: 'Review the generated diff.',
+          files: [{ path: 'kubernetes/production/apps/kustomization.yaml', status: 'M' }],
+          patch:
+            '--- a/kubernetes/production/apps/kustomization.yaml\n+++ b/kubernetes/production/apps/kustomization.yaml\n+  - zot',
+        },
+        push: {
+          sentence: 'Commit and push to main.',
+          cmd: 'git add -A && git commit -m "Add Zot" && git push',
+        },
+        cluster: {
+          sentence: 'Flux reconciles these resources.',
+          components: [{ id: 'zot', label: 'Zot registry', layer: 'apps' }],
+          resources: [
+            { kind: 'Namespace', name: 'zot', namespace: '' },
+            { kind: 'HelmRelease', name: 'zot', namespace: 'zot' },
+            { kind: 'NetworkPolicy', name: 'zot', namespace: 'zot' },
+          ],
+        },
+      },
+    },
+    {
+      id: 'add-a-component',
+      label: 'Add a component',
+      badge: '',
+      summary: 'Enable CloudNativePG on the ci cluster.',
+      cluster: 'ci',
+      steps: {
+        command: {
+          sentence: 'Enable CloudNativePG on ci.',
+          cmd: 'autark8s cluster component add ci infra:cloudnative-pg',
+          stdout:
+            'changed kubernetes/ci/controllers/kustomization.yaml\nchanged kubernetes/ci/configs/kustomization.yaml',
+        },
+        diff: {
+          sentence: 'Two lines change in your repository.',
+          files: [
+            { path: 'kubernetes/ci/configs/kustomization.yaml', status: 'M' },
+            { path: 'kubernetes/ci/controllers/kustomization.yaml', status: 'M' },
+          ],
+          patch:
+            '--- a/kubernetes/ci/controllers/kustomization.yaml\n+++ b/kubernetes/ci/controllers/kustomization.yaml\n+  - ../../autark8s/controllers/cloudnative-pg',
+        },
+        push: {
+          sentence: 'Commit and push to main.',
+          cmd: 'git add -A && git commit -m "Enable CloudNativePG on ci" && git push',
+        },
+        cluster: {
+          sentence: 'Flux applies controllers before configs.',
+          components: [{ id: 'cloudnative-pg', label: 'CloudNativePG', layer: 'services' }],
+          resources: [
+            { kind: 'HelmRelease', name: 'cloudnative-pg', namespace: 'cloudnative-pg' },
+            { kind: 'PrometheusRule', name: 'cloudnative-pg', namespace: 'cloudnative-pg' },
+          ],
+        },
+      },
+    },
+  ],
+};
+
+// Builds a repo (v0.1.x with the default layout and no flows.json, v0.2.0 with web-docs/nav.yaml and web-docs/flows.json) with the reference project's topology and tags v0.1.0, v0.1.1, v0.2.0 and v0.3.0-rc.1.
 export function makeRepo(dir: string, options: RepoOptions = {}): void {
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
@@ -124,12 +198,6 @@ export function makeRepo(dir: string, options: RepoOptions = {}): void {
   put(dir, 'topology/README.md', '# Topology\n');
   const project = join(dir, PROJECT_ROOT);
   cpSync(join(import.meta.dir, 'topology'), join(project, 'topology'), { recursive: true });
-  for (const path of annotatedPaths(
-    ['observability', 'ci', 'example-forgejo'],
-    ['host-1', 'host-2', 'host-3', 'host-4'],
-  )) {
-    if (!existsSync(join(project, path))) put(project, path.endsWith('/') ? `${path}.gitkeep` : path, '');
-  }
   commit(dir, 'v0.1.0');
 
   put(dir, 'docs/runbooks/old.md', '# Old runbook\n\nBack to [new app](new-app.md).\n');
@@ -138,8 +206,8 @@ export function makeRepo(dir: string, options: RepoOptions = {}): void {
 
   rmSync(join(dir, 'docs/runbooks/old.md'));
   put(dir, 'docs/runbooks/new-app.md', newApp(link('v0.2.0')) + STEPS);
-  cpSync(join(import.meta.dir, 'stack'), dir, { recursive: true });
   put(dir, 'web-docs/nav.yaml', NAV);
+  put(dir, 'web-docs/flows.json', `${JSON.stringify(SAMPLE_FLOWS, null, 2)}\n`);
   put(dir, 'web-docs/why.md', WHY);
   put(dir, 'docs/releases/v0.2.0.md', '# v0.2.0\n\nAdded things.\n');
   put(dir, 'docs/releases/v0.2.1.md', '# v0.2.1\n\nFixes.\n');

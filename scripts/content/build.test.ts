@@ -268,34 +268,23 @@ test('a ref that is neither a release tag nor main throws', async () => {
   );
 });
 
-test('writes the latest tag topology and checks the annotated paths', async () => {
-  await buildContent({ repo, out, generated, site, annotated: () => ['topology/', 'topology/hosts/'] });
+test('always writes the latest tag topology', async () => {
+  await buildContent({ repo, out, generated, site });
   const topology = await readJson<{ hosts: { name: string }[] }>(`${generated}/topology.json`);
   expect(topology.hosts.map((h) => h.name)).toEqual(['host-1', 'host-2', 'host-3', 'host-4']);
 });
 
-test('fails when an annotated path is missing from the latest tag', async () => {
-  await expect(buildContent({ repo, out, generated, site, annotated: () => ['topology/', 'gone/'] })).rejects.toThrow(
-    'gone/',
+test('writes highlighted flows from web-docs/flows.json on v0.2.0', async () => {
+  await buildContent({ repo, out, generated, site });
+  const flows = await readJson<{ absent: boolean; flows: { id: string; steps: { command: { cmdHtml: string } } }[] }>(
+    `${generated}/flows.json`,
   );
+  expect(flows.absent).toBe(false);
+  expect(flows.flows.map((f) => f.id)).toEqual(['add-an-app', 'add-a-component']);
+  expect(flows.flows[0].steps.command.cmdHtml).toMatch(/--shiki-dark:#[0-9a-f]+/i);
 });
 
-test('a path that exists only at the repo root is not in the project', async () => {
-  await expect(buildContent({ repo, out, generated, site, annotated: () => ['topology/', 'docs/'] })).rejects.toThrow(
-    'docs/',
-  );
-});
-
-test('writes the latest tag stack and copies its logos', async () => {
-  const logos = join(root, `logos-${Date.now()}`);
-  await buildContent({ repo, out, generated, logos, site });
-  const stack = await readJson<{ absent: boolean; clusters: Record<string, string[]> }>(`${generated}/stack.json`);
-  expect(stack.absent).toBe(false);
-  expect(stack.clusters.ci).toContain('arc-runners');
-  expect(await Bun.file(join(logos, 'cilium/icon-color.svg')).exists()).toBe(true);
-});
-
-test('a latest tag without a catalogue writes an absent stack', async () => {
+test('a latest tag without web-docs/flows.json writes an absent flows file', async () => {
   await buildContent({ repo, refs: ['v0.1.0', 'v0.1.1'], out, generated, site });
-  expect(JSON.parse(await text(`${generated}/stack.json`))).toEqual({ absent: true });
+  expect(JSON.parse(await text(`${generated}/flows.json`))).toEqual({ absent: true });
 });
