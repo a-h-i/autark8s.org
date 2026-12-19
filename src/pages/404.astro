@@ -1,5 +1,7 @@
 ---
+import { index } from '../generated/versions.json';
 import MarketingLayout from '../layouts/MarketingLayout.astro';
+const docsHref = `/docs/latest/${(index as Record<string, string>).latest}/`;
 ---
 
 <MarketingLayout title="Page not found" description="That page does not exist on autark8s.org." noindex>
@@ -8,14 +10,20 @@ import MarketingLayout from '../layouts/MarketingLayout.astro';
       <p class="eyebrow">404</p>
       <h1>Page not found.</h1>
       <p class="lede">That address doesn't match a page on autark8s.org. It may have moved in a newer release.</p>
-      <div class="hero-actions" style="margin-top: var(--space-8)">
+      <div class="hero-actions">
         <a class="btn btn-primary" href="/">
           Go home
         </a>
-        <a class="btn btn-secondary" href="/docs/latest/quickstart/">
+        <a class="btn btn-secondary" href={docsHref}>
           Quickstart docs
         </a>
       </div>
     </div>
   </section>
 </MarketingLayout>
+
+<style>
+  .hero-actions {
+    margin-top: var(--space-8);
+  }
+</style>

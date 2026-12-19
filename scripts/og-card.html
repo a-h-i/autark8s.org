@@ -4,26 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=1200, initial-scale=1" />
     <title>autark8s social card</title>
+    <link rel="stylesheet" href="../brand/tokens.css" />
+    <link rel="stylesheet" href="../brand/fonts.css" />
     <style>
-      @font-face {
-        font-family: 'Space Grotesk';
-        src: url('../brand/fonts/space-grotesk.woff2') format('woff2');
-        font-weight: 300 700;
-        font-style: normal;
-      }
-      @font-face {
-        font-family: 'Inter';
-        src: url('../brand/fonts/inter.woff2') format('woff2');
-        font-weight: 100 900;
-        font-style: normal;
-      }
-      @font-face {
-        font-family: 'JetBrains Mono';
-        src: url('../brand/fonts/jetbrains-mono.woff2') format('woff2');
-        font-weight: 400 800;
-        font-style: normal;
-      }
-
       * {
         box-sizing: border-box;
         margin: 0;
@@ -35,9 +18,9 @@
         width: 1200px;
         height: 630px;
         overflow: hidden;
-        background: #090b0e;
-        color: #f4f4f5;
-        font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+        background: var(--bg-canvas);
+        color: var(--text-primary);
+        font-family: var(--font-body);
         -webkit-font-smoothing: antialiased;
       }
 
@@ -50,9 +33,14 @@
         flex-direction: column;
         justify-content: space-between;
         background:
-          radial-gradient(640px 480px at 100% 0%, rgba(224, 122, 56, 0.16), transparent 70%),
-          linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, transparent 100%), #090b0e;
-        border: 1px solid #22262e;
+          radial-gradient(
+            640px 480px at 100% 0%,
+            color-mix(in srgb, var(--accent-primary) 16%, transparent),
+            transparent 70%
+          ),
+          linear-gradient(180deg, color-mix(in srgb, var(--text-primary) 2%, transparent) 0%, transparent 100%),
+          var(--bg-canvas);
+        border: 1px solid var(--border-subtle);
       }
 
       .top-bar {
@@ -61,17 +49,12 @@
         left: 0;
         right: 0;
         height: 5px;
-        background: linear-gradient(90deg, #e07a38 0%, rgba(224, 122, 56, 0.15) 75%, transparent 100%);
-      }
-
-      .mark {
-        position: absolute;
-        right: 68px;
-        top: 52px;
-        width: 160px;
-        height: 160px;
-        opacity: 0.22;
-        pointer-events: none;
+        background: linear-gradient(
+          90deg,
+          var(--accent-primary) 0%,
+          color-mix(in srgb, var(--accent-primary) 15%, transparent) 75%,
+          transparent 100%
+        );
       }
 
       .header {
@@ -93,23 +76,23 @@
       }
 
       h1 {
-        font-family: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+        font-family: var(--font-display);
         font-size: 76px;
         font-weight: 700;
         line-height: 1.03;
         letter-spacing: -0.035em;
-        color: #f4f4f5;
+        color: var(--text-primary);
       }
 
       h1 .accent {
-        color: #e07a38;
+        color: var(--accent-primary);
       }
 
       .subline {
         margin-top: 26px;
         font-size: 27px;
         line-height: 1.38;
-        color: #a1a1aa;
+        color: var(--text-secondary);
         font-weight: 400;
         max-width: 960px;
       }
@@ -119,30 +102,29 @@
         align-items: center;
         justify-content: space-between;
         padding-top: 24px;
-        border-top: 1px solid #22262e;
+        border-top: 1px solid var(--border-subtle);
       }
 
       .domain {
-        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-family: var(--font-mono);
         font-size: 24px;
         font-weight: 600;
-        color: #e07a38;
+        color: var(--accent-primary);
         letter-spacing: -0.01em;
       }
 
       .meta {
-        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-family: var(--font-mono);
         font-size: 18px;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: #82828c;
+        color: var(--text-muted);
       }
     </style>
   </head>
   <body>
     <main class="card">
       <div class="top-bar"></div>
-      <img class="mark" src="../brand/favicon.svg" alt="" />
       <div class="header">
         <img class="wordmark" src="../brand/wordmark-dark.svg" alt="autark8s" />
       </div>

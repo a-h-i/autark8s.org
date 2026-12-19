@@ -511,7 +511,7 @@ items:
     summary: 'Structured design docs, runbooks and troubleshooting pages, made easy to find and take in.'
     initiative: trust
     why: The documented design is the project's strongest evidence, and it only counts if a visitor finds it.
-    release: v0.0.4
+    release: v0.0.1
     effects:
       d-cognitive: { e: less, why: An overview before the detail. }
       d-ops-cost: { e: less, why: Shows that day two is written down. }
