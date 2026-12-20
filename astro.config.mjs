@@ -1,10 +1,12 @@
 import { defineConfig, fontProviders } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 import starlight from '@astrojs/starlight';
 import react from '@astrojs/react';
 import { existsSync, readFileSync } from 'node:fs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { mermaidDiagrams } from './src/mermaid-diagrams';
 import { redirectTheme } from './src/redirect-theme';
+import { includeInSitemap } from './src/sitemap';
 
 const generated = (name, fallback) =>
   existsSync(`src/generated/${name}`) ? JSON.parse(readFileSync(`src/generated/${name}`, 'utf8')) : fallback;
@@ -33,6 +35,7 @@ export default defineConfig({
   integrations: [
     redirectTheme(),
     react(),
+    sitemap({ filter: includeInSitemap }),
     starlight({
       title: 'autark8s',
       disable404Route: true,
