@@ -5,7 +5,7 @@
   background: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-body);
-  font-size: clamp(var(--text-base), 0.92rem + 0.15vw, 1.125rem);
+  font-size: var(--text-base);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }

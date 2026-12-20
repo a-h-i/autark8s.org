@@ -6,7 +6,8 @@
   --font-body: var(--font-body-face);
   --font-mono: var(--font-mono-face);
   --site-max: 72rem;
-  --docs-max: 100rem;
+  --docs-max: 96rem;
+  font-size: clamp(100%, 75% + 0.32vw, 137.5%);
 }
 
 @media (min-width: 100rem) {
@@ -17,8 +18,8 @@
 
 @media (min-width: 135rem) {
   :root {
-    --site-max: 96rem;
-    --docs-max: 112rem;
+    --site-max: 90rem;
+    --docs-max: 108rem;
   }
 }
 
@@ -29,7 +30,7 @@
   align-items: center;
 }
 .wordmark img {
-  height: 20px;
+  height: 1.25rem;
   width: auto;
   display: block;
 }

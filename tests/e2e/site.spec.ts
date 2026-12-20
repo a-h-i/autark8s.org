@@ -70,13 +70,13 @@ test('wide displays keep header, body, footer, and docs shell centered and align
   expect(navBox).not.toBeNull();
   expect(wrapBox).not.toBeNull();
   expect(footerBox).not.toBeNull();
-  expect(navBox!.width).toBeGreaterThan(1300);
-  expect(navBox!.width).toBeLessThan(1700);
+  expect(navBox!.width).toBeGreaterThan(1500);
+  expect(navBox!.width).toBeLessThan(2000);
   expect(Math.abs(navBox!.x - wrapBox!.x)).toBeLessThanOrEqual(2);
   expect(Math.abs(navBox!.width - wrapBox!.width)).toBeLessThanOrEqual(2);
   expect(Math.abs(navBox!.x - footerBox!.x)).toBeLessThanOrEqual(2);
   expect(Math.abs(navBox!.width - footerBox!.width)).toBeLessThanOrEqual(2);
-  expect(navBox!.x).toBeGreaterThan(350);
+  expect(navBox!.x).toBeGreaterThan(250);
 
   await page.goto('/docs/latest/quickstart/');
   const docsNav = await page.locator('.page .header .sn').boundingBox();
@@ -85,7 +85,7 @@ test('wide displays keep header, body, footer, and docs shell centered and align
   expect(docsNav).not.toBeNull();
   expect(sidebar).not.toBeNull();
   expect(mainPane).not.toBeNull();
-  expect(sidebar!.x).toBeGreaterThan(250);
+  expect(sidebar!.x).toBeGreaterThan(150);
   expect(sidebar!.x + sidebar!.width).toBeLessThanOrEqual(mainPane!.x + 1);
   expect(Math.abs(docsNav!.x - sidebar!.x)).toBeLessThanOrEqual(40);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

@@ -52,16 +52,15 @@
 
 @media (min-width: 100rem) {
   :root {
-    --sl-content-width: 56rem;
-    --sl-sidebar-width: 20rem;
+    --sl-content-width: 54rem;
+    --sl-sidebar-width: 19.5rem;
   }
 }
 
 @media (min-width: 135rem) {
   :root {
-    --sl-content-width: 62rem;
-    --sl-sidebar-width: 21rem;
-    --sl-text-body: clamp(1rem, 0.92rem + 0.15vw, 1.125rem);
+    --sl-content-width: 60rem;
+    --sl-sidebar-width: 20.5rem;
   }
 }
 
@@ -98,6 +97,11 @@ h1#_top {
 .sl-markdown-content > :is(p, ul, ol, blockquote) {
   max-width: 72ch;
   text-wrap: pretty;
+}
+
+.page .sidebar-pane {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }
 
 @media (min-width: 100rem) {
