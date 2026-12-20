@@ -5,6 +5,22 @@
   --font-display: var(--font-display-face);
   --font-body: var(--font-body-face);
   --font-mono: var(--font-mono-face);
+  --site-max: 72rem;
+  --docs-max: 96rem;
+  font-size: clamp(100%, 75% + 0.32vw, 137.5%);
+}
+
+@media (min-width: 100rem) {
+  :root {
+    --site-max: 84rem;
+  }
+}
+
+@media (min-width: 135rem) {
+  :root {
+    --site-max: 90rem;
+    --docs-max: 108rem;
+  }
 }
 
 /* Shared chrome: wordmark, nav, footer. Scoped class names so Starlight's own element styles are untouched. */
@@ -14,7 +30,7 @@
   align-items: center;
 }
 .wordmark img {
-  height: 20px;
+  height: 1.25rem;
   width: auto;
   display: block;
 }
@@ -91,14 +107,21 @@
 .sn-search:hover {
   color: var(--text-primary);
 }
-.sn kbd,
-.mk kbd {
+.sn kbd:not(:has(kbd)),
+.mk kbd:not(:has(kbd)) {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--text-muted);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   padding: 0 var(--space-1);
+}
+.sn kbd:has(kbd) {
+  display: inline-flex;
+  gap: var(--space-1);
+  border: 0;
+  padding: 0;
+  background: transparent;
 }
 /* Starlight's own search button, restyled onto the tokens */
 .sn site-search button[data-open-modal] {
@@ -212,12 +235,13 @@ input:focus-visible {
   color: var(--text-secondary);
   font-family: var(--font-body);
   font-size: var(--text-sm);
-  padding: var(--space-12) var(--space-6) var(--space-8);
+  padding: var(--space-12) 0 var(--space-8);
 }
 .sf-grid,
 .sf-legal {
-  max-width: 72rem;
+  max-width: var(--site-max);
   margin-inline: auto;
+  padding-inline: var(--space-6);
 }
 .sf-grid {
   display: grid;

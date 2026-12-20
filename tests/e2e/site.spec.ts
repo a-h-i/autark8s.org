@@ -60,6 +60,38 @@ test('404, robots, sitemap, and releases feed are published', async ({ page, req
   );
 });
 
+test('wide displays keep header, body, footer, and docs shell centered and aligned', async ({ page }) => {
+  await page.setViewportSize({ width: 2560, height: 1440 });
+
+  await page.goto('/');
+  const navBox = await page.locator('.mk-header .sn').boundingBox();
+  const wrapBox = await page.locator('main .wrap').first().boundingBox();
+  const footerBox = await page.locator('.sf-grid').boundingBox();
+  expect(navBox).not.toBeNull();
+  expect(wrapBox).not.toBeNull();
+  expect(footerBox).not.toBeNull();
+  expect(navBox!.width).toBeGreaterThan(1500);
+  expect(navBox!.width).toBeLessThan(2000);
+  expect(Math.abs(navBox!.x - wrapBox!.x)).toBeLessThanOrEqual(2);
+  expect(Math.abs(navBox!.width - wrapBox!.width)).toBeLessThanOrEqual(2);
+  expect(Math.abs(navBox!.x - footerBox!.x)).toBeLessThanOrEqual(2);
+  expect(Math.abs(navBox!.width - footerBox!.width)).toBeLessThanOrEqual(2);
+  expect(navBox!.x).toBeGreaterThan(250);
+
+  await page.goto('/docs/latest/quickstart/');
+  const docsNav = await page.locator('.page .header .sn').boundingBox();
+  const sidebar = await page.locator('.page .sidebar-pane').boundingBox();
+  const mainPane = await page.locator('.page .main-pane').boundingBox();
+  expect(docsNav).not.toBeNull();
+  expect(sidebar).not.toBeNull();
+  expect(mainPane).not.toBeNull();
+  expect(sidebar!.x).toBeGreaterThan(150);
+  expect(sidebar!.x + sidebar!.width).toBeLessThanOrEqual(mainPane!.x + 1);
+  expect(Math.abs(docsNav!.x - sidebar!.x)).toBeLessThanOrEqual(40);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
 test('no third-party requests at runtime', async ({ page, baseURL }) => {
   const origin = new URL(baseURL!).origin;
   const urls: string[] = [];
