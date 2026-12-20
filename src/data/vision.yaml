@@ -174,7 +174,7 @@ traits:
       kind: drawback,
       name: Leans on one provider,
       short: One provider,
-      text: 'Installing a server and the private switch between hosts were written for Hetzner.',
+      text: 'Installing a server is provider-neutral since v0.0.1, but the private switch between hosts still assumes Hetzner until the host mesh lands.',
     }
   - {
       id: d-ops-cost,
@@ -221,12 +221,12 @@ items:
   - id: open-choices
     name: "The adopter's choices stay open"
     short: Open choices
-    summary: "Where a choice is the adopter's, the base offers a pick or a setting and names no vendor: the DNS provider, the details of sign-in."
+    summary: "Where a choice is the adopter's, the base offers a pick or a setting and names no vendor: ADI DNS drivers, custom trust roots and any Git host are landing in v0.2, while in-cluster DNS and TLS providers are next."
     initiative: anywhere
     why: "The platform's shared configuration stops naming one vendor, so what you already have is what you use."
     issue: 132
     effects:
-      d-one-provider: { e: less, why: "Route 53 is no longer written into the platform's shared configuration." }
+      d-one-provider: { e: less, why: 'Shared configuration stops assuming one DNS provider, Git host or CA.' }
       s-reference: { e: more, why: A worked pattern for a part that differs per provider. }
       x-matrix:
         { e: more, why: 'Each provider is one more to keep working, and only one can run at the first downstream.' }
@@ -420,10 +420,10 @@ items:
   - id: host-selinux
     name: Hosts run SELinux enforcing
     short: SELinux
-    summary: 'Each host collector gets its own SELinux domain, from refpolicy modules shipped as signed RPMs from an autark8s dnf repo for AlmaLinux and Fedora, so hosts can run enforcing.'
+    summary: 'Each host collector gets its own SELinux domain, from refpolicy modules shipped as signed RPMs from an autark8s dnf repo for AlmaLinux and Fedora, so hosts run enforcing.'
     initiative: trust
     why: 'Security: hosts that enforce SELinux, with each collector confined, are part of what makes the platform safe to trust with real workloads.'
-    issue: 142
+    release: v0.0.3
     effects:
       d-cognitive: { e: more, why: A denial to read when a host blocks something. }
       s-practices: { e: more }
@@ -511,7 +511,7 @@ items:
     summary: 'Structured design docs, runbooks and troubleshooting pages, made easy to find and take in.'
     initiative: trust
     why: The documented design is the project's strongest evidence, and it only counts if a visitor finds it.
-    issue: 143
+    release: v0.0.1
     effects:
       d-cognitive: { e: less, why: An overview before the detail. }
       d-ops-cost: { e: less, why: Shows that day two is written down. }
@@ -548,10 +548,10 @@ items:
   - id: cli
     name: A CLI tool
     short: CLI
-    summary: 'Initialises a project, manages it, updates it and helps act in it. It drives the scripts, and the project stays editable by hand.'
+    summary: 'Initialises a project, updates it across releases and helps act in it. The project stays editable by hand.'
     initiative: install
     why: Init and update take the place of copy and merge. This is where the fork model ends.
-    issue: 128
+    release: v0.1.0
     effects:
       d-cognitive: { e: less, why: 'Pick the layers and clusters you need, with common cluster types from templates.' }
       d-fork: { e: less, why: Init and update take the place of copy and merge. }
@@ -566,7 +566,7 @@ items:
   - id: one-command
     name: One command for everything an adopter does
     short: One command
-    summary: 'Everything that acts on a host, a cluster or a provider becomes part of the autark8s command, in place of 23 separate scripts. With it come one --help, one --version, and shell completion that offers your hosts and clusters.'
+    summary: 'Everything that acts on a host, a cluster or a provider moves into the autark8s command: 20 of 23 separate scripts are retired into subcommands, with one --help, one --version, and shell completion that offers your hosts and clusters.'
     initiative: install
     why: 'An adopter learns one tool, not a command and a list of script names, with the same help, version and completion everywhere.'
     issue: 313
@@ -578,9 +578,9 @@ items:
       s-not-scripts: { e: more, why: 'One installed tool, where there were scripts with their own flags and errors.' }
       x-promises: { e: more, why: "The command's names and flags become something adopters depend on." }
   - id: maturity
-    name: 'Scripts take several hosts, and every playbook dry-runs'
+    name: 'Commands take several hosts, and every playbook dry-runs'
     short: Multi-host and dry runs
-    summary: "Polish where it's rough: scripts that take several hosts, and every playbook friendly to dry runs."
+    summary: "Polish where it's rough: autark8s subcommands that take several hosts, and every playbook friendly to dry runs."
     initiative: install
     why: A tool other people run has to take several hosts, and a dry run everywhere.
     issue: 130

@@ -35,7 +35,9 @@ export default defineConfig({
     react(),
     starlight({
       title: 'autark8s',
-      description: 'Several production clusters on as many servers as you want.',
+      disable404Route: true,
+      description:
+        'An open-source platform for running production Kubernetes infrastructure on hardware you control, without assembling an entire platform from scratch.',
       favicon: '/favicon.svg',
       customCss: [
         './src/styles/site.css',

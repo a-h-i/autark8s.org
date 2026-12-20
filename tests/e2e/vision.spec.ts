@@ -21,6 +21,9 @@ test('an item opens to its why and links its issue', async ({ page }) => {
 
 test('an issue closed as completed is shipped and an open one is not', async ({ page }) => {
   await page.goto('/vision/');
+  await expect(page.locator('.v-item', { hasText: 'Multi-host and dry runs' }).locator('.v-badge')).toHaveText(
+    'shipped',
+  );
   await expect(page.locator('.v-item', { hasText: 'CLI' }).first().locator('.v-badge')).toHaveText('shipped');
   await expect(page.locator('.v-item', { hasText: 'Desktop app' }).locator('.v-badge')).toHaveCount(0);
 });

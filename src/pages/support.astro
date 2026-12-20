@@ -1,9 +1,12 @@
 ---
 import MarketingLayout from '../layouts/MarketingLayout.astro';
 import '../styles/support.css';
+import { milestones } from '../generated/vision.json';
 
 const SPONSOR = 'https://github.com/sponsors/amarelo-performativo';
-const MILESTONE = 'https://github.com/a-h-i/autark8s/milestone/3';
+const next = milestones.find((milestone) => milestone.status === 'next');
+const lab = milestones.filter(({ id }) => id === 'm3' || id === 'm4');
+const milestoneUrl = (number: number) => `https://github.com/a-h-i/autark8s/milestone/${number}`;
 const tiers = [
   { price: '$5', period: 'a month', thanks: 'A Sponsor badge on your GitHub profile.' },
   { price: '$25', period: 'a month', thanks: 'Your name or logo in the autark8s README.' },
@@ -26,7 +29,7 @@ const servers = [
 
 <MarketingLayout
   title="Support"
-  description="How to support autark8s: sponsor the maintainer's time through GitHub, or lend the bare-metal servers the next milestone is tested on."
+  description="How to support autark8s: sponsor the maintainer's time through GitHub, or lend the bare-metal servers upcoming milestones are tested on."
 >
   <section class="hero">
     <div class="wrap">
@@ -73,9 +76,25 @@ const servers = [
         <p class="eyebrow">Hardware</p>
         <h2>Lend the servers it is tested on.</h2>
         <p>
-          The next milestone on <a href="/vision/">the vision</a> is{' '}
-          <a href={MILESTONE}>one cluster across providers</a>. It needs a lab of real servers: VMs can't show real
-          firmware, real drives, a provider's rescue system or a network the platform doesn't own.
+          {next?.milestone && (
+            <>
+              The next milestone on <a href="/vision/">the vision</a> is{' '}
+              <a href={milestoneUrl(next.milestone)}>
+                {next.id.toUpperCase()} · {next.name}
+              </a>
+              .{' '}
+            </>
+          )}
+          We need a lab of real servers to test{' '}
+          {lab.map(({ id, name, milestone }, i) => (
+            <>
+              {i > 0 && ' and '}
+              <a href={milestoneUrl(milestone!)}>
+                {id.toUpperCase()} · {name}
+              </a>
+            </>
+          ))}
+          . VMs can't show real firmware, real drives, a provider's rescue system or a network the platform doesn't own.
         </p>
       </div>
       <div class="s-scroll">

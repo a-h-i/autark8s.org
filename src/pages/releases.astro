@@ -8,11 +8,22 @@ import releases from '../generated/releases.json';
   title="Releases"
   description="Every published autark8s release, newest first, each linking to its notes on GitHub."
 >
+  <link
+    slot="head"
+    rel="alternate"
+    type="application/atom+xml"
+    title="autark8s releases"
+    href="https://github.com/a-h-i/autark8s/releases.atom"
+  />
   <section class="hero">
     <div class="wrap">
       <p class="eyebrow">Releases</p>
       <h1>Release history.</h1>
-      <p class="lede">Every published release, newest first. Each opens its notes on GitHub.</p>
+      <p class="lede">
+        Every published release, newest first. Each opens its notes on GitHub. Subscribe via the{' '}
+        <a href="https://github.com/a-h-i/autark8s/releases.atom">Atom feed</a> or browse all tags, including ADI DNS
+        drivers, on <a href="https://github.com/a-h-i/autark8s/releases">GitHub Releases</a>.
+      </p>
     </div>
   </section>
 
