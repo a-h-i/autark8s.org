@@ -107,14 +107,21 @@
 .sn-search:hover {
   color: var(--text-primary);
 }
-.sn kbd,
-.mk kbd {
+.sn kbd:not(:has(kbd)),
+.mk kbd:not(:has(kbd)) {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--text-muted);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   padding: 0 var(--space-1);
+}
+.sn kbd:has(kbd) {
+  display: inline-flex;
+  gap: var(--space-1);
+  border: 0;
+  padding: 0;
+  background: transparent;
 }
 /* Starlight's own search button, restyled onto the tokens */
 .sn site-search button[data-open-modal] {
