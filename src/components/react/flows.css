@@ -217,6 +217,9 @@
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
 }
+.lf-shiki code {
+  display: block;
+}
 .lf-shiki-out {
   border-top: 1px solid var(--border-subtle);
 }
