@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import { Fragment, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { failureLine, pinningLine } from '../../../scripts/content/failure';
 import type { Flows, HighlightedFlow } from '../../../scripts/content/flows';
 import type { Topology } from '../../../scripts/content/topology';
@@ -39,6 +39,25 @@ function moveTabFocus(
   }
 }
 
+function FilePath({ path }: { path: string }) {
+  const parts = path.split('/');
+  const file = parts.pop() ?? path;
+  return (
+    <span className="lf-file-path">
+      {parts.length > 0 && (
+        <span className="lf-file-dir">
+          {parts.map((seg, i) => (
+            <Fragment key={`${i}-${seg}`}>
+              {seg}/<wbr />
+            </Fragment>
+          ))}
+        </span>
+      )}
+      <span className="lf-file-name">{file}</span>
+    </span>
+  );
+}
+
 function FlowStepBody({ flow, step }: { flow: HighlightedFlow; step: StepKey }) {
   if (step === 'command') {
     return (
@@ -62,7 +81,7 @@ function FlowStepBody({ flow, step }: { flow: HighlightedFlow; step: StepKey }) 
           <ul>
             {flow.steps.diff.files.map((f) => (
               <li key={f.path} className={f.status === 'A' ? 'is-added' : 'is-modified'}>
-                <span className="lf-file-path">{f.path}</span>
+                <FilePath path={f.path} />
                 <span className="lf-file-badge">{f.status}</span>
               </li>
             ))}
