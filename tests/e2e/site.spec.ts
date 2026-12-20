@@ -47,11 +47,34 @@ test('404, robots, sitemap, and releases feed are published', async ({ page, req
 
   const robots = await request.get('/robots.txt');
   expect(robots.ok()).toBeTruthy();
-  expect(await robots.text()).toContain('Sitemap: https://autark8s.org/sitemap-index.xml');
+  const robotsText = await robots.text();
+  expect(robotsText).toContain('Content-Signal: search=yes, ai-input=yes, ai-train=yes');
+  expect(robotsText).toContain('Sitemap: https://autark8s.org/sitemap-index.xml');
 
   const sitemap = await request.get('/sitemap-index.xml');
   expect(sitemap.ok()).toBeTruthy();
   expect(await sitemap.text()).toContain('/sitemap-0.xml');
+
+  const urlsXml = await request.get('/sitemap-0.xml');
+  expect(urlsXml.ok()).toBeTruthy();
+  const locs = [...(await urlsXml.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+  expect(locs).toEqual(
+    expect.arrayContaining(['/', '/vision/', '/support/', '/releases/', '/docs/latest/quickstart/']),
+  );
+  expect(locs.filter((p) => p.startsWith('/docs/') && !p.startsWith('/docs/latest/'))).toEqual([]);
+  expect(locs.filter((p) => p.startsWith('/404'))).toEqual([]);
+
+  await page.goto('/docs/latest/quickstart/');
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'https://autark8s.org/docs/latest/quickstart/',
+  );
+
+  const archived = await page.goto('/docs/v0.1/quickstart/');
+  expect(archived?.status()).toBe(200);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
 
   await page.goto('/releases/');
   await expect(page.locator('link[rel="alternate"][type="application/atom+xml"]')).toHaveAttribute(

@@ -58,11 +58,11 @@ test('writes one set per minor with banner and canonical', async () => {
   const old = frontMatter(await text(`${out}/v0.1/runbooks/old.md`));
   expect(old.banner.content).toContain("You're reading v0.1; the latest is");
   expect(old.banner.content).toContain('<a href="/docs/latest/quickstart/">v0.2</a>');
-  expect(old.head[0].attrs.href).toBe(`${site}/docs/v0.1/runbooks/old/`);
+  expect(old.head).toBeUndefined();
 
   const same = frontMatter(await text(`${out}/v0.1/runbooks/new-app.md`));
   expect(same.banner.content).toContain('<a href="/docs/latest/runbooks/new-app/">v0.2</a>');
-  expect(same.head[0].attrs.href).toBe(`${site}/docs/latest/runbooks/new-app/`);
+  expect(same.head).toBeUndefined();
 
   const latest = frontMatter(await text(`${out}/latest/runbooks/new-app.md`));
   expect(latest.banner).toBeUndefined();

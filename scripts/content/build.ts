@@ -154,7 +154,7 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
             banner: set.version.latest
               ? undefined
               : bannerFor(minor, latest.minor, inLatest ? page.route : indexes[latest.minor]),
-            canonical: inLatest ? `${site}/docs/${LATEST}/${page.route}/` : own,
+            canonical: set.version.latest ? own : undefined,
           }),
         );
       }
