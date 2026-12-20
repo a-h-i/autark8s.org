@@ -58,7 +58,7 @@
   color: var(--text-secondary);
 }
 .s-note {
-  max-width: 46rem;
+  max-width: 65ch;
   margin: var(--space-6) 0 0;
   color: var(--text-secondary);
 }

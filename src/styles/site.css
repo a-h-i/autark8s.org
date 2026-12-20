@@ -5,6 +5,21 @@
   --font-display: var(--font-display-face);
   --font-body: var(--font-body-face);
   --font-mono: var(--font-mono-face);
+  --site-max: 72rem;
+  --docs-max: 100rem;
+}
+
+@media (min-width: 100rem) {
+  :root {
+    --site-max: 84rem;
+  }
+}
+
+@media (min-width: 135rem) {
+  :root {
+    --site-max: 96rem;
+    --docs-max: 112rem;
+  }
 }
 
 /* Shared chrome: wordmark, nav, footer. Scoped class names so Starlight's own element styles are untouched. */
@@ -212,12 +227,13 @@ input:focus-visible {
   color: var(--text-secondary);
   font-family: var(--font-body);
   font-size: var(--text-sm);
-  padding: var(--space-12) var(--space-6) var(--space-8);
+  padding: var(--space-12) 0 var(--space-8);
 }
 .sf-grid,
 .sf-legal {
-  max-width: 72rem;
+  max-width: var(--site-max);
   margin-inline: auto;
+  padding-inline: var(--space-6);
 }
 .sf-grid {
   display: grid;
