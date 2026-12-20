@@ -25,7 +25,7 @@ jobs:
       # Installs the tools in mise.toml from mise.lock; --locked fails when a tool has no lock entry.
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.9
+          version: 2026.12.10
           install_args: --locked
       - run: mise run lint-workflows
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
