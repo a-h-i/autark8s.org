@@ -52,7 +52,7 @@ jobs:
       # Its npm publishes with the job's identity token, which needs npm 11.5.1 or later.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26.15.0
+          node-version: 26.15.1
           package-manager-cache: false
       - run: npm publish ./*.tgz --access public
       - name: Wait until npm lists the version
