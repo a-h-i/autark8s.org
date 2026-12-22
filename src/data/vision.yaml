@@ -221,7 +221,7 @@ items:
   - id: open-choices
     name: "The adopter's choices stay open"
     short: Open choices
-    summary: "Where a choice is the adopter's, the base offers a pick or a setting and names no vendor: ADI DNS drivers, custom trust roots and any Git host are landing in v0.2, while in-cluster DNS and TLS providers are next."
+    summary: "Where a choice is the adopter's, the base offers a pick or a setting and names no vendor: ADI DNS drivers, in-cluster DNS and TLS via the ADI bridge, custom trust roots, and any Git host ship in v0.2."
     initiative: anywhere
     why: "The platform's shared configuration stops naming one vendor, so what you already have is what you use."
     issue: 132
@@ -566,7 +566,7 @@ items:
   - id: one-command
     name: One command for everything an adopter does
     short: One command
-    summary: 'Everything that acts on a host, a cluster or a provider moves into the autark8s command: 20 of 23 separate scripts are retired into subcommands, with one --help, one --version, and shell completion that offers your hosts and clusters.'
+    summary: 'Everything that acts on a host, a cluster or a provider moves into the autark8s command: all 23 separate scripts are retired into subcommands, with one --help, one --version, and shell completion that offers your hosts and clusters.'
     initiative: install
     why: 'An adopter learns one tool, not a command and a list of script names, with the same help, version and completion everywhere.'
     issue: 313
