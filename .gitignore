@@ -6,6 +6,5 @@ src/generated/
 .content-cache/
 test-results/
 playwright-report/
-public/stack-logos/
 public/.well-known/
 dist-brand/

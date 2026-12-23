@@ -6,12 +6,6 @@ const are = (names: string[]) => (names.length > 1 ? 'are' : 'is');
 const sum = (hosts: TopologyHost[], cluster: string, field: 'count' | 'controlPlane') =>
   hosts.reduce((n, h) => n + (h.vms.find((vm) => vm.cluster === cluster)?.[field] ?? 0), 0);
 
-export function clusterNote(cluster: string, clusters: string[]): string {
-  const others = clusters.filter((c) => c !== cluster);
-  const rest = others.length ? ` ${list(others)} keep${others.length > 1 ? '' : 's'} running.` : '';
-  return `Losing ${cluster} takes only its own VMs down.${rest}`;
-}
-
 export function failureLine(host: TopologyHost, hosts: TopologyHost[], clusters: string[]): string {
   const total = (cluster: string) => sum(hosts, cluster, 'count');
   const down = host.vms.filter((vm) => vm.count === total(vm.cluster)).map((vm) => vm.cluster);
