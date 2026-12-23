@@ -4,7 +4,7 @@ import LandingFlows from '../components/react/LandingFlows';
 import flows from '../generated/flows.json';
 import topology from '../generated/topology.json';
 import { index, versions } from '../generated/versions.json';
-import type { Flows } from '../../scripts/content/flows';
+import type { HighlightedFlow } from '../../scripts/content/flows';
 
 const start = `/docs/latest/${(index as Record<string, string>).latest}/`;
 const tag = versions.find((version) => version.latest)!.tag;
@@ -49,7 +49,7 @@ const tag = versions.find((version) => version.latest)!.tag;
 
   <section class="band band-tight band-borderless" id="flows">
     <div class="wrap">
-      <LandingFlows client:load flows={flows as Flows} topology={topology} tag={tag} />
+      <LandingFlows client:load flows={flows as HighlightedFlow[]} topology={topology} tag={tag} />
     </div>
   </section>
 

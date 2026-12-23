@@ -1,6 +1,6 @@
 import { Fragment, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { failureLine, pinningLine } from '../../../scripts/content/failure';
-import type { Flows, HighlightedFlow } from '../../../scripts/content/flows';
+import type { HighlightedFlow } from '../../../scripts/content/flows';
 import type { Topology } from '../../../scripts/content/topology';
 import './flows.css';
 
@@ -213,18 +213,24 @@ function LoseHostPanel({ topology, tag }: { topology: Topology; tag: string }) {
   );
 }
 
-export default function LandingFlows({ flows, topology, tag }: { flows: Flows; topology: Topology; tag: string }) {
+export default function LandingFlows({
+  flows,
+  topology,
+  tag,
+}: {
+  flows: HighlightedFlow[];
+  topology: Topology;
+  tag: string;
+}) {
   const baseId = useId();
   const tabs: TabItem[] = [
-    ...(flows.absent
-      ? []
-      : flows.flows.map((flow): TabItem => ({
-          id: flow.id,
-          label: flow.label,
-          badge: flow.badge,
-          kind: 'flow',
-          flow,
-        }))),
+    ...flows.map((flow): TabItem => ({
+      id: flow.id,
+      label: flow.label,
+      badge: flow.badge,
+      kind: 'flow',
+      flow,
+    })),
     { id: 'lose-a-host', label: 'Lose a host', kind: 'host' },
   ];
 

@@ -49,9 +49,17 @@ const sampleFlows = {
   ],
 };
 
-test('returns absent when web-docs/flows.json does not exist', async () => {
+test('throws when web-docs/flows.json does not exist', async () => {
   const dir = tempDir();
-  expect(await readFlows(dir)).toEqual({ absent: true });
+  await expect(readFlows(dir)).rejects.toThrow('web-docs/flows.json: missing');
+});
+
+test('throws when web-docs/flows.json has no flows', async () => {
+  const dir = tempDir();
+  mkdirSync(join(dir, 'web-docs'), { recursive: true });
+  writeFileSync(join(dir, 'web-docs/flows.json'), JSON.stringify({ version: 1, flows: [] }));
+
+  await expect(readFlows(dir)).rejects.toThrow('at least one flow');
 });
 
 test('reads and Shiki-highlights valid web-docs/flows.json', async () => {
@@ -59,17 +67,15 @@ test('reads and Shiki-highlights valid web-docs/flows.json', async () => {
   mkdirSync(join(dir, 'web-docs'), { recursive: true });
   writeFileSync(join(dir, 'web-docs/flows.json'), JSON.stringify(sampleFlows));
 
-  const result = await readFlows(dir);
-  expect(result.absent).toBe(false);
-  if (result.absent) return;
-  expect(result.flows).toHaveLength(1);
-  expect(result.flows[0].id).toBe('add-an-app');
-  expect(result.flows[0].steps.command.cmdHtml).toMatch(/--shiki-dark:#[0-9a-f]+/i);
-  expect(result.flows[0].steps.diff.patchHtml).toMatch(/--shiki-light:#[0-9a-f]+/i);
-  expect(result.flows[0].steps.push.cmdHtml).toContain('git');
-  expect(result.flows[0].steps.command).not.toHaveProperty('cmd');
-  expect(result.flows[0].steps.command).not.toHaveProperty('stdout');
-  expect(result.flows[0].steps.diff).not.toHaveProperty('patch');
+  const flows = await readFlows(dir);
+  expect(flows).toHaveLength(1);
+  expect(flows[0].id).toBe('add-an-app');
+  expect(flows[0].steps.command.cmdHtml).toMatch(/--shiki-dark:#[0-9a-f]+/i);
+  expect(flows[0].steps.diff.patchHtml).toMatch(/--shiki-light:#[0-9a-f]+/i);
+  expect(flows[0].steps.push.cmdHtml).toContain('git');
+  expect(flows[0].steps.command).not.toHaveProperty('cmd');
+  expect(flows[0].steps.command).not.toHaveProperty('stdout');
+  expect(flows[0].steps.diff).not.toHaveProperty('patch');
 });
 
 test('throws on malformed web-docs/flows.json', async () => {
@@ -104,8 +110,7 @@ test('preserves empty stdout without highlighting it', async () => {
   writeFileSync(join(dir, 'web-docs/flows.json'), JSON.stringify(flows));
 
   const result = await readFlows(dir);
-  if (result.absent) throw new Error('expected flows');
-  expect(result.flows[0].steps.command.stdoutHtml).toBe('');
+  expect(result[0].steps.command.stdoutHtml).toBe('');
 });
 
 test.each([
