@@ -3,10 +3,10 @@ import MarketingLayout from '../layouts/MarketingLayout.astro';
 import LandingFlows from '../components/react/LandingFlows';
 import flows from '../generated/flows.json';
 import topology from '../generated/topology.json';
-import { index, versions } from '../generated/versions.json';
+import { versions } from '../generated/versions.json';
+import { quickstartHref } from '../docs-links';
 import type { HighlightedFlow } from '../../scripts/content/flows';
 
-const start = `/docs/latest/${(index as Record<string, string>).latest}/`;
 const tag = versions.find((version) => version.latest)!.tag;
 ---
 
@@ -25,7 +25,7 @@ const tag = versions.find((version) => version.latest)!.tag;
         assembling an entire platform from scratch.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href={start}>
+        <a class="btn btn-primary" href={quickstartHref}>
           Quickstart
         </a>
         <a class="btn btn-secondary" href="https://github.com/a-h-i/autark8s">
@@ -157,7 +157,7 @@ const tag = versions.find((version) => version.latest)!.tag;
           <p>
             Go from an empty folder to an encrypted host and a Flux-managed production cluster on hardware you control.
           </p>
-          <a class="btn btn-primary" href={start}>
+          <a class="btn btn-primary" href={quickstartHref}>
             Read the quickstart →
           </a>
         </article>

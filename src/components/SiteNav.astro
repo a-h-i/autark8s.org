@@ -1,9 +1,8 @@
 ---
 import Wordmark from './Wordmark.astro';
 import ThemeToggle from './ThemeToggle.astro';
-import { index } from '../generated/versions.json';
+import { docsHref } from '../docs-links';
 
-const docsHref = `/docs/latest/${(index as Record<string, string>).latest}/`;
 const searchHref = `${docsHref}?search`;
 
 const path = Astro.url.pathname;

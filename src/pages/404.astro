@@ -1,7 +1,6 @@
 ---
-import { index } from '../generated/versions.json';
+import { quickstartHref } from '../docs-links';
 import MarketingLayout from '../layouts/MarketingLayout.astro';
-const docsHref = `/docs/latest/${(index as Record<string, string>).latest}/`;
 ---
 
 <MarketingLayout title="Page not found" description="That page does not exist on autark8s.org." noindex>
@@ -14,7 +13,7 @@ const docsHref = `/docs/latest/${(index as Record<string, string>).latest}/`;
         <a class="btn btn-primary" href="/">
           Go home
         </a>
-        <a class="btn btn-secondary" href={docsHref}>
+        <a class="btn btn-secondary" href={quickstartHref}>
           Quickstart docs
         </a>
       </div>

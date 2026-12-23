@@ -1,9 +1,9 @@
 ---
 import Wordmark from './Wordmark.astro';
-import { index, versions } from '../generated/versions.json';
+import { versions } from '../generated/versions.json';
+import { quickstartHref } from '../docs-links';
 
 const latestTag = versions.find((version) => version.latest)!.tag;
-const docsHref = `/docs/latest/${(index as Record<string, string>).latest}/`;
 ---
 
 <footer class="sf">
@@ -16,7 +16,7 @@ const docsHref = `/docs/latest/${(index as Record<string, string>).latest}/`;
     </div>
     <nav aria-label="Site">
       <h2>Site</h2>
-      <a href={docsHref}>Quickstart</a>
+      <a href={quickstartHref}>Quickstart</a>
       <a href="/vision/">Vision</a>
       <a href="/releases/">Releases</a>
       <a href="/support/">Support</a>
