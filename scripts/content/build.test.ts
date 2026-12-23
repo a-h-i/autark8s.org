@@ -276,15 +276,13 @@ test('always writes the latest tag topology', async () => {
 
 test('writes highlighted flows from web-docs/flows.json on v0.2.0', async () => {
   await buildContent({ repo, out, generated, site });
-  const flows = await readJson<{ absent: boolean; flows: { id: string; steps: { command: { cmdHtml: string } } }[] }>(
-    `${generated}/flows.json`,
-  );
-  expect(flows.absent).toBe(false);
-  expect(flows.flows.map((f) => f.id)).toEqual(['add-an-app', 'add-a-component']);
-  expect(flows.flows[0].steps.command.cmdHtml).toMatch(/--shiki-dark:#[0-9a-f]+/i);
+  const flows = await readJson<{ id: string; steps: { command: { cmdHtml: string } } }[]>(`${generated}/flows.json`);
+  expect(flows.map((f) => f.id)).toEqual(['add-an-app', 'add-a-component']);
+  expect(flows[0].steps.command.cmdHtml).toMatch(/--shiki-dark:#[0-9a-f]+/i);
 });
 
-test('a latest tag without web-docs/flows.json writes an absent flows file', async () => {
-  await buildContent({ repo, refs: ['v0.1.0', 'v0.1.1'], out, generated, site });
-  expect(JSON.parse(await text(`${generated}/flows.json`))).toEqual({ absent: true });
+test('a latest tag without web-docs/flows.json fails the build', async () => {
+  await expect(buildContent({ repo, refs: ['v0.1.0', 'v0.1.1'], out, generated, site })).rejects.toThrow(
+    'web-docs/flows.json',
+  );
 });

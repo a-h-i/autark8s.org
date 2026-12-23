@@ -34,8 +34,6 @@ export type HighlightedFlow = {
   };
 };
 
-export type Flows = { absent: true } | { absent: false; flows: HighlightedFlow[] };
-
 const FLOWS_PATH = 'web-docs/flows.json';
 
 const highlight = (text: string, lang: 'sh' | 'diff' | 'text') =>
@@ -129,10 +127,10 @@ function parseRawFlow(value: unknown, index: number): RawFlow {
   };
 }
 
-// Reads and Shiki-highlights web-docs/flows.json from the ref root; absent on older tags without the file.
-export async function readFlows(root: string): Promise<Flows> {
+// Reads and Shiki-highlights web-docs/flows.json from the latest ref root.
+export async function readFlows(root: string): Promise<HighlightedFlow[]> {
   const path = join(root, FLOWS_PATH);
-  if (!existsSync(path)) return { absent: true };
+  if (!existsSync(path)) throw new Error(`${FLOWS_PATH}: missing from latest release`);
   let parsed: unknown;
   try {
     parsed = JSON.parse(readFileSync(path, 'utf8'));
@@ -142,6 +140,9 @@ export async function readFlows(root: string): Promise<Flows> {
   if (!isRecord(parsed) || parsed.version !== 1 || !Array.isArray(parsed.flows)) {
     throw new Error(`${FLOWS_PATH}: expected { version: 1, flows: [...] }`);
   }
+  if (parsed.flows.length === 0) {
+    throw new Error(`${FLOWS_PATH}: expected at least one flow`);
+  }
   const rawFlows = parsed.flows.map(parseRawFlow);
   const seenIds = new Set<string>();
   for (const flow of rawFlows) {
@@ -150,7 +151,7 @@ export async function readFlows(root: string): Promise<Flows> {
     }
     seenIds.add(flow.id);
   }
-  const flows: HighlightedFlow[] = await Promise.all(
+  return Promise.all(
     rawFlows.map(async (f) => ({
       id: f.id,
       label: f.label,
@@ -176,5 +177,4 @@ export async function readFlows(root: string): Promise<Flows> {
       },
     })),
   );
-  return { absent: false, flows };
 }
