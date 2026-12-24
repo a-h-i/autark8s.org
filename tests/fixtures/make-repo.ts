@@ -76,6 +76,14 @@ mise use -g github:a-h-i/autark8s
 
 Download the archive and put \`bin/autark8s\` on your \`PATH\`.
 <!-- /tabs -->
+
+| Rule | Enforced by |
+| --- | --- |
+| A connection goes only to a cluster whose API name it sent as TLS server name; any other closes | The proxy's config, \`ansible/ansible_collections/autark8s/host/roles/api_proxy/templates/haproxy.cfg.j2\` |
+
+| Key | On | Value | Selected by |
+| --- | --- | --- | --- |
+| \`autark8s.org/gateway-backend\` | A pod | \`"true"\`: Envoy's proxies may send traffic to it | The cluster-wide policy \`envoy-proxy-egress\` in \`kubernetes/configs/gateway/policies\` |
 `;
 
 const STEPS = `

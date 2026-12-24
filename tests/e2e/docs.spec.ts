@@ -169,3 +169,36 @@ test('a tab group in a list item stays inside it, with its code block rendered',
   await expect(items.first().getByRole('tabpanel', { name: 'Homebrew' }).locator('.expressive-code')).toBeVisible();
   await expect(items.nth(1)).toContainText('autark8s init');
 });
+
+test('tables with long inline code paths wrap without crushing columns or overflowing desktop', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/docs/latest/architecture/more/why/');
+
+  const metrics = await page.locator('.sl-markdown-content table').evaluateAll((tables) =>
+    tables.map((table) => ({
+      clientWidth: table.clientWidth,
+      scrollWidth: table.scrollWidth,
+      columns: [...table.querySelectorAll('thead th')].map((th) => th.getBoundingClientRect().width),
+      docOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    })),
+  );
+  expect(metrics).toHaveLength(2);
+  expect(metrics[0].scrollWidth).toBeLessThanOrEqual(metrics[0].clientWidth);
+  expect(metrics[0].columns[0]).toBeGreaterThanOrEqual(200);
+  expect(metrics[1].scrollWidth).toBeLessThanOrEqual(metrics[1].clientWidth);
+  for (const width of metrics[1].columns) expect(width).toBeGreaterThanOrEqual(118);
+  expect(metrics[0].docOverflow).toBe(false);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobile = await page.locator('.sl-markdown-content table').evaluateAll((tables) =>
+    tables.map((table) => ({
+      clientWidth: table.clientWidth,
+      scrollWidth: table.scrollWidth,
+      columns: [...table.querySelectorAll('thead th')].map((th) => th.getBoundingClientRect().width),
+      docOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    })),
+  );
+  expect(mobile[0].scrollWidth).toBeLessThanOrEqual(mobile[0].clientWidth);
+  expect(mobile[0].docOverflow).toBe(false);
+  for (const width of mobile[1].columns) expect(width).toBeGreaterThanOrEqual(118);
+});
