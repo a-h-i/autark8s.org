@@ -25,7 +25,6 @@
 }
 
 .tabs-list [role='tab'] {
-  margin-bottom: -1px;
   padding: var(--space-2) var(--space-4);
   border: 0;
   border-bottom: 2px solid transparent;
@@ -49,6 +48,10 @@
 .tabs-list [role='tab']:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+.tabs-panel {
+  margin-top: 0;
 }
 
 .tabs-panel[hidden] {

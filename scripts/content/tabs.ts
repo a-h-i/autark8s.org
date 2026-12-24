@@ -49,7 +49,7 @@ function render(tabs: Tab[], group: number, indent: string): string {
   ]);
   return [
     `${indent}<div class="tabs" data-tabs>`,
-    `${indent}<div class="tabs-list" role="tablist" hidden>${list.join('')}</div>`,
+    `${indent}<div class="tabs-list not-content" role="tablist" hidden>${list.join('')}</div>`,
     ...panels,
     `${indent}</div>`,
   ].join('\n');
