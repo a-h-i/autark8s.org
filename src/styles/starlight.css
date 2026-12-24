@@ -99,6 +99,20 @@ h1#_top {
   text-wrap: pretty;
 }
 
+/* overflow-wrap: anywhere lowers intrinsic min-content so long inline code wraps without crushing sibling columns */
+.sl-markdown-content :is(th, td):not(:where(.not-content *)) {
+  min-width: 7.5rem;
+}
+
+.sl-markdown-content :is(th, td):not(:where(.not-content *)) code:not(pre *) {
+  overflow-wrap: anywhere;
+}
+
+.sl-markdown-content table:not(:where(.not-content *)) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
 .page .sidebar-pane {
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
