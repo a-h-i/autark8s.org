@@ -129,12 +129,24 @@ h1#_top {
   }
 
   .page .main-frame {
+    width: 100%;
     max-width: var(--docs-max);
     margin-inline: auto;
     padding-inline-start: var(--sl-sidebar-width);
   }
 
+  .page .right-sidebar-container,
   .page .right-sidebar {
-    width: var(--sl-sidebar-width);
+    width: 15.5rem;
+  }
+
+  .page .right-sidebar-panel .sl-container {
+    width: 100%;
+    max-width: none;
+  }
+
+  [data-has-sidebar][data-has-toc] .page .main-pane {
+    --sl-content-margin-inline: auto;
+    width: calc(100% - 15.5rem);
   }
 }

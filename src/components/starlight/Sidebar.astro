@@ -8,3 +8,17 @@ route.sidebar = group?.type === 'group' ? group.entries : [];
 ---
 
 <Default />
+<script is:inline>
+  (() => {
+    if (!matchMedia('(min-width: 50em)').matches) return;
+    const scroller = document.getElementById('starlight__sidebar');
+    const active = scroller?.querySelector('a[aria-current="page"]');
+    if (!scroller || !active) return;
+    const box = scroller.getBoundingClientRect();
+    const item = active.getBoundingClientRect();
+    if (!item.height) return;
+    if (item.top < box.top || item.bottom > box.bottom) {
+      scroller.scrollTop += item.top - box.top - (box.height - item.height) / 2;
+    }
+  })();
+</script>

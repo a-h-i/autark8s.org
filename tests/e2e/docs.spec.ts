@@ -35,6 +35,24 @@ test('sidebar shows one version', async ({ page }) => {
   expect(hrefs.some((href) => href?.startsWith('/docs/v0.1/'))).toBe(true);
 });
 
+test('sidebar scrolls the active page into view when opened below the fold', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 220 });
+  await page.goto('/docs/latest/architecture/more/why/');
+  const state = await page.locator('#starlight__sidebar').evaluate((scroller) => {
+    const active = scroller.querySelector('a[aria-current="page"]');
+    const box = scroller.getBoundingClientRect();
+    const item = active!.getBoundingClientRect();
+    return {
+      scrollTop: scroller.scrollTop,
+      inView: item.top >= box.top && item.bottom <= box.bottom,
+      pageScrollY: window.scrollY,
+    };
+  });
+  expect(state.scrollTop).toBeGreaterThan(0);
+  expect(state.inView).toBe(true);
+  expect(state.pageScrollY).toBe(0);
+});
+
 test('search stays in version', async ({ page }) => {
   await page.goto('/docs/v0.1/quickstart/');
   await page.locator('button[data-open-modal]').click();
@@ -137,6 +155,19 @@ test('a tab group shows one panel and switches by click and arrow keys', async (
   const tabs = page.getByRole('tab');
   await expect(tabs).toHaveText(['mise', 'Release archive']);
   await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
+  const layout = await page.getByRole('tablist').evaluate((list) => {
+    const items = [...list.querySelectorAll('[role="tab"]')];
+    const panel = list.parentElement?.querySelector('.tabs-panel');
+    return {
+      tops: items.map((tab) => tab.getBoundingClientRect().top),
+      scrollHeight: list.scrollHeight,
+      clientHeight: list.clientHeight,
+      panelMarginTop: panel ? getComputedStyle(panel).marginTop : null,
+    };
+  });
+  expect(layout.tops[1]).toBe(layout.tops[0]);
+  expect(layout.scrollHeight).toBeLessThanOrEqual(layout.clientHeight);
+  expect(layout.panelMarginTop).toBe('0px');
   const mise = page.getByRole('tabpanel', { name: 'mise' });
   const archive = page.getByRole('tabpanel', { name: 'Release archive' });
   await expect(mise.locator('.expressive-code')).toBeVisible();

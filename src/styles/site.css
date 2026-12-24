@@ -285,6 +285,10 @@ input:focus-visible {
   color: var(--text-muted);
   font-size: var(--text-xs);
 }
+.sf-legal a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 .sf code {
   font-family: var(--font-mono);
   color: var(--text-secondary);
