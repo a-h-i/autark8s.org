@@ -4,21 +4,22 @@
   "minimumReleaseAge": "3 days",
   "minimumReleaseAgeBehaviour": "timestamp-optional",
   "osvVulnerabilityAlerts": true,
-  "customManagers": [
-    {
-      "customType": "regex",
-      "description": "The Renovate version the renovate workflow runs",
-      "managerFilePatterns": ["/^\\.github/workflows/renovate\\.yaml$/"],
-      "matchStrings": ["renovate-version: (?<currentValue>\\S+)"],
-      "depNameTemplate": "renovate",
-      "datasourceTemplate": "npm"
-    }
-  ],
+  "rangeStrategy": "bump",
   "packageRules": [
     {
       "description": "playwright and @playwright/test are one version: the browsers installed come from playwright",
       "matchDepNames": ["playwright", "@playwright/test"],
       "groupName": "playwright"
+    },
+    {
+      "description": "astro and its integrations ship together",
+      "matchPackageNames": ["astro", "/^@astrojs\\//"],
+      "groupName": "astro"
+    },
+    {
+      "description": "typescript-eslint does not support TypeScript 7 yet",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
     }
   ]
 }
