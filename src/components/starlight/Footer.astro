@@ -5,5 +5,25 @@ import SiteFooter from '../SiteFooter.astro';
 
 <footer>
   <Pagination />
+  <p class="invitation" data-pagefind-ignore>
+    Running autark8s, or thinking about it? Tell us how it goes, ask a question or suggest something in our{' '}
+    <a href="https://github.com/a-h-i/autark8s/discussions">discussions</a>.
+  </p>
 </footer>
 <SiteFooter />
+
+<style>
+  .invitation {
+    margin-top: var(--space-6);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--sl-color-hairline);
+    font-size: var(--sl-text-sm);
+    text-wrap: pretty;
+  }
+
+  .invitation a {
+    color: var(--sl-color-text-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>
