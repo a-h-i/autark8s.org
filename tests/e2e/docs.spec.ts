@@ -233,3 +233,9 @@ test('tables with long inline code paths wrap without crushing columns or overfl
   expect(mobile[0].docOverflow).toBe(false);
   for (const width of mobile[1].columns) expect(width).toBeGreaterThanOrEqual(118);
 });
+
+test('a docs page ends with the invitation to the discussions', async ({ page }) => {
+  await page.goto('/docs/latest/runbooks/new-app/');
+  const link = page.locator('main footer').getByRole('link', { name: 'discussions', exact: true });
+  await expect(link).toHaveAttribute('href', 'https://github.com/a-h-i/autark8s/discussions');
+});
