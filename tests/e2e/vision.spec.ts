@@ -1,19 +1,38 @@
 import { expect, test } from '@playwright/test';
 
-test('the vision page shows the four initiatives', async ({ page }) => {
+test('the vision page orders milestones, initiatives and trade-offs without the old grid', async ({ page }) => {
   await page.goto('/vision/');
+  await expect(page.locator('#grid')).toHaveCount(0);
+
+  const sectionIds = await page.locator('main > section[id]').evaluateAll((els) => els.map((el) => el.id));
+  expect(sectionIds).toEqual(['milestones', 'initiatives', 'hard-today']);
+
   for (const name of ['Any machine', 'Sovereign', 'Trust', 'Install, not fork']) {
     await expect(page.locator('#initiatives').getByText(name, { exact: false }).first()).toBeAttached();
   }
   await expect(page.locator('.v-block')).toHaveCount(4);
+  await expect(page.locator('.v-drawback')).toHaveCount(4);
+  await expect(page.locator('#hard-today')).toContainText('What is hard today, and what changes it.');
 });
 
-test('an item opens to its why and links its issue', async ({ page }) => {
+test('an item opens to its why, gives, costs and issue link', async ({ page }) => {
   await page.goto('/vision/');
-  const item = page.locator('.v-item', { hasText: 'One command' });
-  await item.locator('summary').click();
-  await expect(item.getByText('the same help, version and completion everywhere')).toBeVisible();
-  await expect(item.getByRole('link', { name: '#313' })).toHaveAttribute(
+
+  const ceph = page.locator('.v-item', { hasText: 'Replicated storage with Ceph' });
+  await ceph.locator('summary').click();
+  await expect(ceph.getByText('Why.')).toBeVisible();
+  await expect(ceph.getByText('Gives.')).toBeVisible();
+  await expect(ceph.getByText('Costs.')).toBeVisible();
+  await expect(ceph.getByRole('link', { name: '#137' })).toHaveAttribute(
+    'href',
+    'https://github.com/a-h-i/autark8s/issues/137',
+  );
+
+  const oneCommand = page.locator('.v-item', { hasText: 'One command for hosts and clusters' });
+  await oneCommand.locator('summary').click();
+  await expect(oneCommand.getByText('the same help, version and completion everywhere')).toBeVisible();
+  await expect(oneCommand.getByText('Costs.')).toHaveCount(0);
+  await expect(oneCommand.getByRole('link', { name: '#313' })).toHaveAttribute(
     'href',
     'https://github.com/a-h-i/autark8s/issues/313',
   );
@@ -21,10 +40,15 @@ test('an item opens to its why and links its issue', async ({ page }) => {
 
 test('an issue closed as completed is shipped and an open one is not', async ({ page }) => {
   await page.goto('/vision/');
-  await expect(page.locator('.v-item', { hasText: 'Multi-host and dry runs' }).locator('.v-badge')).toHaveText(
+  await expect(
+    page.locator('.v-item', { hasText: 'Multi-host runs and dry runs everywhere' }).locator('.v-badge'),
+  ).toHaveText('shipped');
+  await expect(page.locator('.v-item', { hasText: 'Project init and update CLI' }).locator('.v-badge')).toHaveText(
     'shipped',
   );
-  await expect(page.locator('.v-item', { hasText: 'CLI' }).first().locator('.v-badge')).toHaveText('shipped');
+  await expect(
+    page.locator('.v-item', { hasText: 'Kubernetes and Talos upgrades from the CLI' }).locator('.v-badge'),
+  ).toHaveCount(0);
   await expect(page.locator('.v-item', { hasText: 'Desktop app' }).locator('.v-badge')).toHaveCount(0);
 });
 
@@ -35,11 +59,9 @@ test('the nav links to the vision page', async ({ page }) => {
   await expect(page.locator('.sn-links a[aria-current="page"]')).toHaveText('Vision');
 });
 
-test('the grid scrolls inside its wrapper at a phone width', async ({ page }) => {
+test('the vision page fits at a phone width without horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/vision/');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(overflow).toBe(false);
-  const scroll = page.locator('.v-scroll');
-  expect(await scroll.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
 });

@@ -6,18 +6,18 @@ const yaml = `
 initiatives:
   - { id: a, name: From one to two, short: A, role: R, text: T, hinge: true }
   - { id: b, name: From three to four, short: B, role: R, text: T }
-traits:
-  - { id: t1, kind: strength, name: N, short: S, text: X }
 items:
-  - { id: done, name: N, short: S, summary: Y, initiative: a, why: W, issue: 1, effects: {} }
-  - { id: dropped, name: N, short: S, summary: Y, initiative: a, why: W, issue: 2, effects: {} }
-  - { id: open, name: N, short: S, summary: Y, initiative: b, why: W, issue: 3, effects: {} }
-  - { id: old, name: N, short: S, summary: Y, initiative: b, why: W, release: v0.0.1, effects: {} }
-  - { id: loose, name: N, short: S, summary: Y, initiative: b, why: W, effects: {} }
+  - { id: done, name: N, short: S, summary: Y, initiative: a, why: W, gives: G, costs: C, issue: 1 }
+  - { id: dropped, name: N, short: S, summary: Y, initiative: a, why: W, issue: 2 }
+  - { id: open, name: N, short: S, summary: Y, initiative: b, why: W, issue: 3 }
+  - { id: old, name: N, short: S, summary: Y, initiative: b, why: W, release: v0.0.1 }
+  - { id: loose, name: N, short: S, summary: Y, initiative: b, why: W }
 milestones:
   - { id: m1, order: 1, name: One, outcome: O, release: v0.0.2, items: [old] }
   - { id: m3, order: 3, name: Three, outcome: O, milestone: 2, items: [open] }
   - { id: m2, order: 2, name: Two, outcome: O, milestone: 1, items: [done] }
+drawbacks:
+  - { id: d1, name: D, summary: S, eased: E, planned: P, accepted: A }
 `;
 
 const state = (over: Partial<StateFixture> = {}) =>
@@ -37,10 +37,17 @@ test('an issue closed as completed is shipped; not_planned and open are not', as
   expect(shipped).toEqual({ done: true, dropped: false, open: false, old: true, loose: false });
 });
 
+test('carries gives and costs when present and null otherwise, plus drawbacks', async () => {
+  const data = await buildVision(yaml, state());
+  expect(data.items.find((item) => item.id === 'done')).toMatchObject({ gives: 'G', costs: 'C' });
+  expect(data.items.find((item) => item.id === 'dropped')).toMatchObject({ gives: null, costs: null });
+  expect(data.drawbacks).toEqual([{ id: 'd1', name: 'D', summary: 'S', eased: 'E', planned: 'P', accepted: 'A' }]);
+});
+
 test('a release item is shipped without asking GitHub', async () => {
   const source = fixtureSource({ issues: {}, milestones: {} });
   const noIssues = yaml
-    .replace(/issue: \d, /g, '')
+    .replace(/, issue: \d/g, '')
     .replace('milestone: 2', 'release: v0.0.3')
     .replace('milestone: 1', 'release: v0.0.2');
   const data = await buildVision(noIssues, source);

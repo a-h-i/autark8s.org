@@ -12,20 +12,11 @@ const itemById = new Map(vision.items.map((item) => [item.id, item]));
 const itemsOf = (ids: string[]): Item[] => ids.map((id) => itemById.get(id)!);
 const blocks = vision.initiatives.filter((initiative) => !initiative.hinge);
 const hinge = vision.initiatives.find((initiative) => initiative.hinge)!;
-
-const SYMBOL = { add: '+', more: '↑', less: '↓' } as const;
-const WORD = { add: 'adds', more: 'strengthens or worsens', less: 'weakens or eases' } as const;
-const columns = [
-  { label: 'Strengths', kind: 'strength' },
-  { label: 'Drawbacks', kind: 'drawback' },
-].map((group) => ({ ...group, traits: vision.traits.filter((t) => t.kind === group.kind) }));
-const effectOf = (itemId: string, traitId: string) =>
-  (vision.effects as Record<string, Record<string, { e: keyof typeof SYMBOL; why?: string }>>)[itemId]?.[traitId];
 ---
 
 <MarketingLayout
   title="Vision"
-  description="Where autark8s is going, from cheaper to sovereign on any machine you control, the milestones that carry it there, and what each change does to the project's strengths and drawbacks."
+  description="Where autark8s is going, from cheaper to sovereign on any machine you control, the milestones that carry it there, and what is still hard today."
 >
   <section class="hero">
     <div class="wrap">
@@ -33,8 +24,42 @@ const effectOf = (itemId: string, traitId: string) =>
       <h1>Where autark8s is going.</h1>
       <p class="lede">
         autark8s began as a cheaper way to run Kubernetes. It is becoming a sovereign one, on any machine you control,
-        with no extra work for the person who runs it.
+        delivered as releases you install rather than a stack you stitch together.
       </p>
+    </div>
+  </section>
+
+  <section class="band" id="milestones">
+    <div class="wrap">
+      <div class="band-head">
+        <p class="eyebrow">The milestones</p>
+        <h2>In order: shipped, next, after.</h2>
+        <p>
+          Status and iteration live on the <a href="https://github.com/users/a-h-i/projects/2">roadmap project</a>.
+        </p>
+      </div>
+      <ol class="v-milestones">
+        {vision.milestones.map((milestone) => (
+          <li class="v-milestone" data-status={milestone.status}>
+            <p class="v-status">{milestone.status}</p>
+            <h3>{milestone.name}</h3>
+            <p>{milestone.outcome}</p>
+            <p class="v-ref">
+              {milestone.milestone !== null && (
+                <a href={`${REPO}/milestone/${milestone.milestone}`}>{milestone.id.toUpperCase()} on GitHub</a>
+              )}
+              {milestone.release !== null && (
+                <a href={`${REPO}/releases/tag/${milestone.release}`}>shipped in {milestone.release}</a>
+              )}
+            </p>
+            <p class="v-milestone-items">
+              {itemsOf(milestone.items)
+                .map((item) => item.short)
+                .join(' · ')}
+            </p>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 
@@ -89,100 +114,37 @@ const effectOf = (itemId: string, traitId: string) =>
     </div>
   </section>
 
-  <section class="band" id="milestones">
+  <section class="band" id="hard-today">
     <div class="wrap">
       <div class="band-head">
-        <p class="eyebrow">The milestones</p>
-        <h2>In order: shipped, next, after.</h2>
+        <p class="eyebrow">Trade-offs</p>
+        <h2>What is hard today, and what changes it.</h2>
         <p>
-          Status and iteration live on the <a href="https://github.com/users/a-h-i/projects/2">roadmap project</a>.
+          The drawbacks an adopter feels today: what has already eased each one, what is planned on the roadmap, and
+          what we accept by design.
         </p>
       </div>
-      <ol class="v-milestones">
-        {vision.milestones.map((milestone) => (
-          <li class="v-milestone" data-status={milestone.status}>
-            <p class="v-status">{milestone.status}</p>
-            <h3>{milestone.name}</h3>
-            <p>{milestone.outcome}</p>
-            <p class="v-ref">
-              {milestone.milestone !== null && (
-                <a href={`${REPO}/milestone/${milestone.milestone}`}>{milestone.id.toUpperCase()} on GitHub</a>
-              )}
-              {milestone.release !== null && (
-                <a href={`${REPO}/releases/tag/${milestone.release}`}>shipped in {milestone.release}</a>
-              )}
-            </p>
-            <p class="v-milestone-items">
-              {itemsOf(milestone.items)
-                .map((item) => item.short)
-                .join(' · ')}
-            </p>
-          </li>
+      <div class="v-drawbacks">
+        {vision.drawbacks.map((drawback) => (
+          <article class="v-drawback" id={`drawback-${drawback.id}`}>
+            <h3>{drawback.name}</h3>
+            <p class="v-drawback-summary">{drawback.summary}</p>
+            <dl class="v-drawback-list">
+              <div class="v-drawback-row">
+                <dt>Eased</dt>
+                <dd>{drawback.eased}</dd>
+              </div>
+              <div class="v-drawback-row">
+                <dt>Planned</dt>
+                <dd>{drawback.planned}</dd>
+              </div>
+              <div class="v-drawback-row">
+                <dt>We accept</dt>
+                <dd>{drawback.accepted}</dd>
+              </div>
+            </dl>
+          </article>
         ))}
-      </ol>
-    </div>
-  </section>
-
-  <section class="band" id="grid">
-    <div class="wrap">
-      <div class="band-head">
-        <p class="eyebrow">Strengths and drawbacks</p>
-        <h2>What each change does to the project.</h2>
-        <p>
-          <b>+</b> adds one, <b>↑</b> strengthens a strength or worsens a drawback, <b>↓</b> does the reverse. Hover a
-          mark for the reason. A row marked shipped has happened; the others are planned.
-        </p>
-      </div>
-      <div class="v-scroll" tabindex="0" role="region" aria-label="Strengths and drawbacks by item">
-        <table class="v-grid">
-          <thead>
-            <tr>
-              <th scope="col" rowspan="2" class="v-corner">
-                Item
-              </th>
-              {columns.map(
-                (group) =>
-                  group.traits.length > 0 && (
-                    <th scope="colgroup" colspan={group.traits.length} class="v-group">
-                      {group.label}
-                    </th>
-                  ),
-              )}
-            </tr>
-            <tr>
-              {columns.flatMap((group) =>
-                group.traits.map((trait) => (
-                  <th scope="col" class="v-trait" title={trait.text}>
-                    <span>{trait.short}</span>
-                  </th>
-                )),
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {vision.items.map((item) => (
-              <tr>
-                <th scope="row">
-                  {item.short}
-                  {item.shipped && <span class="v-badge v-grid-shipped">shipped</span>}
-                </th>
-                {columns.flatMap((group) =>
-                  group.traits.map((trait) => {
-                    const effect = effectOf(item.id, trait.id);
-                    return effect ? (
-                      <td title={effect.why || undefined}>
-                        <span aria-hidden="true">{SYMBOL[effect.e]}</span>
-                        <span class="v-sr">{WORD[effect.e]}</span>
-                      </td>
-                    ) : (
-                      <td></td>
-                    );
-                  }),
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
       </div>
     </div>
   </section>

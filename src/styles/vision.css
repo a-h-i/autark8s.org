@@ -80,20 +80,56 @@
   border-color: var(--border-strong);
 }
 .v-item summary {
+  list-style: none;
   cursor: pointer;
   display: flex;
-  justify-content: space-between;
   align-items: baseline;
-  gap: var(--space-3);
+  gap: var(--space-2);
   font-weight: 500;
   font-size: var(--text-sm);
+  min-block-size: 1.5rem;
+}
+.v-item summary::-webkit-details-marker {
+  display: none;
+}
+.v-item summary::before {
+  content: '';
+  inline-size: 0.45em;
+  block-size: 0.45em;
+  flex-shrink: 0;
+  border-inline-end: 1.5px solid var(--text-muted);
+  border-block-end: 1.5px solid var(--text-muted);
+  transform: translateY(-0.1em) rotate(-45deg);
+}
+.v-item[open] > summary::before {
+  border-color: var(--accent-primary);
+  transform: translateY(-0.2em) rotate(45deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .v-item summary::before {
+    transition:
+      transform var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+}
+.v-item summary:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+.v-item-name {
+  min-width: 0;
+}
+.v-item summary .v-badge {
+  margin-inline-start: auto;
+  flex-shrink: 0;
 }
 .v-item p {
   font-size: var(--text-sm);
   color: var(--text-secondary);
   margin: var(--space-2) 0 0;
 }
-.v-why strong {
+.v-detail strong {
   color: var(--text-primary);
   font-weight: 600;
 }
@@ -159,75 +195,68 @@
   color: var(--text-muted);
 }
 
-.v-scroll {
-  position: relative;
-  overflow-x: auto;
-  border: 1px solid var(--border-subtle);
+.v-drawbacks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+@media (max-width: 64rem) {
+  .v-drawbacks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.v-drawback {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
 }
-.v-grid {
-  border-collapse: separate;
-  border-spacing: 0;
+.v-drawback h3 {
+  font-size: var(--text-xl);
+  line-height: 1.25;
+  font-weight: 700;
+}
+.v-drawback-summary {
+  margin: 0;
   font-size: var(--text-sm);
-  width: max-content;
-  min-width: 100%;
+  color: var(--text-primary);
 }
-.v-grid th,
-.v-grid td {
+.v-drawback-list {
+  margin: 0;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+}
+.v-drawback-row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  padding-block: var(--space-3);
   border-bottom: 1px solid var(--border-subtle);
-  padding: var(--space-1) var(--space-2);
-  text-align: center;
-  font-weight: 400;
+  align-items: baseline;
 }
-.v-grid tbody td {
-  color: var(--accent-primary);
-  font-family: var(--font-mono);
-  min-width: 2rem;
+.v-drawback-row:last-child {
+  border-bottom: 0;
+  padding-block-end: 0;
 }
-.v-grid tbody th[scope='row'] {
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  background: var(--bg-canvas);
-  text-align: left;
-  font-weight: 500;
-  white-space: nowrap;
-  border-right: 1px solid var(--border-strong);
-}
-.v-grid-shipped {
-  margin-left: var(--space-2);
-  color: var(--accent-primary);
-}
-.v-corner {
-  position: sticky;
-  left: 0;
-  z-index: 2;
-  background: var(--bg-canvas);
-  text-align: left;
-  border-right: 1px solid var(--border-strong);
-}
-.v-group {
-  font: 500 var(--text-xs) var(--font-mono);
+.v-drawback-row dt {
+  font: 600 var(--text-xs) var(--font-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
-  border-left: 1px solid var(--border-strong);
 }
-.v-trait {
-  height: 9rem;
-  vertical-align: bottom;
+.v-drawback-row dd {
+  margin: 0;
+  font-size: var(--text-sm);
   color: var(--text-secondary);
 }
-.v-trait span {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  white-space: nowrap;
-}
-.v-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+@media (max-width: 34rem) {
+  .v-drawback-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
 }
