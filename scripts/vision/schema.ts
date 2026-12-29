@@ -1,14 +1,6 @@
 import { parse } from 'yaml';
 
-export type Effect = { e: 'add' | 'more' | 'less'; why?: string };
 export type Initiative = { id: string; name: string; short: string; role: string; text: string; hinge?: boolean };
-export type Trait = {
-  id: string;
-  kind: 'strength' | 'drawback';
-  name: string;
-  short: string;
-  text: string;
-};
 export type Item = {
   id: string;
   name: string;
@@ -16,9 +8,10 @@ export type Item = {
   summary: string;
   initiative: string;
   why: string;
+  gives?: string;
+  costs?: string;
   issue?: number;
   release?: string;
-  effects: Record<string, Effect>;
 };
 export type Milestone = {
   id: string;
@@ -29,11 +22,24 @@ export type Milestone = {
   milestone?: number;
   release?: string;
 };
-export type Vision = { initiatives: Initiative[]; traits: Trait[]; items: Item[]; milestones: Milestone[] };
+export type Drawback = {
+  id: string;
+  name: string;
+  summary: string;
+  eased: string;
+  planned: string;
+  accepted: string;
+};
+export type Vision = {
+  initiatives: Initiative[];
+  items: Item[];
+  milestones: Milestone[];
+  drawbacks: Drawback[];
+};
 
 const RELEASE = /^v\d+\.\d+\.\d+$/;
 const FROM_TO = /^From (.+?) to (.+)$/;
-const EFFECTS = ['add', 'more', 'less'];
+const DRAWBACK_FIELDS = ['id', 'name', 'summary', 'eased', 'planned', 'accepted'] as const;
 
 export function splitName(name: string): { from: string; to: string } | null {
   const match = FROM_TO.exec(name);
@@ -44,6 +50,10 @@ function duplicates(ids: string[]): string[] {
   return ids.filter((id, i) => ids.indexOf(id) !== i);
 }
 
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
 function checkInitiatives(list: Initiative[], problems: string[]): void {
   for (const id of duplicates(list.map((i) => i.id))) problems.push(`duplicate initiative id: ${id}`);
   for (const initiative of list) {
@@ -52,7 +62,7 @@ function checkInitiatives(list: Initiative[], problems: string[]): void {
   if (list.filter((i) => i.hinge).length !== 1) problems.push('exactly one initiative must be the hinge');
 }
 
-function checkItem(item: Item, initiatives: Set<string>, traits: Set<string>, problems: string[]): void {
+function checkItem(item: Item, initiatives: Set<string>, problems: string[]): void {
   if (!initiatives.has(item.initiative)) problems.push(`item ${item.id}: unknown initiative ${item.initiative}`);
   if (item.issue !== undefined && item.release !== undefined)
     problems.push(`item ${item.id}: names both an issue and a release`);
@@ -60,10 +70,10 @@ function checkItem(item: Item, initiatives: Set<string>, traits: Set<string>, pr
     problems.push(`item ${item.id}: issue must be a number`);
   if (item.release !== undefined && !RELEASE.test(item.release))
     problems.push(`item ${item.id}: release ${item.release} is not a vX.Y.Z tag`);
-  for (const [trait, effect] of Object.entries(item.effects ?? {})) {
-    if (!traits.has(trait)) problems.push(`item ${item.id}: unknown trait ${trait}`);
-    if (!EFFECTS.includes(effect?.e)) problems.push(`item ${item.id}: effect on ${trait} must be add, more or less`);
-  }
+  if (item.gives !== undefined && !isNonEmptyString(item.gives))
+    problems.push(`item ${item.id}: gives must be a non-empty string`);
+  if (item.costs !== undefined && !isNonEmptyString(item.costs))
+    problems.push(`item ${item.id}: costs must be a non-empty string`);
 }
 
 function checkMilestone(milestone: Milestone, items: Set<string>, problems: string[]): void {
@@ -74,20 +84,31 @@ function checkMilestone(milestone: Milestone, items: Set<string>, problems: stri
     problems.push(`milestone ${milestone.id}: release ${milestone.release} is not a vX.Y.Z tag`);
 }
 
+function checkDrawbacks(list: Drawback[], problems: string[]): void {
+  if (list.length === 0) problems.push('drawbacks must not be empty');
+  for (const id of duplicates(list.map((d) => d.id))) problems.push(`duplicate drawback id: ${id}`);
+  for (const drawback of list) {
+    for (const field of DRAWBACK_FIELDS) {
+      if (!isNonEmptyString(drawback?.[field]))
+        problems.push(`drawback ${drawback?.id ?? 'unknown'}: ${field} must be a non-empty string`);
+    }
+  }
+}
+
 export function parseVision(text: string): Vision {
   const vision = parse(text) as Vision;
   const problems: string[] = [];
-  for (const key of ['initiatives', 'traits', 'items', 'milestones'] as const) {
+  for (const key of ['initiatives', 'items', 'milestones', 'drawbacks'] as const) {
     if (!Array.isArray(vision?.[key])) problems.push(`${key} must be a list`);
   }
   if (problems.length) throw new Error(problems.join('\n'));
   checkInitiatives(vision.initiatives, problems);
   const initiatives = new Set(vision.initiatives.map((i) => i.id));
-  const traits = new Set(vision.traits.map((t) => t.id));
   const items = new Set(vision.items.map((i) => i.id));
   for (const id of duplicates(vision.items.map((i) => i.id))) problems.push(`duplicate item id: ${id}`);
-  for (const item of vision.items) checkItem(item, initiatives, traits, problems);
+  for (const item of vision.items) checkItem(item, initiatives, problems);
   for (const milestone of vision.milestones) checkMilestone(milestone, items, problems);
+  checkDrawbacks(vision.drawbacks, problems);
   if (problems.length) throw new Error(`vision.yaml is invalid:\n${problems.join('\n')}`);
   return vision;
 }

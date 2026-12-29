@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fixtureSource, githubSource, type StateFixture, type StateSource } from './github';
-import { parseVision, splitName, type Effect, type Trait } from './schema';
+import { parseVision, splitName, type Drawback } from './schema';
 
 export type MilestoneStatus = 'shipped' | 'next' | 'after';
 export type VisionData = {
@@ -23,6 +23,8 @@ export type VisionData = {
     short: string;
     summary: string;
     why: string;
+    gives: string | null;
+    costs: string | null;
     initiative: string;
     issue: number | null;
     release: string | null;
@@ -37,8 +39,7 @@ export type VisionData = {
     release: string | null;
     items: string[];
   }[];
-  traits: Trait[];
-  effects: Record<string, Record<string, Effect>>;
+  drawbacks: Drawback[];
 };
 
 type ItemState = { shipped: boolean };
@@ -103,6 +104,8 @@ export async function buildVision(yamlText: string, source: StateSource): Promis
       short: item.short,
       summary: item.summary,
       why: item.why,
+      gives: item.gives ?? null,
+      costs: item.costs ?? null,
       initiative: item.initiative,
       issue: item.issue ?? null,
       release: item.release ?? null,
@@ -117,8 +120,7 @@ export async function buildVision(yamlText: string, source: StateSource): Promis
       release: m.release ?? null,
       items: m.items,
     })),
-    traits: vision.traits,
-    effects: Object.fromEntries(vision.items.map((item) => [item.id, item.effects ?? {}])),
+    drawbacks: vision.drawbacks,
   };
 }
 

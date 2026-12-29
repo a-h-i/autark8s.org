@@ -8,7 +8,7 @@ initiatives:
     name: From cheaper to sovereign
     short: Sovereign
     role: The reason
-    text: Nothing has to leave the premises, the models included. The case stops resting on a price comparison.
+    text: Nothing will have to leave the premises, the models included. The case stops resting on a price comparison.
   - id: trust
     name: From a claim to something proven
     short: Trust
@@ -21,587 +21,272 @@ initiatives:
     text: Upstream owns the machinery, and the adopter owns a declaration of hosts and clusters. Every other initiative reaches people through this one.
     hinge: true
 
-traits:
-  - {
-      id: s-day-two,
-      kind: strength,
-      name: Stays with you after the first setup,
-      short: Day two covered,
-      text: 'What comes after the install is written down: changes, upgrades, faults.',
-    }
-  - {
-      id: s-docs,
-      kind: strength,
-      name: In-depth documentation and design,
-      short: Documented design,
-      text: 'Design pages, research notes, runbooks and procedures.',
-    }
-  - {
-      id: s-multi-cluster,
-      kind: strength,
-      name: Multi-cluster from day one,
-      short: Multi-cluster,
-      text: Several isolated clusters across shared hosts.,
-    }
-  - {
-      id: s-no-mgmt,
-      kind: strength,
-      name: No management cluster,
-      short: No management cluster,
-      text: 'Nothing extra to run, pay for or lose. The tools run from a workstation.',
-    }
-  - {
-      id: s-not-scripts,
-      kind: strength,
-      name: More than a collection of scripts,
-      short: More than scripts,
-      text: 'One design from the server to the app, checked and tested as a whole.',
-    }
-  - {
-      id: s-practices,
-      kind: strength,
-      name: Good standards and practices,
-      short: Good practices,
-      text: 'Observability, encryption and the like, built in.',
-    }
-  - {
-      id: s-production,
-      kind: strength,
-      name: Production tested,
-      short: Production tested,
-      text: The important parts run in production.,
-    }
-  - {
-      id: s-reference,
-      kind: strength,
-      name: Good as a reference standard,
-      short: Reference standard,
-      text: 'Worth reading and borrowing from, even without adopting it.',
-    }
-  - {
-      id: s-security,
-      kind: strength,
-      name: Secure by default,
-      short: Secure by default,
-      text: A good security posture without extra work.,
-    }
-  - {
-      id: n-anywhere,
-      kind: strength,
-      name: Runs on any server SSH reaches,
-      short: Any server over SSH,
-      text: No provider's installer or API needed.,
-    }
-  - {
-      id: n-beginner,
-      kind: strength,
-      name: Beginner friendly,
-      short: Beginner friendly,
-      text: 'A goal, not true yet: someone new to this stack can adopt it without esoteric knowledge.',
-    }
-  - {
-      id: n-inference,
-      kind: strength,
-      name: Private inference on your own hardware,
-      short: Private inference,
-      text: 'Models served from your own GPUs, for people whose concern is where the data goes, not the token bill.',
-    }
-  - {
-      id: n-mixed,
-      kind: strength,
-      name: 'VMs, bare metal and cloud nodes in one cluster',
-      short: Mixed node kinds,
-      text: Including cloud nodes that extend a data plane quickly.,
-    }
-  - {
-      id: n-offline,
-      kind: strength,
-      name: Can run with no outside service,
-      short: Outside services optional,
-      text: 'DNS, object storage, sign-in, the Git host, registries and mirrors can each be your own, when you choose.',
-    }
-  - {
-      id: n-open,
-      kind: strength,
-      name: A project others can find and join,
-      short: Open to others,
-      text: 'An identity, a site, and a stated way to contribute and report.',
-    }
-  - {
-      id: n-runbooks,
-      kind: strength,
-      name: Battle-tested runbooks and procedures,
-      short: Battle-tested runbooks,
-      text: 'A goal, not true yet: every runbook and procedure has been run as written, on real hosts and clusters.',
-    }
-  - {
-      id: n-sandbox,
-      kind: strength,
-      name: Try it locally before renting anything,
-      short: Local trial,
-      text: 'Evaluate on a laptop, in VMs.',
-    }
-  - {
-      id: n-versions,
-      kind: strength,
-      name: 'Updates arrive as versions, not merges',
-      short: Versioned updates,
-      text: 'Take a release, read what changed, move on.',
-    }
-  - {
-      id: d-cognitive,
-      kind: drawback,
-      name: High cognitive load,
-      short: Cognitive load,
-      text: 'A small team may not know Cilium, Talos, AlmaLinux, Ansible and Linux administration.',
-    }
-  - {
-      id: d-fork,
-      kind: drawback,
-      name: Fork and diverge,
-      short: Fork and diverge,
-      text: 'Adopting meant copying many files, and updates could conflict. Releases and the CLI ended that.',
-    }
-  - {
-      id: d-local-storage,
-      kind: drawback,
-      name: Storage is local to a node,
-      short: Node-local storage,
-      text: "A volume lives on one host's drives. Nothing replicates it, and no volume can be shared between nodes.",
-    }
-  - {
-      id: d-one-provider,
-      kind: drawback,
-      name: Leans on one provider,
-      short: One provider,
-      text: 'Installing a server is provider-neutral since v0.0.1, but the private switch between hosts still assumes Hetzner until the host mesh lands.',
-    }
-  - {
-      id: d-ops-cost,
-      kind: drawback,
-      name: Looks like a lot of operations work,
-      short: Perceived ops cost,
-      text: A team may judge the engineering hours to outweigh the savings.,
-    }
-  - {
-      id: x-matrix,
-      kind: drawback,
-      name: A wider test matrix,
-      short: Wider test matrix,
-      text: 'Firmware, providers and node kinds multiply what has to be proven.',
-    }
-  - {
-      id: x-promises,
-      kind: drawback,
-      name: Compatibility promises,
-      short: Compatibility promises,
-      text: "Versions, formats and inputs that others depend on can't change freely.",
-    }
-  - {
-      id: x-surface,
-      kind: drawback,
-      name: More to maintain,
-      short: More to maintain,
-      text: 'A collection, a CLI, a desktop app and a site each need releases and upkeep.',
-    }
-
 items:
   - id: swappable-install
     name: Decouple the install from Hetzner
-    short: Swappable install
+    short: Provider-neutral host install
     summary: "One installer for any machine SSH reaches, Anaconda with a kickstart, in place of Hetzner's."
     initiative: anywhere
     why: 'A server from any provider, or one of your own, installs the same way.'
+    gives: 'Checks every SSH host key across the jump into the installer and keeps the disk passphrase in memory.'
+    costs: 'Needs root over SSH on a running Linux that allows kexec, or a rescue boot.'
     release: v0.0.1
-    effects:
-      d-one-provider: { e: less, why: "The install no longer needs Hetzner's installer or API." }
-      n-anywhere: { e: add }
-      s-security: { e: more, why: 'Every host key on the way is checked, and the passphrase stays in memory.' }
-      x-matrix: { e: add, why: 'BIOS and UEFI, one drive and a mirror, the system it starts from.' }
   - id: open-choices
     name: "The adopter's choices stay open"
-    short: Open choices
+    short: Any DNS, CA or Git provider
     summary: "Where a choice is the adopter's, the base offers a pick or a setting and names no vendor: ADI DNS drivers, in-cluster DNS and TLS via the ADI bridge, custom trust roots, and any Git host ship in v0.2."
     initiative: anywhere
     why: "The platform's shared configuration stops naming one vendor, so what you already have is what you use."
+    gives: 'A worked pattern for every provider-specific boundary without forking the base.'
+    costs: 'Only one provider runs in our own production setup; the other drivers rely on automated tests.'
     issue: 132
-    effects:
-      d-one-provider: { e: less, why: 'Shared configuration stops assuming one DNS provider, Git host or CA.' }
-      s-reference: { e: more, why: A worked pattern for a part that differs per provider. }
-      x-matrix:
-        { e: more, why: 'Each provider is one more to keep working, and only one can run at the first downstream.' }
   - id: rescue-anywhere
     name: Rescue and reset outside Hetzner
-    short: Rescue anywhere
-    summary: "Every path to a host needs a step that resets the machine and boots it into a system running from memory. Today the runbooks reach that step only through Hetzner's Robot."
+    short: Host rescue and reset anywhere
+    summary: 'Describing, installing and wiping a host already start over SSH from any running Linux via kexec. What remains is a fallback when a system forbids kexec without a provider rescue boot, and proving the reset flow on non-Hetzner hardware.'
     initiative: anywhere
-    why: "An adopter on their own machines can't add, recreate or retire a host while the documented path assumes Robot."
+    why: 'Adding, recreating or recovering a host should work reliably even when a server will not boot or refuses kexec, without depending on Hetzner Robot.'
+    gives: 'Recreating, wiping and recovering a host follow the same documented steps on any machine.'
+    costs: "Outside Hetzner, booting into rescue or cycling power stays a step in your provider's panel."
     issue: 133
-    effects:
-      d-one-provider: { e: less, why: "The runbooks no longer need Hetzner's Robot to reset a machine." }
-      n-anywhere: { e: more, why: 'A host is added, recreated and retired the same way anywhere.' }
-      s-day-two: { e: more, why: Recreating and retiring a host are written for any machine. }
-      x-matrix: { e: more, why: "Each provider's rescue system is one more way in to prove." }
   - id: mesh
     name: A mesh between hosts
-    short: Host mesh
+    short: Encrypted mesh between hosts
     summary: 'Private networking where no provider switch exists: a home cluster, a university, across providers.'
     initiative: anywhere
     why: 'It removes the last part that leans on Hetzner, and lets one cluster span providers.'
+    gives: "Encrypts cross-host traffic by default and lets cloud nodes join a cluster's data plane."
+    costs: 'An overlay network between hosts to understand and debug.'
     issue: 134
-    effects:
-      d-cognitive: { e: more, why: An overlay network to understand and debug. }
-      d-one-provider: { e: less, why: The private switch is the last part that leans on Hetzner. }
-      n-anywhere: { e: more }
-      n-mixed: { e: more, why: Lets cloud nodes join a cluster's data plane. }
-      s-practices: { e: more, why: Traffic between hosts encrypted by default. }
-      x-matrix: { e: more }
   - id: any-provider-network
     name: "A cluster's networks work on any provider"
-    short: Networking anywhere
+    short: Cluster networking on any provider
     summary: "A cluster's private network and its public addresses are described without Hetzner's limits: its VLAN range, its packet size, the way it routes extra addresses."
     initiative: anywhere
     why: 'An adopter at another provider, or on their own switch, can describe the network they have and get settings that fit it.'
     issue: 422
-    effects:
-      d-one-provider: { e: less, why: "The network files stop assuming Hetzner's switch." }
-      n-anywhere: { e: more }
-      x-matrix: { e: more, why: 'Each way a provider attaches a node or routes an address is one more to prove.' }
   - id: optional-libvirt
     name: 'Talos on bare metal, with libvirt optional'
-    short: Bare-metal Talos
+    short: Talos on bare metal
     summary: 'Talos runs directly on the machine, with no AlmaLinux host under it. Later, clusters that mix virtual and bare-metal nodes.'
     initiative: anywhere
     why: 'A node can be the machine itself: Talos on bare metal, and on servers too small to split into VMs.'
+    gives: 'Opens a path for VPS instances without nested virtualisation, and lets one cluster mix VM and bare-metal nodes.'
+    costs: 'One more topology shape to choose between, and a node kind our own production setup does not run.'
     issue: 135
-    effects:
-      d-cognitive: { e: more, why: One more shape to choose between. }
-      n-anywhere: { e: more, why: Opens a path for VPS servers. }
-      n-mixed: { e: add }
-      s-production: { e: less, why: A node kind that has not run in production. }
-      x-matrix: { e: more, why: Another node kind to prove. }
   - id: own-observability
     name: Metrics, logs and traces stay on your clusters
-    short: Own observability
+    short: Self-hosted metrics, logs and traces
     summary: 'Grafana, Loki, Mimir and Tempo run in your own clusters, fed by Alloy on every host and node.'
     initiative: sovereign
     why: What your systems record about themselves never goes to a monitoring vendor.
+    gives: 'Built-in dashboards and alerts for hosts, etcd, certificates and workloads from day one.'
+    costs: 'A monitoring cluster of your own to size, store and keep running.'
     release: v0.0.1
-    effects:
-      s-practices: { e: more }
-      s-security: { e: more, why: Logs and traces stay on your machines. }
-      x-surface: { e: more, why: A monitoring stack to run and upgrade yourself. }
   - id: own-git-ci
     name: Your own Git host, CI and registry cache
-    short: Own Git and CI
+    short: Self-hosted Git, CI and registry cache
     summary: 'Forgejo, Actions runners and BuildKit build your code on your own clusters, with Zot caching the images they pull.'
     initiative: sovereign
     why: Code and builds stay in-house, and CI keeps working when a public registry limits pulls.
+    gives: 'Build jobs run in an isolated CI cluster, separate from production workloads.'
+    costs: 'Forgejo, runners and a registry cache to operate and back up yourself.'
     release: v0.0.1
-    effects:
-      n-offline: { e: more, why: The Git host is your own. }
-      s-multi-cluster: { e: more, why: CI runs in a cluster of its own. }
-      x-surface: { e: more }
   - id: own-data
     name: Your data on your own disks
-    short: Own data
+    short: Postgres on your own disks
     summary: 'Postgres run by CloudNativePG on local volumes, with backups to an object store you choose.'
     initiative: sovereign
-    why: Databases live on your machines, not in a provider's managed service.
+    why: "Databases live on your machines, not in a provider's managed service."
+    gives: 'Automated failover, S3 WAL archiving and written point-in-time recovery procedures.'
+    costs: 'Stateful databases you operate and monitor yourself instead of handing to a cloud vendor.'
     release: v0.0.1
-    effects:
-      d-ops-cost: { e: more, why: Databases to run yourself. }
-      s-day-two: { e: more, why: 'Failover and point-in-time recovery are written down.' }
   - id: own-keys
     name: Secrets and sign-in under your own control
-    short: Own keys and sign-in
+    short: Your own keys, KMS and sign-in
     summary: "Secrets in Git encrypted with SOPS and age keys you hold, OpenBao unsealed through your own KMS, and sign-in through your organisation's identity provider."
     initiative: sovereign
     why: No outside party holds a key to your secrets or decides who signs in.
+    costs: 'Key custody and OpenBao recovery are yours; no vendor support can reset a lost key.'
     release: v0.0.1
-    effects:
-      s-security: { e: more }
-      n-offline: { e: more, why: Sign-in and key management are your own. }
   - id: ceph
     name: A Ceph cluster, managed by autark8s
-    short: Managed Ceph
+    short: Replicated storage with Ceph
     summary: 'Replicated storage across hosts that clusters can use: volumes that survive a host, and volumes several nodes can mount.'
     initiative: sovereign
     why: 'Storage that survives a host, and object storage, from your own machines.'
+    gives: 'A host can be emptied or lost without losing volumes, S3 object storage comes from the same cluster, and GPU pools can share one copy of model weights.'
+    costs: 'Ceph is a large subsystem to understand, and it requires several hosts with dedicated drives.'
     issue: 137
-    effects:
-      d-cognitive: { e: more, why: Ceph is a large system to understand. }
-      d-local-storage: { e: less, why: 'Volumes replicate across hosts, and several nodes can mount one.' }
-      d-ops-cost: { e: more, why: It needs several hosts, drives of its own and care. }
-      n-inference:
-        { e: more, why: "One copy of a model's files for every server of a pool, though local copies work without it." }
-      n-offline: { e: more, why: 'Object storage of your own, from the same system.' }
-      s-day-two: { e: more, why: A host can be emptied or lost without losing its volumes. }
-      x-matrix: { e: more, why: Failure and recovery cases that need real drives and hosts to prove. }
-      x-surface: { e: more }
   - id: inference
     name: Local GPU inference
-    short: GPU inference
+    short: Private GPU inference
     summary: 'An opt-in when declaring clusters and hosts: models served across GPUs in VMs and on bare-metal Talos, across vendors and generations. An AI gateway routes to pools of vLLM servers, one pool per kind of hardware.'
     initiative: sovereign
     why: The models run on your hardware too, so the data never leaves.
+    gives: 'Dedicated inference clusters and a worked reference for serving models across mixed GPU hardware.'
+    costs: 'GPU passthrough, vendor driver stacks and fast-moving model servers to run, on hardware combinations VM tests cannot cover.'
     issue: 138
-    effects:
-      d-cognitive: { e: more, why: 'GPUs, drivers, model servers and routing to understand.' }
-      n-inference: { e: add }
-      n-mixed: { e: more, why: GPUs in VMs and on bare-metal nodes in one cluster. }
-      s-multi-cluster: { e: more, why: An inference cluster is one more cluster type beside CI and observability. }
-      s-production: { e: less, why: "A part that has not run in production, on hardware we can't all test." }
-      s-reference: { e: more, why: A worked design for serving models on mixed hardware. }
-      x-matrix: { e: more, why: 'Each GPU vendor is its own driver stack, and none runs in a test VM.' }
-      x-surface: { e: more, why: Young projects to pin and keep working together. }
   - id: no-outside-service
     name: Outside services become optional
-    short: Outside services optional
+    short: Run with no outside services
     summary: 'For each outside service the platform uses today (DNS, a certificate authority, an object store, the public registries and package mirrors) there is a stand-in you can run yourself. Use the public ones, your own, or a mix.'
     initiative: sovereign
     why: Keeping everything on the premises becomes a choice you make one service at a time. A site with no internet can make all of them.
+    gives: 'Supports air-gapped sites, often the same teams that need private inference, and reuses the local stand-ins from the VM sandbox.'
+    costs: 'Every external service you replace becomes one more service you run yourself.'
     issue: 136
-    effects:
-      d-ops-cost: { e: more, why: More services to run yourself. }
-      n-inference: { e: more, why: The people who most need private inference often have no internet. }
-      n-offline: { e: add }
-      n-sandbox: { e: more, why: The same local stand-ins serve a trial on a laptop. }
-      s-security: { e: more, why: Nothing leaves the premises. }
-      x-surface: { e: more, why: Stand-ins for each outside service to keep up. }
   - id: api-proxy
     name: Reach the API through every control-plane host
-    short: API through every host
+    short: Kubernetes API on every control-plane host
     summary: "A proxy on every host that runs a control plane routes a cluster's API by its name, so no host or VM is the only way in."
     initiative: trust
-    why: A production cluster has several control planes, and each must be reachable. Without this the platform can't be called ready for production.
+    why: "A production cluster has several control planes, and each must be reachable. Without this the platform can't be called ready for production."
+    gives: 'Control planes of several clusters can share one host, a control plane can be replaced without losing API access, and VMs accept API traffic only from their own host.'
+    costs: 'An HAProxy service on every control-plane host.'
     release: v0.0.1
-    effects:
-      s-day-two: { e: more, why: A control plane is replaced without losing the API from outside. }
-      s-multi-cluster: { e: more, why: Control planes of several clusters can share a host. }
-      s-production: { e: more, why: No host or VM is the only way to a cluster's API. }
-      s-security: { e: more, why: Control planes admit the API ports from their own host only. }
-      x-surface: { e: more, why: One more service on every control-plane host to keep working. }
   - id: first-downstream
     name: A production setup as the first downstream
-    short: First downstream
+    short: Proven on a live production setup
     summary: 'autark8s was first built for a private setup that runs in production. That setup now takes its updates from autark8s releases, as any adopter does.'
     initiative: trust
     why: 'A real setup takes its updates from autark8s, so what ships is what runs in production.'
+    gives: 'Exercises autark8s update and the day-two runbooks on a live setup before adopters hit them.'
     release: v0.0.2
-    effects:
-      n-runbooks: { e: more, why: The runbooks are used on a setup that runs in production. }
-      n-versions: { e: more, why: Proves the update path on a real setup. }
-      s-production: { e: more, why: What ships is what runs in production. }
   - id: identity-site
     name: An identity and a website
-    short: Identity and site
+    short: Project website and versioned docs
     summary: 'A design system and identity for autark8s, then a site at autark8s.org with the docs.'
     initiative: trust
     why: 'A place to find the project, and docs that show someone stands behind it.'
+    gives: 'Versioned docs per release that lead with the default path and fold optional branches away.'
     release: v0.0.1
-    effects:
-      d-cognitive: { e: less }
-      n-beginner: { e: more, why: 'Docs that start from the plain road, with the optional steps folded away.' }
-      n-open: { e: more }
-      s-docs: { e: more }
-      x-surface: { e: more }
   - id: project-files
     name: A way to contribute, report a vulnerability and read what changed
-    short: Contributing and security
+    short: Contributing guide, security policy and release notes
     summary: 'CONTRIBUTING, a security policy, and release notes for every release.'
     initiative: trust
     why: 'An evaluator checks these first: how to take part, where to report a vulnerability, and what each release changed.'
     release: v0.0.4
-    effects:
-      n-open: { e: add }
-      s-reference: { e: more }
-      s-security: { e: more, why: A stated way to report a vulnerability. }
   - id: host-selinux
     name: Hosts run SELinux enforcing
-    short: SELinux
+    short: SELinux enforcing on every host
     summary: 'Each host collector gets its own SELinux domain, from refpolicy modules shipped as signed RPMs from an autark8s dnf repo for AlmaLinux and Fedora, so hosts run enforcing.'
     initiative: trust
     why: 'Security: hosts that enforce SELinux, with each collector confined, are part of what makes the platform safe to trust with real workloads.'
+    costs: 'Custom host changes can hit SELinux denials that you have to read and diagnose.'
     release: v0.0.3
-    effects:
-      d-cognitive: { e: more, why: A denial to read when a host blocks something. }
-      s-practices: { e: more }
-      s-security: { e: more, why: 'Hosts enforce SELinux, and each collector is confined.' }
-      x-surface: { e: more, why: 'Policy modules and a package repository to build, sign and keep up.' }
   - id: chaos
     name: Chaos engineering in the tests
-    short: Chaos tests
+    short: Fault-injection and recovery tests
     summary: 'Some tests put in faults and timing variation on purpose: a drive that goes missing, a slow disk, a node lost during an upgrade.'
     initiative: trust
     why: 'Reliability is shown by breaking things on purpose and watching the platform recover, not by claiming it.'
+    gives: 'Recovery runbooks are exercised against real injected faults in VMs before an operator meets them in production.'
     issue: 144
-    effects:
-      n-runbooks: { e: more, why: A recovery procedure can be run against a real fault in a VM. }
-      s-day-two: { e: more, why: The failures an operator meets later are met in a test first. }
-      s-practices: { e: more }
-      s-production: { e: more, why: 'Recovery from a fault is something that has been run, not only written.' }
-      x-matrix: { e: more, why: Each fault is one more case to keep passing. }
-      x-surface: { e: more, why: Fault injection in the test harness to maintain. }
   - id: sandbox
     name: A local VM sandbox
-    short: Sandbox
+    short: Local VM sandbox
     summary: 'The platform in local VMs, called the dev platform, for developers and above all for people evaluating it.'
     initiative: trust
     why: A stranger can check the claims on a laptop before renting anything.
+    gives: 'A safe place on a Linux workstation to practise installs, updates and recovery runbooks end to end.'
+    costs: 'Requires a Linux machine with KVM; it does not run natively on macOS.'
     issue: 140
-    effects:
-      d-cognitive: { e: less, why: Learn by running it. }
-      d-ops-cost: { e: less, why: Evaluate before committing a server. }
-      n-beginner: { e: add, why: 'Learn by running it on a laptop, before renting anything.' }
-      n-runbooks: { e: more, why: A place to run a procedure from start to end without a server. }
-      n-sandbox: { e: add }
-      x-matrix: { e: less, why: Developers can prove a change locally. }
-      x-surface: { e: more, why: Stand-ins for outside services to keep up. }
   - id: minimum-requirements
     name: Minimum requirements, measured
-    short: Minimums
+    short: Measured minimum requirements
     summary: 'The smallest host and cluster the platform runs on, for VMs on an AlmaLinux host and for bare-metal Talos, measured, published and kept true by a test, with the cheapest ways to try it.'
     initiative: trust
     why: A figure an adopter can rely on before buying anything, and a cheap way to check it.
+    gives: 'Published floor sizes kept honest by automated release checks, so a new component cannot silently blow past them.'
     issue: 141
-    effects:
-      d-ops-cost: { e: less, why: The smallest setup is known before buying anything. }
-      n-beginner: { e: more, why: 'A cheap, known way to try it.' }
-      x-matrix: { e: more, why: A test keeps the figure true on each release. }
-      x-promises: { e: more, why: A published figure has to stay true. }
   - id: tested
     name: Everything tested before outside adoption
-    short: Everything tested
+    short: Every documented procedure tested
     summary: The gaps between what is written and what has run get closed before others are likely to adopt it.
     initiative: trust
     why: 'What is written has run, on every change. Every other claim rests on it.'
     issue: 139
-    effects:
-      n-runbooks: { e: add, why: 'The gap between what is written and what has run is closed, page by page.' }
-      s-practices: { e: more }
-      s-production: { e: more }
-      x-matrix: { e: less, why: The combinations run in VMs on every change. }
   - id: hardware-lab
     name: A lab of real servers for the tests
-    short: Real-hardware lab
+    short: Release tests on real servers
     summary: 'A small lab of real servers that is rebuilt for each run, at a provider with no private switch. A release candidate goes through what an adopter goes through there, before it reaches adopters.'
     initiative: trust
     why: "VMs can't show real firmware, real drives, a provider's rescue system or a network the platform doesn't own."
+    gives: 'Exercises a second provider and real firmware, drives and rescue boots before each release ships.'
     issue: 139
-    effects:
-      d-one-provider: { e: less, why: A second provider is exercised before each release. }
-      n-runbooks: { e: more, why: The procedures run on real machines. }
-      s-production: { e: more, why: A release has run on real servers before it ships. }
-      x-surface: { e: more, why: Servers to pay for and keep rebuilding. }
   - id: adopter-vm-tests
     name: An adopter tests their own project against a release
-    short: Adopter VM tests
+    short: Test your own project in VMs
     summary: "An option, not a duty: an adopter runs their own hosts and clusters through the platform's install and update in VMs, before their real servers meet a release."
     initiative: trust
     why: 'Hardware, networks and settings differ between adopters. A fault that needs theirs and ours together shows up today only on a real install.'
+    gives: 'Catches an update or topology break in throwaway VMs before it touches your servers.'
     issue: 220
-    effects:
-      d-ops-cost: { e: less, why: A failed update is met in a VM first. }
-      n-versions: { e: more, why: A release is tried on your own project before you take it. }
-      x-promises: { e: more, why: The test harness becomes something adopters depend on. }
   - id: surface-design
     name: Surface the design
-    short: Surface the design
+    short: Published architecture, runbooks and troubleshooting
     summary: 'Structured design docs, runbooks and troubleshooting pages, made easy to find and take in.'
     initiative: trust
-    why: The documented design is the project's strongest evidence, and it only counts if a visitor finds it.
+    why: "The documented design is the project's strongest evidence, and it only counts if a visitor finds it."
+    gives: 'Gives evaluators and operators the system overview before the step-by-step procedures, and works as a reference even if you never adopt autark8s.'
     release: v0.0.1
-    effects:
-      d-cognitive: { e: less, why: An overview before the detail. }
-      d-ops-cost: { e: less, why: Shows that day two is written down. }
-      n-beginner: { e: more, why: An overview before the detail. }
-      s-day-two: { e: more, why: Runbooks and troubleshooting become easier to find. }
-      s-docs: { e: more }
-      s-reference: { e: more }
   - id: modular
     name: Modular parts
-    short: Modular parts
+    short: Packaged, versioned platform parts
     summary: 'Package parts so they install by version, starting with the Ansible playbooks and roles as a collection.'
     initiative: install
     why: The roles arrive as a pinned collection, not as files to merge. It is the first part that installs.
+    gives: 'Signed, digest-pinned Ansible, OpenTofu and Kubernetes artifacts that can also be reused standalone.'
     release: v0.0.1
-    effects:
-      d-fork: { e: less, why: 'Roles arrive as a pinned collection, not as files to merge.' }
-      n-versions: { e: add, why: The first part that updates by version. }
-      s-not-scripts: { e: more, why: A versioned unit that installs. }
-      s-reference: { e: more, why: The roles can be used outside the repo. }
-      x-promises: { e: add, why: "Each role's inputs become a contract." }
-      x-surface: { e: add, why: A published collection to keep working. }
   - id: versioning
     name: Versioning and a changelog
-    short: Versions
+    short: Semantic versions and release notes
     summary: Semantic versions for the whole repo, and a changelog that names breaking changes.
     initiative: install
     why: 'An update becomes a release you read about and take, not a merge you resolve.'
     release: v0.0.1
-    effects:
-      d-fork: { e: less, why: You know what an update brings before taking it. }
-      n-versions: { e: more }
-      s-reference: { e: more }
-      x-promises: { e: add, why: A version number is a promise about what changed. }
   - id: cli
     name: A CLI tool
-    short: CLI
+    short: Project init and update CLI
     summary: 'Initialises a project, updates it across releases and helps act in it. The project stays editable by hand.'
     initiative: install
     why: Init and update take the place of copy and merge. This is where the fork model ends.
+    gives: 'Scaffolds common cluster types from templates and runs from your workstation, with no management cluster to host.'
+    costs: 'Expects the standard project layout so autark8s update and autark8s check can reason about your files.'
     release: v0.1.0
-    effects:
-      d-cognitive: { e: less, why: 'Pick the layers and clusters you need, with common cluster types from templates.' }
-      d-fork: { e: less, why: Init and update take the place of copy and merge. }
-      d-ops-cost: { e: less }
-      n-beginner: { e: more, why: 'One tool to learn for updating, in place of copy and merge.' }
-      n-versions: { e: add, why: The whole project updates by version. }
-      s-day-two: { e: more }
-      s-multi-cluster: { e: more, why: Choosing the number of clusters is part of setup. }
-      s-no-mgmt: { e: more, why: 'Automation arrives as a workstation tool, not as a cluster to run.' }
-      x-promises: { e: more, why: The project's layout becomes a format to keep. }
-      x-surface: { e: add }
   - id: one-command
     name: One command for everything an adopter does
-    short: One command
-    summary: 'Everything that acts on a host, a cluster or a provider moves into the autark8s command: all 23 separate scripts are retired into subcommands, with one --help, one --version, and shell completion that offers your hosts and clusters.'
+    short: One command for hosts and clusters
+    summary: "Every action on a host, a cluster or a provider runs as an autark8s subcommand, with one --help, one --version, and shell completion for your project's hosts and clusters."
     initiative: install
     why: 'An adopter learns one tool, not a command and a list of script names, with the same help, version and completion everywhere.'
+    gives: 'Previews live changes before --apply and checks SSH host keys and project rules consistently.'
     issue: 313
-    effects:
-      d-cognitive: { e: less, why: 'One tool to learn, and the shell offers the hosts, clusters and flags.' }
-      d-ops-cost: { e: less, why: Everyday commands are quicker and harder to get wrong. }
-      n-beginner: { e: more, why: 'The shell offers what can be typed, and every command explains itself.' }
-      s-day-two: { e: more }
-      s-not-scripts: { e: more, why: 'One installed tool, where there were scripts with their own flags and errors.' }
-      x-promises: { e: more, why: "The command's names and flags become something adopters depend on." }
+  - id: cluster-upgrades
+    name: Upgrade Kubernetes and Talos from the CLI
+    short: Kubernetes and Talos upgrades from the CLI
+    summary: 'Since v0.2.4, autark8s cluster upgrade moves a running cluster to a newer Kubernetes patch release, one component and one node at a time. Moving to the next Kubernetes minor version, version-skew checks, and rolling Talos upgrades from the CLI are planned.'
+    initiative: install
+    why: 'Day-two ownership means moving clusters across Kubernetes and Talos releases safely, without hand-targeting nodes one by one.'
+    gives: 'Shows a dry run first, checks etcd and node health, and rolls nodes without a management cluster.'
+    issue: 1401
   - id: maturity
     name: 'Commands take several hosts, and every playbook dry-runs'
-    short: Multi-host and dry runs
+    short: Multi-host runs and dry runs everywhere
     summary: "Polish where it's rough: autark8s subcommands that take several hosts, and every playbook friendly to dry runs."
     initiative: install
     why: A tool other people run has to take several hosts, and a dry run everywhere.
     issue: 130
-    effects:
-      d-ops-cost: { e: less }
-      s-day-two: { e: more, why: Dry runs and multi-host runs for routine work. }
-      s-not-scripts: { e: more }
-      s-practices: { e: more }
   - id: desktop
     name: A desktop app
     short: Desktop app
     summary: 'Drives the CLI: cluster status, the topology drawn, SSH into a host, editing SOPS secrets.'
     initiative: install
     why: The same tool for people who would rather see the topology than type.
+    gives: 'Inspect cluster health and topology or edit SOPS secrets without memorising CLI flags, while writing the same Git files underneath.'
     issue: 131
-    effects:
-      d-cognitive: { e: less, why: The topology and its state are visible. }
-      d-ops-cost: { e: less }
-      n-beginner: { e: more, why: The topology and its state are visible without knowing the commands. }
-      s-day-two: { e: more }
-      x-surface: { e: more, why: A graphical app on several platforms. }
 
 milestones:
   - id: m1
@@ -609,13 +294,13 @@ milestones:
     name: The first downstream runs on a release
     outcome: 'The first downstream runs on a published release and nothing reaches it by merge. It holds only its own files, in the shape autark8s init writes, and refers to the release for the rest. It was moved onto that shape by hand; Renovate brings it new releases.'
     release: v0.0.2
-    items: [modular, versioning, cli, api-proxy, first-downstream, identity-site]
+    items: [modular, versioning, api-proxy, first-downstream, identity-site]
   - id: m2
     order: 2
     name: Try it on a workstation
     outcome: 'Anyone can bring up a small project of their own in the sandbox from the docs alone, on the same platform they would run on their own machines, and move it to the next release with autark8s update. Every check is one the team can run and prove itself.'
     milestone: 1
-    items: [sandbox, rescue-anywhere, open-choices, cli, one-command, minimum-requirements, tested]
+    items: [sandbox, rescue-anywhere, open-choices, cli, one-command, cluster-upgrades, minimum-requirements, tested]
   - id: m3
     order: 3
     name: Talos on bare metal
@@ -640,3 +325,29 @@ milestones:
     outcome: 'Models are served from your own GPUs, in VMs and on bare-metal Talos, and a site can run every service the platform needs itself, so nothing has to leave the premises.'
     milestone: 5
     items: [inference, no-outside-service]
+
+drawbacks:
+  - id: one-provider
+    name: Cross-host clusters still lean on one provider
+    summary: "A cluster that spans hosts needs a provider VLAN shaped like Hetzner's vSwitch (VLAN IDs 4000 to 4091). Without one, all of a cluster's VMs sit on one host."
+    eased: 'Describing, installing and wiping a host run over SSH on any server since v0.1.0, and DNS, certificates, trust roots and Git hosting name no vendor since v0.2.0.'
+    planned: 'Provider-neutral cluster networking and bare-metal Talos in M3, then an encrypted host mesh for clusters across any machines or providers in M4.'
+    accepted: "CLI helpers for a provider's own rescue and VLAN APIs exist only for Hetzner; elsewhere you trigger rescue or power resets in your provider's panel."
+  - id: local-storage
+    name: Storage is local to a node
+    summary: "A volume lives on one host's drives. The platform replicates no volumes across hosts, and two nodes cannot mount the same volume."
+    eased: 'Host drives can be mirrored, and stateful capabilities such as CloudNativePG replicate across nodes at the application layer and back up to S3.'
+    planned: 'An autark8s-managed Ceph cluster in M5 for volumes that survive a lost host and volumes shared between nodes.'
+    accepted: "Single-host setups keep fast local NVMe and SSD volumes without paying Ceph's drive and memory floor; distributed storage stays opt-in."
+  - id: learning-curve
+    name: A lot to learn
+    summary: 'Running the stack means meeting Linux hosts, SELinux, Talos, Cilium, Kubernetes and Flux.'
+    eased: 'One autark8s CLI with shell completion, a local VM sandbox to practise in before renting servers, and written runbooks and troubleshooting pages.'
+    planned: 'Measured minimum requirements in M3, and a desktop app that draws the topology and drives the CLI.'
+    accepted: 'The core stack is fixed (Talos, Cilium, Flux and the project layout), and standard tools are not hidden behind an abstraction that gets in the way when you debug.'
+  - id: ops-work
+    name: Looks like a lot of operations work
+    summary: 'Databases, monitoring, certificates, host updates and cluster upgrades run on your infrastructure, with no cloud vendor on call.'
+    eased: 'Versioned releases applied with autark8s update, dry runs before live changes, autark8s cluster upgrade for Kubernetes patch releases, and built-in alerts, dashboards and S3 backups.'
+    planned: 'Minor Kubernetes and Talos upgrades from the CLI and full runbook test coverage in M2, fault-injection tests, and optional VM tests for your own project before an update touches real servers.'
+    accepted: 'You run it and you are on call for your hosts, clusters and data. That is the price of owning them.'
