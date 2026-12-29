@@ -267,10 +267,10 @@ items:
   - id: cluster-upgrades
     name: Upgrade Kubernetes and Talos from the CLI
     short: Kubernetes and Talos upgrades from the CLI
-    summary: "Bump a cluster's version in Git and upgrade the running cluster from the CLI, one node at a time: Kubernetes first, then Talos."
+    summary: 'Since v0.2.4, autark8s cluster upgrade moves a running cluster to a newer Kubernetes patch release, one component and one node at a time. Moving to the next Kubernetes minor version, version-skew checks, and rolling Talos upgrades from the CLI are planned.'
     initiative: install
     why: 'Day-two ownership means moving clusters across Kubernetes and Talos releases safely, without hand-targeting nodes one by one.'
-    gives: 'Shows a dry run first, checks version skew, and rolls nodes without a management cluster.'
+    gives: 'Shows a dry run first, checks etcd and node health, and rolls nodes without a management cluster.'
     issue: 1401
   - id: maturity
     name: 'Commands take several hosts, and every playbook dry-runs'
@@ -348,6 +348,6 @@ drawbacks:
   - id: ops-work
     name: Looks like a lot of operations work
     summary: 'Databases, monitoring, certificates, host updates and cluster upgrades run on your infrastructure, with no cloud vendor on call.'
-    eased: 'Versioned releases applied with autark8s update, dry runs before live changes, autark8s cluster upgrade for Kubernetes, and built-in alerts, dashboards and S3 backups.'
-    planned: 'Talos upgrades from the CLI and full runbook test coverage in M2, fault-injection tests, and optional VM tests for your own project before an update touches real servers.'
+    eased: 'Versioned releases applied with autark8s update, dry runs before live changes, autark8s cluster upgrade for Kubernetes patch releases, and built-in alerts, dashboards and S3 backups.'
+    planned: 'Minor Kubernetes and Talos upgrades from the CLI and full runbook test coverage in M2, fault-injection tests, and optional VM tests for your own project before an update touches real servers.'
     accepted: 'You run it and you are on call for your hosts, clusters and data. That is the price of owning them.'

@@ -18,7 +18,7 @@ const REPO = 'https://github.com/a-h-i/autark8s';
 <details class="v-item" data-shipped={item.shipped}>
   <summary>
     <span class="v-item-name">{item.short}</span>
-    {item.shipped && <span class="v-badge">shipped</span>}
+    <span class="v-badge">{item.shipped ? 'shipped' : 'planned'}</span>
   </summary>
   <p>{item.summary}</p>
   <p class="v-detail">

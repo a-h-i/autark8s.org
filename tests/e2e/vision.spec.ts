@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
 
-test('the vision page orders milestones, initiatives and trade-offs without the old grid', async ({ page }) => {
+test('the vision page orders milestones, trade-offs and initiatives without the old grid', async ({ page }) => {
   await page.goto('/vision/');
   await expect(page.locator('#grid')).toHaveCount(0);
 
   const sectionIds = await page.locator('main > section[id]').evaluateAll((els) => els.map((el) => el.id));
-  expect(sectionIds).toEqual(['milestones', 'initiatives', 'hard-today']);
+  expect(sectionIds).toEqual(['milestones', 'hard-today', 'initiatives']);
 
   for (const name of ['Any machine', 'Sovereign', 'Trust', 'Install, not fork']) {
     await expect(page.locator('#initiatives').getByText(name, { exact: false }).first()).toBeAttached();
@@ -38,7 +38,7 @@ test('an item opens to its why, gives, costs and issue link', async ({ page }) =
   );
 });
 
-test('an issue closed as completed is shipped and an open one is not', async ({ page }) => {
+test('an issue closed as completed is marked shipped and an open one is marked planned', async ({ page }) => {
   await page.goto('/vision/');
   await expect(
     page.locator('.v-item', { hasText: 'Multi-host runs and dry runs everywhere' }).locator('.v-badge'),
@@ -48,8 +48,8 @@ test('an issue closed as completed is shipped and an open one is not', async ({ 
   );
   await expect(
     page.locator('.v-item', { hasText: 'Kubernetes and Talos upgrades from the CLI' }).locator('.v-badge'),
-  ).toHaveCount(0);
-  await expect(page.locator('.v-item', { hasText: 'Desktop app' }).locator('.v-badge')).toHaveCount(0);
+  ).toHaveText('planned');
+  await expect(page.locator('.v-item', { hasText: 'Desktop app' }).locator('.v-badge')).toHaveText('planned');
 });
 
 test('the nav links to the vision page', async ({ page }) => {

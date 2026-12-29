@@ -63,6 +63,41 @@ const hinge = vision.initiatives.find((initiative) => initiative.hinge)!;
     </div>
   </section>
 
+  <section class="band" id="hard-today">
+    <div class="wrap">
+      <div class="band-head">
+        <p class="eyebrow">Trade-offs</p>
+        <h2>What is hard today, and what changes it.</h2>
+        <p>
+          The drawbacks an adopter feels today: what has already eased each one, what is planned on the roadmap, and
+          what we accept by design.
+        </p>
+      </div>
+      <div class="v-drawbacks">
+        {vision.drawbacks.map((drawback) => (
+          <article class="v-drawback" id={`drawback-${drawback.id}`}>
+            <h3>{drawback.name}</h3>
+            <p class="v-drawback-summary">{drawback.summary}</p>
+            <dl class="v-drawback-list">
+              <div class="v-drawback-row">
+                <dt>Eased</dt>
+                <dd>{drawback.eased}</dd>
+              </div>
+              <div class="v-drawback-row">
+                <dt>Planned</dt>
+                <dd>{drawback.planned}</dd>
+              </div>
+              <div class="v-drawback-row">
+                <dt>We accept</dt>
+                <dd>{drawback.accepted}</dd>
+              </div>
+            </dl>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
   <section class="band" id="initiatives">
     <div class="wrap">
       <div class="band-head">
@@ -111,41 +146,6 @@ const hinge = vision.initiatives.find((initiative) => initiative.hinge)!;
           ))}
         </ul>
       </article>
-    </div>
-  </section>
-
-  <section class="band" id="hard-today">
-    <div class="wrap">
-      <div class="band-head">
-        <p class="eyebrow">Trade-offs</p>
-        <h2>What is hard today, and what changes it.</h2>
-        <p>
-          The drawbacks an adopter feels today: what has already eased each one, what is planned on the roadmap, and
-          what we accept by design.
-        </p>
-      </div>
-      <div class="v-drawbacks">
-        {vision.drawbacks.map((drawback) => (
-          <article class="v-drawback" id={`drawback-${drawback.id}`}>
-            <h3>{drawback.name}</h3>
-            <p class="v-drawback-summary">{drawback.summary}</p>
-            <dl class="v-drawback-list">
-              <div class="v-drawback-row">
-                <dt>Eased</dt>
-                <dd>{drawback.eased}</dd>
-              </div>
-              <div class="v-drawback-row">
-                <dt>Planned</dt>
-                <dd>{drawback.planned}</dd>
-              </div>
-              <div class="v-drawback-row">
-                <dt>We accept</dt>
-                <dd>{drawback.accepted}</dd>
-              </div>
-            </dl>
-          </article>
-        ))}
-      </div>
     </div>
   </section>
 </MarketingLayout>
