@@ -58,20 +58,22 @@ items:
     gives: "Encrypts cross-host traffic by default and lets cloud nodes join a cluster's data plane."
     costs: 'An overlay network between hosts to understand and debug.'
     issue: 134
-  - id: any-provider-network
-    name: "A cluster's networks work on any provider"
-    short: Cluster networking on any provider
-    summary: "A cluster's private network and its public addresses are described without Hetzner's limits: its VLAN range, its packet size, the way it routes extra addresses."
+  - id: public-ips
+    name: Public addresses from IPs rented with single machines
+    short: Public IPs on any provider
+    summary: 'An IP a provider sends to one machine reaches a Service of its cluster, whichever machine the pods run on.'
     initiative: anywhere
-    why: 'An adopter at another provider, or on their own switch, can describe the network they have and get settings that fit it.'
-    issue: 422
+    why: 'An adopter at another provider can take public traffic without a subnet on a Hetzner vSwitch.'
+    gives: 'A Service with IPs on two machines keeps serving when one dies, as long as most of the control planes are up.'
+    costs: 'An IP goes dark with its machine, so staying reachable takes a second IP and three machines with control planes.'
+    issue: 1932
   - id: optional-libvirt
-    name: 'Talos on bare metal, with libvirt optional'
-    short: Talos on bare metal
-    summary: 'Talos runs directly on the machine, with no AlmaLinux host under it. Later, clusters that mix virtual and bare-metal nodes.'
+    name: 'Native hosts, with libvirt optional'
+    short: Talos on native hosts
+    summary: 'A native host runs Talos on the machine itself, with no AlmaLinux host under it. A cluster mixes such hosts with VMs, or has only them.'
     initiative: anywhere
-    why: 'A node can be the machine itself: Talos on bare metal, and on servers too small to split into VMs.'
-    gives: 'Opens a path for VPS instances without nested virtualisation, and lets one cluster mix VM and bare-metal nodes.'
+    why: 'A node can be the machine itself, also on servers too small to split into VMs.'
+    gives: 'Opens a path for VPS instances without nested virtualisation, and lets one cluster mix VMs and native hosts.'
     costs: 'One more topology shape to choose between, and a node kind our own production setup does not run.'
     issue: 135
   - id: own-observability
@@ -121,7 +123,7 @@ items:
   - id: inference
     name: Local GPU inference
     short: Private GPU inference
-    summary: 'An opt-in when declaring clusters and hosts: models served across GPUs in VMs and on bare-metal Talos, across vendors and generations. An AI gateway routes to pools of vLLM servers, one pool per kind of hardware.'
+    summary: 'An opt-in when declaring clusters and hosts: models served across GPUs in VMs and on native hosts, across vendors and generations. An AI gateway routes to pools of vLLM servers, one pool per kind of hardware.'
     initiative: sovereign
     why: The models run on your hardware too, so the data never leaves.
     gives: 'Dedicated inference clusters and a worked reference for serving models across mixed GPU hardware.'
@@ -196,7 +198,7 @@ items:
   - id: minimum-requirements
     name: Minimum requirements, measured
     short: Measured minimum requirements
-    summary: 'The smallest host and cluster the platform runs on, for VMs on an AlmaLinux host and for bare-metal Talos, measured, published and kept true by a test, with the cheapest ways to try it.'
+    summary: 'The smallest host and cluster the platform runs on, for VMs on an AlmaLinux host and for native hosts, measured, published and kept true by a test, with the cheapest ways to try it.'
     initiative: trust
     why: A figure an adopter can rely on before buying anything, and a cheap way to check it.
     gives: 'Published floor sizes kept honest by automated release checks, so a new component cannot silently blow past them.'
@@ -300,19 +302,19 @@ milestones:
     name: Try it on a workstation
     outcome: 'Anyone can bring up a small project of their own in the sandbox from the docs alone, on the same platform they would run on their own machines, and move it to the next release with autark8s update. Every check is one the team can run and prove itself.'
     milestone: 1
-    items: [sandbox, rescue-anywhere, open-choices, cli, one-command, cluster-upgrades, minimum-requirements, tested]
+    items: [sandbox, rescue-anywhere, open-choices, cli, one-command, cluster-upgrades, tested]
   - id: m3
     order: 3
-    name: Talos on bare metal
-    outcome: 'A cluster whose nodes run Talos directly on the machine, with no AlmaLinux host, is brought up with the provider-neutral flow, proven in the dev platform and on cheap real hardware, with its minimum requirements measured.'
+    name: Your cluster on any machines
+    outcome: 'A cluster runs across hypervisors and native hosts, which run Talos themselves, at any provider or at home, with no provider switch between them, and takes public traffic on IPs rented with its machines.'
     milestone: 2
-    items: [optional-libvirt, any-provider-network, rescue-anywhere, hardware-lab, minimum-requirements]
+    items: [mesh, public-ips, optional-libvirt]
   - id: m4
     order: 4
-    name: One cluster across providers
-    outcome: 'A cluster spans servers at two providers with no provider switch between them, and every release candidate is proven on a lab of real servers before it ships.'
+    name: Proven on real servers
+    outcome: "Every release candidate is proven on a lab of real servers before it ships, a host is added, recreated and retired with no provider's API, and the minimum requirements are measured on real hardware."
     milestone: 3
-    items: [mesh, rescue-anywhere, open-choices, hardware-lab]
+    items: [hardware-lab, tested, rescue-anywhere, minimum-requirements]
   - id: m5
     order: 5
     name: Storage that survives a host
@@ -322,7 +324,7 @@ milestones:
   - id: m6
     order: 6
     name: Private inference on your own GPUs
-    outcome: 'Models are served from your own GPUs, in VMs and on bare-metal Talos, and a site can run every service the platform needs itself, so nothing has to leave the premises.'
+    outcome: 'Models are served from your own GPUs, in VMs and on native hosts, and a site can run every service the platform needs itself, so nothing has to leave the premises.'
     milestone: 5
     items: [inference, no-outside-service]
 
@@ -331,7 +333,7 @@ drawbacks:
     name: Cross-host clusters still lean on one provider
     summary: "A cluster that spans hosts needs a provider VLAN shaped like Hetzner's vSwitch (VLAN IDs 4000 to 4091). Without one, all of a cluster's VMs sit on one host."
     eased: 'Describing, installing and wiping a host run over SSH on any server since v0.1.0, and DNS, certificates, trust roots and Git hosting name no vendor since v0.2.0.'
-    planned: 'Provider-neutral cluster networking and bare-metal Talos in M3, then an encrypted host mesh for clusters across any machines or providers in M4.'
+    planned: 'An encrypted mesh between machines, native hosts, and public IPs rented with single machines in M3, so a cluster spans any machines at any provider or at home.'
     accepted: "CLI helpers for a provider's own rescue and VLAN APIs exist only for Hetzner; elsewhere you trigger rescue or power resets in your provider's panel."
   - id: local-storage
     name: Storage is local to a node
@@ -343,11 +345,11 @@ drawbacks:
     name: A lot to learn
     summary: 'Running the stack means meeting Linux hosts, SELinux, Talos, Cilium, Kubernetes and Flux.'
     eased: 'One autark8s CLI with shell completion, a local VM sandbox to practise in before renting servers, and written runbooks and troubleshooting pages.'
-    planned: 'Measured minimum requirements in M3, and a desktop app that draws the topology and drives the CLI.'
+    planned: 'Measured minimum requirements in M4, and a desktop app that draws the topology and drives the CLI.'
     accepted: 'The core stack is fixed (Talos, Cilium, Flux and the project layout), and standard tools are not hidden behind an abstraction that gets in the way when you debug.'
   - id: ops-work
     name: Looks like a lot of operations work
     summary: 'Databases, monitoring, certificates, host updates and cluster upgrades run on your infrastructure, with no cloud vendor on call.'
     eased: 'Versioned releases applied with autark8s update, dry runs before live changes, autark8s cluster upgrade for Kubernetes patch releases, and built-in alerts, dashboards and S3 backups.'
-    planned: 'Minor Kubernetes and Talos upgrades from the CLI and full runbook test coverage in M2, fault-injection tests, and optional VM tests for your own project before an update touches real servers.'
+    planned: 'Minor Kubernetes and Talos upgrades from the CLI in M2, full runbook test coverage in M4, fault-injection tests, and optional VM tests for your own project before an update touches real servers.'
     accepted: 'You run it and you are on call for your hosts, clusters and data. That is the price of owning them.'
