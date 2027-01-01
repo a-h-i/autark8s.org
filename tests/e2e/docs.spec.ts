@@ -140,9 +140,9 @@ test('the latest minor by version number reaches the latest page', async ({ page
   await expect(page).toHaveURL(/\/docs\/latest\/runbooks\/new-app\/$/);
 });
 
-test('a latest page that only an older minor has reaches the latest index', async ({ page }) => {
+test('a latest page that only an older minor has reaches that older minor', async ({ page }) => {
   await page.goto('/docs/latest/runbooks/old/');
-  await expect(page).toHaveURL(/\/docs\/latest\/quickstart\/$/);
+  await expect(page).toHaveURL(/\/docs\/v0\.1\/runbooks\/old\/$/);
 });
 
 test('the picker marks the latest version on a latest page', async ({ page }) => {
