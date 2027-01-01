@@ -41,6 +41,11 @@ test('a recording without one of its files is refused', async () => {
   await expect(readRecording(dir)).rejects.toThrow('still.ansi');
 });
 
+test('a still that shows nothing is refused', async () => {
+  rewrite('still.ansi', () => '\u001b[32m \u001b[0m\n\n');
+  await expect(readRecording(dir)).rejects.toThrow('still.ansi shows no text');
+});
+
 test('facts that are missing or not measured are refused', async () => {
   withFacts({ minutes: 'N' });
   await expect(readRecording(dir)).rejects.toThrow('minutes must be 1 or more');

@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { stripVTControlCharacters } from 'node:util';
 import { codeToHtml, normalizeTheme } from 'shiki';
 
 export type RunFacts = {
@@ -58,7 +59,9 @@ export async function readRecording(dir: string): Promise<Recording> {
   const read = (name: string) => readFileSync(join(dir, name), 'utf8');
   const facts = JSON.parse(read('upgrade.json')) as RunFacts;
   checkFacts(facts);
-  const stillHtml = await codeToHtml(read('still.ansi').trimEnd(), {
+  const still = read('still.ansi').trimEnd();
+  if (!stripVTControlCharacters(still).trim()) throw new Error('recording: still.ansi shows no text');
+  const stillHtml = await codeToHtml(still, {
     lang: 'ansi',
     theme,
     tabindex: false,

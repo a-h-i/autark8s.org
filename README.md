@@ -35,7 +35,7 @@ bun run dev
 
 ## The upgrade recording
 
-The landing page's first band plays a terminal recording of a Kubernetes upgrade, read from `src/data/recording/`. Without that folder the page has no such band. A folder that lacks a file or breaks a rule below fails `bun run content`.
+The landing page's first band plays a terminal recording of a Kubernetes upgrade, read from `src/data/recording/`. Without that folder the page has no such band. A folder that lacks a file or breaks a rule below fails `bun run content`, apart from the one rule it can't check.
 
 - `upgrade.cast`: the recording, in asciicast v2, 64 columns wide so that a phone can show it. The waiting is cut in the file itself, without `idle_time_limit`.
 - `still.ansi`: the recording's last frame as text with its colour codes, as `tmux capture-pane -e -p` prints it. It is shown before playing and without JavaScript.
@@ -44,6 +44,8 @@ The landing page's first band plays a terminal recording of a Kubernetes upgrade
   - `version`: the Kubernetes version it moved to, as `vX.Y.Z`.
   - `minutes`: how long the real upgrade took, measured and rounded to whole minutes.
   - `requests`, `failedRequests`: how often the app was asked for a page during the whole upgrade, and how often it did not answer. The page says that the app keeps answering, so `failedRequests` must be 0.
+
+The page also says that the app is asked for a page once a second, from start to end: from before the sync starts until after it ends. This is the rule that `bun run content` can't check: whoever makes the recording compares the probe's log with it: one request for every second, without a gap.
 
 The words around it are in `src/components/landing/UpgradeDemo.astro`.
 
