@@ -1,0 +1,32 @@
+---
+import type { ComponentExample } from '../../../scripts/content/component';
+import { few } from '../../../scripts/content/words';
+import { docsPage } from '../../docs-links';
+
+interface Props {
+  example: ComponentExample;
+}
+const { cmd, files } = Astro.props.example;
+const lines = files.reduce((total, file) => total + file.added.length, 0);
+---
+
+<section class="band" id="add-a-component">
+  <div class="wrap ac-grid">
+    <div class="band-head">
+      <h2>Add the Postgres operator with one command.</h2>
+      <p>
+        {`It changes ${few(lines, 'line')} in your repository. Commit and push them, and Flux installs the operator with its metrics, alerts and backup plugin.`}
+      </p>
+      <a href={docsPage('capabilities/postgres')}>Run a Postgres database →</a>
+    </div>
+    <div class="ac-code">
+      <pre class="ac-cmd" tabindex="0"><code>$ {cmd}</code></pre>
+      {files.map(({ path, added }) => (
+        <div class="ac-file">
+          <span>{path}</span>
+          <pre tabindex="0"><code>{added.join('\n')}</code></pre>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

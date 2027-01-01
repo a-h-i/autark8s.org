@@ -1,0 +1,63 @@
+---
+import type { Recording } from '../../../scripts/content/recording';
+import { few } from '../../../scripts/content/words';
+import { docsPage } from '../../docs-links';
+
+interface Props {
+  recording: Recording;
+}
+const { cluster, controlPlanes, workers, version, minutes, seconds, stillHtml } = Astro.props.recording;
+const nodes = `${few(controlPlanes, 'control plane')} and ${workers === 1 ? 'a worker' : few(workers, 'worker')}`;
+const stillLabel = `The end of the recording: all ${controlPlanes + workers} nodes are Ready on Kubernetes ${version}, and the app answered every request.`;
+---
+
+<section class="band band-tight band-borderless" id="upgrade">
+  <div class="wrap up-layout">
+    <div class="up-head">
+      <h2>Change a version. Run one command.</h2>
+      <p>{`A running cluster moves to a newer Kubernetes, one node at a time. Here it happens on ${nodes}.`}</p>
+    </div>
+    <figure class="up-player">
+      <div class="up-bar">autark8s cluster sync</div>
+      <div class="up-screen" data-cast="/recording/upgrade.cast">
+        <div class="up-still" role="img" aria-label={stillLabel} set:html={stillHtml} />
+        <button class="btn btn-primary up-play" type="button" hidden>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+            <path d="M2 1v12l11-6z"></path>
+          </svg>
+          {`Play the upgrade, ${seconds} seconds`}
+        </button>
+      </div>
+      <figcaption>
+        The real upgrade took <strong>{`${minutes} minute${minutes === 1 ? '' : 's'}`}</strong>. The recording cuts the
+        waiting.
+        <noscript>This is its last frame: playing it needs JavaScript.</noscript>
+      </figcaption>
+    </figure>
+    <ol class="up-steps">
+      <li>
+        <strong>Change the version</strong> in the cluster's file.
+        <code>{`kubernetes_version: ${version}`}</code>
+      </li>
+      <li>
+        <strong>Run the sync.</strong> It shows its plan and asks once.
+        <code>{`autark8s cluster sync ${cluster}`}</code>
+      </li>
+      <li>
+        <strong>The nodes move over</strong> one by one, control planes first. None reboots and none is drained.
+      </li>
+      <li>
+        <strong>The app keeps answering.</strong> It is asked for a page once a second, from start to end.
+      </li>
+    </ol>
+    <p class="up-more">
+      <a href={docsPage('procedures/upgrade-kubernetes')}>How an upgrade works →</a>
+    </p>
+  </div>
+</section>
+
+<script>
+  import { playOnClick } from '../../upgrade-player';
+
+  playOnClick(document.querySelector<HTMLElement>('.up-screen')!);
+</script>

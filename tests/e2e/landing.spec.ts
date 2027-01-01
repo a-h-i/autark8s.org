@@ -1,92 +1,73 @@
 import { expect, test } from '@playwright/test';
 
-test('hero shows centered manifesto and flows widget above the fold at 1440px', async ({ page }) => {
+test('the hero and the top of the recording are above the fold at 1440px', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await expect(page.locator('.hero h1')).toContainText('Your servers. Your cloud. Your rules.');
-  const flows = page.locator('#flows .lf-frame');
-  await expect(flows).toBeVisible();
-  const box = await flows.boundingBox();
+  const box = await page.getByRole('button', { name: 'Play the upgrade, 30 seconds' }).boundingBox();
   expect(box!.y).toBeLessThan(900);
 });
 
-test('switching flow tabs and steps shows real workflow content', async ({ page }) => {
+test('the recording plays from the keyboard, and keeps its second and its pause across a theme switch', async ({
+  page,
+}) => {
   await page.goto('/');
-  const tablist = page.getByRole('tablist', { name: 'Day-two platform workflows' });
-  const addApp = tablist.getByRole('tab', { name: 'Add an app' });
-  const addComp = tablist.getByRole('tab', { name: 'Add a component' });
+  await page.getByRole('button', { name: 'Play the upgrade' }).focus();
+  await page.keyboard.press('Enter');
+  const player = page.locator('.up-screen .ap-wrapper');
+  await expect(player).toBeFocused();
+  const elapsed = player.locator('.ap-time-elapsed');
+  await expect(elapsed).toHaveText('00:02');
 
-  await expect(addApp).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('.lf-shiki-out')).toContainText('kubernetes/production/apps/zot/kustomization.yaml');
-
-  await page.getByRole('button', { name: 'Next →' }).click();
-  await expect(page.locator('.lf-file-list')).toContainText('kubernetes/production/apps/kustomization.yaml');
-  await expect(page.locator('.lf-shiki-diff')).toContainText('+  - zot');
-
-  await page.getByRole('button', { name: 'Next →' }).click();
-  await expect(page.locator('.lf-shiki-cmd')).toContainText('git push');
-
-  await page.getByRole('button', { name: 'Next →' }).click();
-  await expect(page.locator('.lf-resource-table')).toContainText('HelmRelease');
-  await expect(page.locator('.lf-resource-table')).toContainText('NetworkPolicy');
-
-  await addApp.click();
-  await addApp.focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(addComp).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('.lf-shiki-out')).toContainText('changed kubernetes/ci/controllers/kustomization.yaml');
-
-  await addApp.click();
-  await addApp.focus();
-  await page.keyboard.press('ArrowLeft');
-  await expect(page.locator('.lf-tab[aria-selected="true"]')).toHaveText('Lose a host');
-  await page.keyboard.press('Home');
-  await expect(addApp).toHaveAttribute('aria-selected', 'true');
-  await page.keyboard.press('End');
-  await expect(page.locator('.lf-tab[aria-selected="true"]')).toHaveText('Lose a host');
-
-  await addApp.click();
-  const stepRail = page.getByRole('tablist', { name: 'Workflow steps' });
-  const commandStep = stepRail.getByRole('tab', { name: 'One command' });
-  const repoStep = stepRail.getByRole('tab', { name: 'Your repo' });
-  const clusterStep = stepRail.getByRole('tab', { name: 'The cluster' });
-  await commandStep.focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(repoStep).toHaveAttribute('aria-selected', 'true');
-  await page.keyboard.press('End');
-  await expect(clusterStep).toHaveAttribute('aria-selected', 'true');
-  await page.keyboard.press('Home');
-  await expect(commandStep).toHaveAttribute('aria-selected', 'true');
-  await page.keyboard.press('ArrowLeft');
-  await expect(clusterStep).toHaveAttribute('aria-selected', 'true');
-
-  await page.getByRole('tab', { name: 'Add an app' }).click();
-  await page.getByRole('button', { name: 'Next →' }).click();
-  await page.getByRole('button', { name: '← Prev' }).click();
-  await expect(page.getByRole('button', { name: 'Next →' })).toBeFocused();
-});
-
-test('flows render in the light theme', async ({ page }) => {
-  await page.goto('/');
+  await page.keyboard.press('Space');
+  const pausedAt = await elapsed.textContent();
+  const screen = player.locator('.ap-player');
+  const dark = await screen.evaluate((el) => getComputedStyle(el).backgroundColor);
   await page.locator('[data-theme-toggle]').first().click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await page.getByRole('tab', { name: 'Add an app' }).click();
-  await expect(page.locator('.lf-shiki-cmd')).toContainText('autark8s cluster component add');
-  await expect(page.locator('.lf-shiki-cmd').first()).toHaveCSS('color', /rgb/);
+  await expect(screen).not.toHaveCSS('background-color', dark);
+  await page.waitForTimeout(1500);
+  await expect(elapsed).toHaveText(pausedAt!);
 });
 
-test('Lose a host tab updates deterministic blast radius when clicking hosts', async ({ page }) => {
+test('the host picker shows what each lost host leaves, from the keyboard', async ({ page }) => {
   await page.goto('/');
-  const tablist = page.getByRole('tablist', { name: 'Day-two platform workflows' });
-  await tablist.getByRole('tab', { name: 'Lose a host' }).click();
+  const band = page.locator('#lose-a-host');
+  const shown = band.locator('.lh-results li:visible');
+  await expect(shown).toHaveText([
+    /observability.*API keeps working/s,
+    /ci.*Goes down/s,
+    /example-forgejo.*Untouched/s,
+  ]);
+  await expect(band.locator('.lh-foot')).toHaveText(
+    /^\s*To keep the API when any one host fails, .* on three hosts\. Whether one app .* copies it\. Keep an app's data →$/,
+  );
 
-  await page.getByRole('button', { name: /host-1/ }).click();
-  await expect(page.locator('.lf-blast-note')).toContainText('If host-1 goes down:');
-  await expect(page.locator('.lf-blast-note')).toContainText('ci goes down with it');
+  await band.getByRole('radio', { name: /host-1/ }).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(band.getByRole('radio', { name: /host-2/ })).toBeChecked();
+  await expect(shown).toHaveText([
+    /observability.*API stops/s,
+    /ci.*Untouched/s,
+    /example-forgejo.*API keeps working/s,
+  ]);
+});
 
-  await page.getByRole('button', { name: /host-3/ }).click();
-  await expect(page.locator('.lf-blast-note')).toContainText('If host-3 goes down:');
-  await expect(page.locator('.lf-blast-note')).toContainText('observability and ci are untouched');
+test('the component example shows the command and the two lines it adds', async ({ page }) => {
+  await page.goto('/');
+  const band = page.locator('#add-a-component');
+  await expect(band).toContainText('It changes two lines in your repository.');
+  await expect(band).toContainText('$ autark8s cluster component add ci infra:cloudnative-pg');
+  await expect(band.locator('.ac-file')).toHaveText([/configs\/cloudnative-pg/, /controllers\/cloudnative-pg/]);
+});
+
+test('without JavaScript the last frame is shown, and the host picker works', async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.goto('/');
+  await expect(page.getByRole('img', { name: /all 4 nodes are Ready on Kubernetes v1.37.4/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play the upgrade' })).toBeHidden();
+  await page.getByRole('radio', { name: /host-3/ }).check();
+  await expect(page.locator('.lh-results li:visible').last()).toContainText('API stops');
+  await page.close();
 });
 
 test('trade-off card, outcome cards, and mobile viewport render without overflow', async ({ browser }) => {

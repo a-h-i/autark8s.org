@@ -18,7 +18,13 @@ for (const command of [
   ['bun', 'run', 'build'],
 ]) {
   const result = Bun.spawnSync(command, {
-    env: { ...process.env, AUTARK8S_REPO: repo, AUTARK8S_VISION_STATE: visionState, AUTARK8S_RELEASES: releases },
+    env: {
+      ...process.env,
+      AUTARK8S_REPO: repo,
+      AUTARK8S_VISION_STATE: visionState,
+      AUTARK8S_RELEASES: releases,
+      AUTARK8S_RECORDING: 'tests/fixtures/recording',
+    },
     stdout: 'inherit',
     stderr: 'inherit',
   });

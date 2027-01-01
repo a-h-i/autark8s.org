@@ -1,11 +1,11 @@
 import { parse } from 'yaml';
 
-export type Vm = { cluster: string; count: number; controlPlane: number };
+// wholePools names the worker pools with no node on another host.
+export type Vm = { cluster: string; count: number; controlPlane: number; wholePools: string[] };
 export type TopologyHost = {
   name: string;
   threads: number;
   memoryGiB: number;
-  exclusiveThreads: number;
   vms: Vm[];
 };
 export type Topology = { clusters: string[]; hosts: TopologyHost[] };
@@ -22,6 +22,15 @@ type HostDoc = {
   hardware?: { memory_mib?: number };
 };
 
+function wholePoolsOn(host: string, cluster: ClusterDoc): string[] {
+  return Object.entries(cluster.node_pools ?? {})
+    .filter(([, pool]) => {
+      const nodes = Object.values(pool.nodes ?? {});
+      return pool.role === 'worker' && nodes.length > 0 && nodes.every((node) => node.host === host);
+    })
+    .map(([name]) => name);
+}
+
 function vmsOn(host: string, clusters: ClusterDoc[]): Vm[] {
   const vms: Vm[] = [];
   for (const cluster of clusters) {
@@ -36,6 +45,7 @@ function vmsOn(host: string, clusters: ClusterDoc[]): Vm[] {
       cluster: cluster.name,
       count: placed.length,
       controlPlane,
+      wholePools: wholePoolsOn(host, cluster),
     });
   }
   return vms;
@@ -49,12 +59,10 @@ export function summariseTopology(hostFiles: string[], clusterFiles: string[]): 
 
   const hosts = parseAll<HostDoc>(hostFiles);
   const summaries: TopologyHost[] = hosts.map((doc) => {
-    const exclusive = doc.cpus?.exclusive ?? [];
     return {
       name: doc.name,
-      threads: exclusive.length + (doc.cpus?.shared ?? []).length,
+      threads: (doc.cpus?.exclusive ?? []).length + (doc.cpus?.shared ?? []).length,
       memoryGiB: Math.round((doc.hardware?.memory_mib ?? 0) / 1024),
-      exclusiveThreads: exclusive.length,
       vms: vmsOn(doc.name, clusterDocs),
     };
   });

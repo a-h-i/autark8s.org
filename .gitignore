@@ -7,4 +7,5 @@ src/generated/
 test-results/
 playwright-report/
 public/.well-known/
+public/recording/
 dist-brand/

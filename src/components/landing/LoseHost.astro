@@ -1,0 +1,112 @@
+---
+import { lossesWithout, lossLine, surviveAnyHost, type Count, type Loss } from '../../../scripts/content/loss';
+import type { Topology } from '../../../scripts/content/topology';
+import { few, list } from '../../../scripts/content/words';
+import { docsPage } from '../../docs-links';
+
+interface Props {
+  topology: Topology;
+  tag: string;
+}
+const { topology, tag } = Astro.props;
+const { hosts, clusters } = topology;
+const safe = surviveAnyHost(topology);
+const exposed = clusters.filter((cluster) => !safe.includes(cluster));
+
+const foot = [
+  'Whether one app stays up depends on its copies, and its data is on the disks of one host unless the app copies it.',
+];
+if (exposed.length > 0) {
+  const aim = safe.length > 0 ? 'For the same' : 'To keep the API when any one host fails';
+  foot.unshift(`${aim}, ${list(exposed)} would need three control planes on three hosts.`);
+}
+if (safe.length > 0) {
+  const whose = safe.length === 1 ? 'its' : 'their';
+  foot.unshift(`${whose} control planes are on different hosts, and most of them are always left.`);
+}
+
+const TITLES: Record<Loss['state'], string> = {
+  untouched: 'Untouched',
+  'api-works': 'API keeps working',
+  'api-stops': 'API stops',
+  down: 'Goes down',
+};
+const squares = ({ left, total }: Count) => Array.from({ length: total }, (_, i) => i < left);
+const shownPanels = hosts.map((_, i) => `.lh-grid:has(input[value="${i}"]:checked) [data-lost="${i}"]`);
+---
+
+<section class="band" id="lose-a-host">
+  <div class="wrap">
+    <div class="band-head">
+      <h2>Lose a host. See what keeps running.</h2>
+      <p>
+        {`The reference project runs ${few(clusters.length, 'cluster')} on ${few(hosts.length, 'server')}. Pick the one that fails.`}
+      </p>
+    </div>
+    <div class="lh-grid">
+      <fieldset class="lh-hosts">
+        <legend>The host that fails</legend>
+        {hosts.map((host, i) => (
+          <label>
+            <input type="radio" name="lost-host" value={i} checked={i === 0} />
+            <span>
+              <strong>{host.name}</strong>
+              <small>
+                {`${host.threads} threads · ${host.memoryGiB} GiB · ${few(
+                  host.vms.reduce((total, vm) => total + vm.count, 0),
+                  'VM',
+                )}`}
+              </small>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      <div class="lh-results" aria-live="polite">
+        {hosts.map((host, i) => (
+          <ul data-lost={i}>
+            {lossesWithout(host.name, topology).map((loss) => (
+              <li class={`is-${loss.state}`}>
+                <span class="lh-cluster">{loss.cluster}</span>
+                <div class="lh-outcome">
+                  <strong>{TITLES[loss.state]}</strong>
+                  <p>{lossLine(loss)}</p>
+                </div>
+                <div class="lh-nodes" aria-hidden="true">
+                  <span>
+                    {squares(loss.controlPlanes).map((left) => (
+                      <i class:list={['is-control-plane', { 'is-lost': !left }]} />
+                    ))}
+                  </span>
+                  <span>
+                    {squares(loss.workers).map((left) => (
+                      <i class:list={{ 'is-lost': !left }} />
+                    ))}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ))}
+        <p class="lh-key" aria-hidden="true">
+          <span>
+            <i class="is-control-plane"></i> control plane
+          </span>
+          <span>
+            <i></i> worker
+          </span>
+          <span>
+            <i class="is-lost"></i> lost
+          </span>
+        </p>
+      </div>
+    </div>
+    <p class="lh-foot">
+      {safe.length > 0 && <strong>{`No single host stops ${list(safe)}'s API:`}</strong>}
+      {` ${foot.join(' ')} `}
+      <a href={docsPage('concepts/app-data')}>Keep an app's data →</a>
+    </p>
+    <p class="lh-source">From the reference project, {tag}</p>
+  </div>
+</section>
+
+<style is:inline set:html={`${shownPanels.join(',')}{visibility:visible}`}></style>

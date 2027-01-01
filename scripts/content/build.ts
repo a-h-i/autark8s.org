@@ -1,12 +1,13 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { readFlows } from './flows';
+import { readComponentExample } from './component';
 import { exportTree, listTags, run } from './git';
 import { rewriteLinks, type LinkContext } from './links';
 import { titleOf, toPage } from './page';
 import { tabGroups, TabsError } from './tabs';
 import { defaultNav, parseNav, resolveNav, type Nav, type ResolvedNav, type SidebarItem } from './nav';
+import { writeRecording } from './recording';
 import { redirectsFor } from './redirects';
 import { releaseRedirects } from './releases';
 import { summariseTopology } from './topology';
@@ -194,8 +195,8 @@ export async function buildContent(options: BuildOptions): Promise<BuildResult> 
       join(generated, 'redirects.json'),
       `${JSON.stringify(redirectsFor(versions, routes, index, renames), null, 2)}\n`,
     );
-    const flows = await readFlows(latestSet.dir);
-    writeFileSync(join(generated, 'flows.json'), `${JSON.stringify(flows, null, 2)}\n`);
+    const example = readComponentExample(latestSet.dir);
+    writeFileSync(join(generated, 'component.json'), `${JSON.stringify(example, null, 2)}\n`);
     await writeTopology(latestSet, generated);
     return { versions, warnings };
   } finally {
@@ -248,6 +249,7 @@ if (import.meta.main) {
     site: 'https://autark8s.org',
   });
   await writeSecurityTxt(repo, 'public/.well-known', 'https://autark8s.org', new Date());
+  await writeRecording(process.env.AUTARK8S_RECORDING ?? 'src/data/recording', 'src/generated', 'public/recording');
   for (const warning of warnings) console.warn(`warning: ${warning}`);
   console.log(`built ${versions.map((v) => `${v.minor} (${v.tag})`).join(', ')}; ${warnings.length} warnings`);
 }
