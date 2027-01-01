@@ -12,5 +12,7 @@ export default tseslint.config(
   },
   // bun:test types `expect(...).rejects` as void, and it has to be awaited.
   { files: ['**/*.test.ts'], rules: { '@typescript-eslint/await-thenable': 'off' } },
+  // Astro types every element in a template as any.
+  { files: ['**/*.astro'], rules: { '@typescript-eslint/no-unsafe-return': 'off' } },
   { files: ['**/*.{js,mjs}'], extends: [tseslint.configs.disableTypeChecked] },
 );

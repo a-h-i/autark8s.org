@@ -274,11 +274,18 @@ test('always writes the latest tag topology', async () => {
   expect(topology.hosts.map((h) => h.name)).toEqual(['host-1', 'host-2', 'host-3', 'host-4']);
 });
 
-test('writes highlighted flows from web-docs/flows.json on v0.2.0', async () => {
+test('writes the command that adds the Postgres operator, and the lines it adds', async () => {
   await buildContent({ repo, out, generated, site });
-  const flows = await readJson<{ id: string; steps: { command: { cmdHtml: string } } }[]>(`${generated}/flows.json`);
-  expect(flows.map((f) => f.id)).toEqual(['add-an-app', 'add-a-component']);
-  expect(flows[0].steps.command.cmdHtml).toMatch(/--shiki-dark:#[0-9a-f]+/i);
+  expect(await readJson<unknown>(`${generated}/component.json`)).toEqual({
+    cmd: 'autark8s cluster component add ci infra:cloudnative-pg',
+    files: [
+      { path: 'kubernetes/ci/configs/kustomization.yaml', added: ['+  - ../../autark8s/configs/cloudnative-pg'] },
+      {
+        path: 'kubernetes/ci/controllers/kustomization.yaml',
+        added: ['+  - ../../autark8s/controllers/cloudnative-pg'],
+      },
+    ],
+  });
 });
 
 test('a latest tag without web-docs/flows.json fails the build', async () => {

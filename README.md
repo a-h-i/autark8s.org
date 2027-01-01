@@ -26,11 +26,28 @@ bun run dev
 | `GH_TOKEN`              | Optional. Token for the GitHub API calls `bun run content` makes to read the published releases and the state of the issues and milestones named in `src/data/vision.yaml`. Unauthenticated calls work but are rate limited. A failed call fails the build. |
 | `AUTARK8S_RELEASES`     | Path to a JSON file in the shape of the GitHub releases API, read in place of it. The e2e run sets it.                                                                                                                                                      |
 | `AUTARK8S_VISION_STATE` | Path to a JSON file of issue and milestone states, read in place of the GitHub API. The e2e run sets it.                                                                                                                                                    |
+| `AUTARK8S_RECORDING`    | Folder of the upgrade recording, read in place of `src/data/recording`. The e2e run sets it.                                                                                                                                                                |
 | `AUTARK8S_REFS`         | Comma-separated refs to build. `main` builds a `dev` version from the main branch. When unset, the build uses the newest patch tag `vX.Y.Z` of each minor and fails if there is none.                                                                       |
 
 ## The releases page
 
 `/releases/` lists the published `vX.Y.Z` releases of autark8s, highest version first, each linking to its GitHub release, whose description holds the notes. The content step reads them from the GitHub API and writes `src/generated/releases.json`. Drafts and prereleases are left out. The old `/docs/*/releases/` URLs redirect to `/releases/`, and a release's old notes page to its GitHub release.
+
+## The upgrade recording
+
+The landing page's first band plays a terminal recording of a Kubernetes upgrade, read from `src/data/recording/`. Without that folder the page has no such band. A folder that lacks a file or breaks a rule below fails `bun run content`, apart from the one rule it can't check.
+
+- `upgrade.cast`: the recording, in asciicast v2, 64 columns wide so that a phone can show it. The waiting is cut in the file itself, without `idle_time_limit`.
+- `still.ansi`: the recording's last frame as text with its colour codes, as `tmux capture-pane -e -p` prints it. It is shown before playing and without JavaScript.
+- `upgrade.json`: facts of the recorded run.
+  - `cluster`, `controlPlanes`, `workers`: the cluster's name and its number of nodes.
+  - `version`: the Kubernetes version it moved to, as `vX.Y.Z`.
+  - `minutes`: how long the real upgrade took, measured and rounded to whole minutes.
+  - `requests`, `failedRequests`: how often the app was asked for a page during the whole upgrade, and how often it did not answer. The page says that the app keeps answering, so `failedRequests` must be 0.
+
+The page also says that the app is asked for a page once a second, from start to end: from before the sync starts until after it ends. This is the rule that `bun run content` can't check: whoever makes the recording compares the probe's log with it: one request for every second, without a gap.
+
+The words around it are in `src/components/landing/UpgradeDemo.astro`.
 
 ## The vision page
 
@@ -58,4 +75,4 @@ npm trusts the workflow (trusted publishing), so there is no npm token. The trus
 
 ## Licence
 
-[MPL-2.0](LICENSE). The fonts in `brand/fonts/` are under the SIL Open Font License 1.1, in the `OFL-*.txt` files beside them.
+[MPL-2.0](LICENSE). The fonts in `brand/fonts/` are under the SIL Open Font License 1.1, in the `OFL-*.txt` files beside them. The recording's player, [asciinema-player](https://github.com/asciinema/asciinema-player), is under the Apache License 2.0.

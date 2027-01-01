@@ -1,0 +1,9 @@
+{
+  "cluster": "stand-in",
+  "controlPlanes": 3,
+  "workers": 1,
+  "version": "v1.37.4",
+  "minutes": 99,
+  "requests": 46,
+  "failedRequests": 0
+}

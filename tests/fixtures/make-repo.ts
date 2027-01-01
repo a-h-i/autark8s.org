@@ -115,74 +115,26 @@ function commit(dir: string, tag: string): void {
 }
 
 const SAMPLE_FLOWS = {
-  version: 1,
   flows: [
     {
-      id: 'add-an-app',
-      label: 'Add an app',
-      badge: '',
-      summary: 'Add Zot to the production cluster.',
-      cluster: 'production',
       steps: {
-        command: {
-          sentence: 'Run one command to add Zot.',
-          cmd: 'autark8s cluster component add production app:zot',
-          stdout: 'created kubernetes/production/apps/zot/kustomization.yaml',
-        },
-        diff: {
-          sentence: 'Review the generated diff.',
-          files: [{ path: 'kubernetes/production/apps/kustomization.yaml', status: 'M' }],
-          patch:
-            '--- a/kubernetes/production/apps/kustomization.yaml\n+++ b/kubernetes/production/apps/kustomization.yaml\n+  - zot',
-        },
-        push: {
-          sentence: 'Commit and push to main.',
-          cmd: 'git add -A && git commit -m "Add Zot" && git push',
-        },
-        cluster: {
-          sentence: 'Flux reconciles these resources.',
-          components: [{ id: 'zot', label: 'Zot registry', layer: 'apps' }],
-          resources: [
-            { kind: 'Namespace', name: 'zot', namespace: '' },
-            { kind: 'HelmRelease', name: 'zot', namespace: 'zot' },
-            { kind: 'NetworkPolicy', name: 'zot', namespace: 'zot' },
-          ],
-        },
+        command: { cmd: 'autark8s cluster component add production app:zot' },
+        diff: { patch: '--- a/apps/kustomization.yaml\n+++ b/apps/kustomization.yaml\n+  - zot' },
       },
     },
     {
-      id: 'add-a-component',
-      label: 'Add a component',
-      badge: '',
-      summary: 'Enable CloudNativePG on the ci cluster.',
-      cluster: 'ci',
       steps: {
-        command: {
-          sentence: 'Enable CloudNativePG on ci.',
-          cmd: 'autark8s cluster component add ci infra:cloudnative-pg',
-          stdout:
-            'changed kubernetes/ci/controllers/kustomization.yaml\nchanged kubernetes/ci/configs/kustomization.yaml',
-        },
+        command: { cmd: 'autark8s cluster component add ci infra:cloudnative-pg' },
         diff: {
-          sentence: 'Two lines change in your repository.',
-          files: [
-            { path: 'kubernetes/ci/configs/kustomization.yaml', status: 'M' },
-            { path: 'kubernetes/ci/controllers/kustomization.yaml', status: 'M' },
-          ],
-          patch:
-            '--- a/kubernetes/ci/controllers/kustomization.yaml\n+++ b/kubernetes/ci/controllers/kustomization.yaml\n+  - ../../autark8s/controllers/cloudnative-pg',
-        },
-        push: {
-          sentence: 'Commit and push to main.',
-          cmd: 'git add -A && git commit -m "Enable CloudNativePG on ci" && git push',
-        },
-        cluster: {
-          sentence: 'Flux applies controllers before configs.',
-          components: [{ id: 'cloudnative-pg', label: 'CloudNativePG', layer: 'services' }],
-          resources: [
-            { kind: 'HelmRelease', name: 'cloudnative-pg', namespace: 'cloudnative-pg' },
-            { kind: 'PrometheusRule', name: 'cloudnative-pg', namespace: 'cloudnative-pg' },
-          ],
+          patch: [
+            '--- a/kubernetes/ci/configs/kustomization.yaml',
+            '+++ b/kubernetes/ci/configs/kustomization.yaml',
+            '   - generated',
+            '+  - ../../autark8s/configs/cloudnative-pg',
+            '--- a/kubernetes/ci/controllers/kustomization.yaml',
+            '+++ b/kubernetes/ci/controllers/kustomization.yaml',
+            '+  - ../../autark8s/controllers/cloudnative-pg',
+          ].join('\n'),
         },
       },
     },

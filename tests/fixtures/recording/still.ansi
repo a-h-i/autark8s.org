@@ -1,0 +1,4 @@
+$ autark8s cluster sync stand-in
+done
+
+stand-in-cp-1  [32mReady[0m  v1.37.4

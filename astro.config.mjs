@@ -1,7 +1,6 @@
 import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import starlight from '@astrojs/starlight';
-import react from '@astrojs/react';
 import { existsSync, readFileSync } from 'node:fs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { mermaidDiagrams } from './src/mermaid-diagrams';
@@ -34,7 +33,6 @@ export default defineConfig({
   markdown: { processor: satteri({ hastPlugins: [mermaidDiagrams] }) },
   integrations: [
     redirectTheme(),
-    react(),
     sitemap({ filter: includeInSitemap }),
     starlight({
       title: 'autark8s',

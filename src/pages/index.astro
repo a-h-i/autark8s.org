@@ -1,13 +1,18 @@
 ---
 import MarketingLayout from '../layouts/MarketingLayout.astro';
-import LandingFlows from '../components/react/LandingFlows';
-import flows from '../generated/flows.json';
+import UpgradeDemo from '../components/landing/UpgradeDemo.astro';
+import LoseHost from '../components/landing/LoseHost.astro';
+import AddComponent from '../components/landing/AddComponent.astro';
+import component from '../generated/component.json';
+import recordingJson from '../generated/recording.json';
 import topology from '../generated/topology.json';
 import { versions } from '../generated/versions.json';
 import { quickstartHref } from '../docs-links';
-import type { HighlightedFlow } from '../../scripts/content/flows';
+import type { Recording } from '../../scripts/content/recording';
+import '../styles/landing.css';
 
 const tag = versions.find((version) => version.latest)!.tag;
+const recording = recordingJson as Recording | null;
 ---
 
 <MarketingLayout
@@ -47,11 +52,9 @@ const tag = versions.find((version) => version.latest)!.tag;
     </div>
   </section>
 
-  <section class="band band-tight band-borderless" id="flows">
-    <div class="wrap">
-      <LandingFlows client:load flows={flows as HighlightedFlow[]} topology={topology} tag={tag} />
-    </div>
-  </section>
+  {recording && <UpgradeDemo recording={recording} />}
+  <LoseHost topology={topology} tag={tag} />
+  <AddComponent example={component} />
 
   <section class="band">
     <div class="wrap">

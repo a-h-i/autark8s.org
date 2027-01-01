@@ -1,0 +1,5 @@
+{"version":2,"width":64,"height":6}
+[0,"o","\u001b[H$ autark8s cluster sync stand-in\u001b[K\r\nstart\u001b[K\r\n\u001b[K\r\nstand-in-cp-1  \u001b[32mReady\u001b[0m  v1.37.3\u001b[K"]
+[1,"o","\u001b[H$ autark8s cluster sync stand-in\u001b[K\r\nupdating\u001b[K\r\n\u001b[K\r\nstand-in-cp-1  \u001b[32mReady\u001b[0m  v1.37.3\u001b[K"]
+[2,"o","\u001b[H$ autark8s cluster sync stand-in\u001b[K\r\nupdating\u001b[K\r\n\u001b[K\r\nstand-in-cp-1  \u001b[32mReady\u001b[0m  v1.37.3\u001b[K"]
+[30,"o","\u001b[H$ autark8s cluster sync stand-in\u001b[K\r\ndone\u001b[K\r\n\u001b[K\r\nstand-in-cp-1  \u001b[32mReady\u001b[0m  v1.37.4\u001b[K"]
