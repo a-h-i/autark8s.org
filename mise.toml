@@ -1,6 +1,6 @@
 [tools]
 actionlint = "1.7.12"
-zizmor = "1.33.1"
+zizmor = "1.34.0"
 
 [tasks.lint-workflows]
 description = "Lint the GitHub workflows (actionlint, zizmor)"
