@@ -53,6 +53,21 @@ test('sidebar scrolls the active page into view when opened below the fold', asy
   expect(state.pageScrollY).toBe(0);
 });
 
+test('a collapsed section starts closed', async ({ page }) => {
+  await page.goto('/docs/latest/quickstart/');
+  const procedures = page.locator('#starlight__sidebar details', { hasText: 'Procedures' });
+  await expect(procedures).not.toHaveAttribute('open', '');
+  await expect(page.locator('#starlight__sidebar').getByRole('link', { name: 'Procedures' })).toBeHidden();
+});
+
+test('the collapsed groups around the current page open', async ({ page }) => {
+  await page.goto('/docs/latest/architecture/more/why/');
+  const sidebar = page.locator('#starlight__sidebar');
+  await expect(sidebar.locator('details', { hasText: 'Procedures' })).not.toHaveAttribute('open', '');
+  await expect(sidebar.locator('details:has(a[aria-current="page"])').first()).toHaveAttribute('open', '');
+  await expect(sidebar.getByRole('link', { name: 'Why this exists' })).toBeVisible();
+});
+
 test('search stays in version', async ({ page }) => {
   await page.goto('/docs/v0.1/quickstart/');
   await page.locator('button[data-open-modal]').click();
@@ -102,7 +117,7 @@ test('the sidebar has no releases group', async ({ page }) => {
 test('the latest sidebar uses the nav labels', async ({ page }) => {
   await page.goto('/docs/latest/runbooks/new-app/');
   await expect(page.locator('#starlight__sidebar').getByRole('link', { name: 'Add an app' })).toBeVisible();
-  await expect(page.locator('#starlight__sidebar').getByRole('link', { name: 'Why this exists' })).toBeVisible();
+  await expect(page.locator('#starlight__sidebar a', { hasText: 'Why this exists' })).toBeAttached();
 });
 
 test('a was: route redirects to the page', async ({ page }) => {
