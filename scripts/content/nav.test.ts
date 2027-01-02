@@ -36,6 +36,14 @@ exclude: [z/**]
     ['missing index', 'sections: []\n'],
     ['entry of no known kind', 'index: a.md\nsections:\n  - label: S\n    pages:\n      - { foo: 1 }\n'],
     ['was not a list', 'index: a.md\nsections:\n  - label: S\n    pages:\n      - { page: a.md, was: x }\n'],
+    [
+      'section collapsed not a boolean',
+      'index: a.md\nsections:\n  - label: S\n    collapsed: "yes"\n    pages: [a.md]\n',
+    ],
+    [
+      'group collapsed not a boolean',
+      'index: a.md\nsections:\n  - label: S\n    pages:\n      - group: G\n        collapsed: 1\n        pages: [a.md]\n',
+    ],
   ])('throws on %s', (_, yaml) => expect(() => parseNav(yaml)).toThrow('nav.yaml'));
 });
 
@@ -104,6 +112,27 @@ sections:
       ['a.md', 'b.md'],
     );
     expect(r.pages.map((p) => p.route)).toEqual(['s/x', 's/g/y']);
+  });
+
+  test('collapsed is forwarded on sections and groups only when set', () => {
+    const r = run(
+      'index: a.md\nsections:\n  - label: S\n    collapsed: true\n    pages:\n      - a.md\n      - group: G\n        collapsed: false\n        pages: [b.md]\n      - group: H\n        pages: [c.md]\n',
+      ['a.md', 'b.md', 'c.md'],
+    );
+    const section = r.sidebar[0] as { collapsed?: boolean; items: { label: string; collapsed?: boolean }[] };
+    expect(section.collapsed).toBe(true);
+    expect(section.items[1].collapsed).toBe(false);
+    expect('collapsed' in section.items[2]).toBe(false);
+  });
+
+  test('a nav without collapsed emits the same sidebar JSON as before', () => {
+    const r = run(
+      'index: a.md\nsections:\n  - label: S\n    pages:\n      - a.md\n      - group: G\n        pages: [b.md]\n',
+      ['a.md', 'b.md'],
+    );
+    expect(JSON.stringify(r.sidebar)).toBe(
+      '[{"label":"S","items":[{"label":"T:a.md","link":"/docs/v1/a/"},{"label":"G","items":[{"label":"T:b.md","link":"/docs/v1/b/"}]}]}]',
+    );
   });
 
   test('a section with several pages stays a group', () => {

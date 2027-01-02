@@ -44,6 +44,7 @@ sections:
   - label: Procedures
     route: procedures
     index: docs/procedures/README.md
+    collapsed: true
     pages: []
   - label: Architecture
     route: architecture
@@ -51,6 +52,7 @@ sections:
       - design/layout.md
       - group: More
         route: more
+        collapsed: true
         pages:
           - web-docs/why.md
 `;

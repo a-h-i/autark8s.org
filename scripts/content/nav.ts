@@ -2,13 +2,14 @@ import { posix } from 'node:path';
 import { parse } from 'yaml';
 
 export type NavPage = { path: string; route: string; label: string; was: string[] };
-export type SidebarItem = { label: string; link: string } | { label: string; items: SidebarItem[] };
+export type SidebarItem =
+  { label: string; link: string } | { label: string; items: SidebarItem[]; collapsed?: boolean };
 
 type PageEntry = { page: string; route?: string; label?: string; was?: string[] };
 type GlobEntry = { glob: string };
-type GroupEntry = { group: string; route?: string; index?: string; pages: NavEntry[] };
+type GroupEntry = { group: string; route?: string; index?: string; collapsed?: boolean; pages: NavEntry[] };
 type NavEntry = PageEntry | GlobEntry | GroupEntry;
-type NavSection = { label: string; route?: string; index?: string; pages: NavEntry[] };
+type NavSection = { label: string; route?: string; index?: string; collapsed?: boolean; pages: NavEntry[] };
 export type Nav = { index: string; sections: NavSection[]; exclude: string[] };
 
 export type ResolvedNav = {
@@ -39,6 +40,11 @@ function optionalText(value: unknown, where: string): string | undefined {
   return value === undefined ? undefined : text(value, where);
 }
 
+function optionalBoolean(value: unknown, where: string): boolean | undefined {
+  if (value !== undefined && typeof value !== 'boolean') fail(where, 'expected true or false');
+  return value;
+}
+
 function textList(value: unknown, where: string): string[] {
   if (!Array.isArray(value)) fail(where, 'expected a list');
   return (value as unknown[]).map((item, i) => text(item, `${where}[${i}]`));
@@ -48,11 +54,12 @@ function parseEntry(value: unknown, where: string): NavEntry {
   if (typeof value === 'string') return { page: text(value, where) };
   if (!isObject(value)) return fail(where, 'expected a path or a mapping');
   if ('group' in value) {
-    checkKeys(value, ['group', 'route', 'index', 'pages'], where);
+    checkKeys(value, ['group', 'route', 'index', 'collapsed', 'pages'], where);
     return {
       group: text(value.group, `${where}.group`),
       route: optionalText(value.route, `${where}.route`),
       index: optionalText(value.index, `${where}.index`),
+      collapsed: optionalBoolean(value.collapsed, `${where}.collapsed`),
       pages: parseEntries(value.pages, `${where}.pages`),
     };
   }
@@ -79,11 +86,12 @@ function parseEntries(value: unknown, where: string): NavEntry[] {
 
 function parseSection(value: unknown, where: string): NavSection {
   if (!isObject(value)) return fail(where, 'expected a mapping');
-  checkKeys(value, ['label', 'route', 'index', 'pages'], where);
+  checkKeys(value, ['label', 'route', 'index', 'collapsed', 'pages'], where);
   return {
     label: text(value.label, `${where}.label`),
     route: optionalText(value.route, `${where}.route`),
     index: optionalText(value.index, `${where}.index`),
+    collapsed: optionalBoolean(value.collapsed, `${where}.collapsed`),
     pages: parseEntries(value.pages, `${where}.pages`),
   };
 }
@@ -152,6 +160,8 @@ export function defaultNav(files: string[]): Nav {
   return { index: 'docs/getting-started.md', sections, exclude: [] };
 }
 
+const collapsedOf = ({ collapsed }: { collapsed?: boolean }) => (collapsed === undefined ? {} : { collapsed });
+
 const joinRoute = (...parts: (string | undefined)[]) => parts.filter(Boolean).join('/');
 
 // Applies the nav to the files at a tag: routes, labels, sidebar, redirects from `was:` and the errors found.
@@ -205,7 +215,7 @@ export function resolveNav(nav: Nav, files: string[], titleOf: (path: string) =>
         ...(entry.index ? addPage(entry.index, container, { route: entry.route }) : []),
         ...addEntries(entry.pages, route),
       ];
-      return items.length ? [{ label: entry.group, items }] : [];
+      return items.length ? [{ label: entry.group, items, ...collapsedOf(entry) }] : [];
     });
 
   const sidebar = nav.sections.flatMap((section): SidebarItem[] => {
@@ -218,7 +228,7 @@ export function resolveNav(nav: Nav, files: string[], titleOf: (path: string) =>
     if (!items.length) return [];
     return items.length === 1 && !section.route && 'link' in items[0]
       ? [{ label: section.label, link: items[0].link }]
-      : [{ label: section.label, items }];
+      : [{ label: section.label, items, ...collapsedOf(section) }];
   });
 
   const redirects: Record<string, string> = {};
